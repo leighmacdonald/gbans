@@ -18,6 +18,7 @@ import (
 	"github.com/leighmacdonald/gbans/internal/httphelper"
 	"github.com/leighmacdonald/gbans/pkg/broadcaster"
 	"github.com/leighmacdonald/gbans/pkg/logparse"
+	"github.com/leighmacdonald/steamid/v4/steamid"
 )
 
 var (
@@ -380,6 +381,28 @@ func (s *Servers) ExecAll(ctx context.Context, cmd string) []ExecResult {
 	sort.Slice(results, func(i, j int) bool { return results[i].Name < results[j].Name })
 
 	return results
+}
+
+// KickAll kicks a steam id from every enabled server. A player can only occupy
+// one server at a time, so broadcasting reaches whichever server they are
+// currently on without depending on the periodically refreshed status snapshot.
+func (s *Servers) KickAll(ctx context.Context, target steamid.SteamID, reason string) error {
+	if !target.Valid() {
+		return steamid.ErrInvalidSID
+	}
+	s.Broadcast(ctx, `sm_kick "#%s" "%s"`, target.Steam(false), sanitizeRCONArg(reason))
+
+	return nil
+}
+
+// SilenceAll gags and mutes a steam id on every enabled server.
+func (s *Servers) SilenceAll(ctx context.Context, target steamid.SteamID, reason string) error {
+	if !target.Valid() {
+		return steamid.ErrInvalidSID
+	}
+	s.Broadcast(ctx, `sm_silence "#%s" "%s"`, target.Steam(false), sanitizeRCONArg(reason))
+
+	return nil
 }
 
 func (s *Servers) FindPlayers(opts FindOpts) []FindResult {

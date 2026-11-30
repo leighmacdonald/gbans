@@ -249,6 +249,13 @@ type LastIPProvider interface {
 	GetPlayerMostRecentIP(ctx context.Context, steamID steamid.SteamID) net.IP
 }
 
+// serverMessenger exposes the server operations used when a player is banned.
+type serverMessenger interface {
+	FindPlayer(opts servers.FindOpts) (servers.FindResult, bool)
+	KickAll(ctx context.Context, target steamid.SteamID, reason string) error
+	SilenceAll(ctx context.Context, target steamid.SteamID, reason string) error
+}
+
 type Bans struct {
 	repo          Repository
 	persons       person.Provider
@@ -257,14 +264,19 @@ type Bans struct {
 	logChannelID  string
 	kickChannelID string
 	owner         steamid.SteamID
-	servers       *servers.Servers
+	servers       serverMessenger
 	ipProvider    LastIPProvider
 }
 
 func New(repository Repository, person person.Provider, logChannelID string, kickChannelID string,
-	owner steamid.SteamID, reports Reports, notif notification.Notifier, servers *servers.Servers,
+	owner steamid.SteamID, reports Reports, notif notification.Notifier, serverState *servers.Servers,
 	ipProvider LastIPProvider,
 ) Bans {
+	var messenger serverMessenger
+	if serverState != nil {
+		messenger = serverState
+	}
+
 	return Bans{
 		repo:          repository,
 		persons:       person,
@@ -273,7 +285,7 @@ func New(repository Repository, person person.Provider, logChannelID string, kic
 		logChannelID:  logChannelID,
 		owner:         owner,
 		kickChannelID: kickChannelID,
-		servers:       servers,
+		servers:       messenger,
 		ipProvider:    ipProvider,
 	}
 }
@@ -418,34 +430,41 @@ func (s Bans) sendBanNotification(ctx context.Context, newBan Ban, author person
 	if s.servers == nil {
 		return
 	}
-	result, found := s.servers.FindPlayer(servers.FindOpts{SteamID: newBan.TargetID})
-	if !found {
-		return
+
+	// A player can only be connected to one server at a time, but there are many
+	// servers they could be on. Broadcast the kick/silence so it reaches whichever
+	// server they are actually in, instead of trusting the periodically refreshed
+	// status snapshot to locate them.
+	serverName := "unknown"
+	playerName := newBan.TargetID.String()
+	if result, found := s.servers.FindPlayer(servers.FindOpts{SteamID: newBan.TargetID}); found {
+		serverName = result.Server.ShortName
+		playerName = result.Player.Name
 	}
 
 	switch newBan.BanType {
 	case bantype.Banned:
-		if errKick := result.Server.Kick(ctx, newBan.TargetID, newBan.Reason.String()); errKick != nil && !errors.Is(errKick, servers.ErrPlayerNotFound) {
+		if errKick := s.servers.KickAll(ctx, newBan.TargetID, newBan.Reason.String()); errKick != nil {
 			slog.Error("Failed to kick player", slog.String("error", errKick.Error()),
 				slog.Int64("sid64", newBan.TargetID.Int64()))
 		}
 		kickMsg := discord.NewMessage(
-			discord.Heading("User Kicked [%s]", result.Server.ShortName),
+			discord.Heading("User Kicked [%s]", serverName),
 			discord.BodyColouredText(discord.ColourInfo, fmt.Sprintf("%s — by **[%s](%s)** Steam ID: **%s**",
-				result.Player.Name, author.GetName(), link.Path(author), strconv.FormatInt(author.SteamID.Int64(), 10))),
+				playerName, author.GetName(), link.Path(author), strconv.FormatInt(author.SteamID.Int64(), 10))),
 			discord.Buttons(
 				discord.Link("🔎 View Ban", link.Path(newBan)),
 				discord.Link("👤 Author", link.Path(author))))
 		s.notif.Send(notification.NewDiscord(s.kickChannelID, kickMsg))
 	case bantype.NoComm:
-		if errSilence := result.Server.Silence(ctx, newBan.TargetID, newBan.Reason.String()); errSilence != nil && !errors.Is(errSilence, servers.ErrPlayerNotFound) {
+		if errSilence := s.servers.SilenceAll(ctx, newBan.TargetID, newBan.Reason.String()); errSilence != nil {
 			slog.Error("Failed to silence player", slog.String("error", errSilence.Error()),
 				slog.Int64("sid64", newBan.TargetID.Int64()))
 		}
 		muteMsg := discord.NewMessage(
-			discord.Heading("User Muted [%s]", result.Server.ShortName),
+			discord.Heading("User Muted [%s]", serverName),
 			discord.BodyColouredText(discord.ColourInfo, fmt.Sprintf("%s — by **[%s](%s)** Steam ID: **%s**",
-				result.Player.Name, author.GetName(), link.Path(author), strconv.FormatInt(author.SteamID.Int64(), 10))),
+				playerName, author.GetName(), link.Path(author), strconv.FormatInt(author.SteamID.Int64(), 10))),
 			discord.Buttons(
 				discord.Link("🔎 View Ban", link.Path(newBan)),
 				discord.Link("👤 Author", link.Path(author))))
