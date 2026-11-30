@@ -141,6 +141,7 @@ func WarningFlaggedMessage(warning NewUserWarning, status WarningStatus) *discor
 		Server         string
 		Pattern        string
 		Matched        string
+		Message        string
 		WarningCount   int
 		CurrentWeight  int32
 		MaxWeight      int32
@@ -152,6 +153,7 @@ func WarningFlaggedMessage(warning NewUserWarning, status WarningStatus) *discor
 		Server:         warning.UserMessage.ServerName,
 		Pattern:        warning.MatchedFilter.Pattern,
 		Matched:        warning.Matched,
+		Message:        warning.Message,
 		WarningCount:   status.WarningCount,
 		CurrentWeight:  status.CurrentWeight,
 		MaxWeight:      status.MaxWeight,
@@ -183,6 +185,7 @@ func WarningMessage(newWarning NewUserWarning, validUntil time.Time) *discordgo.
 	content, err := discord.RenderTemplate("filter_warning", struct {
 		FilterID  int64
 		Matched   string
+		Message   string
 		Server    string
 		Pattern   string
 		ExpiresIn string
@@ -193,6 +196,7 @@ func WarningMessage(newWarning NewUserWarning, validUntil time.Time) *discordgo.
 	}{
 		FilterID:  newWarning.MatchedFilter.FilterID,
 		Matched:   newWarning.Matched,
+		Message:   newWarning.Message,
 		Server:    newWarning.UserMessage.ServerName,
 		Pattern:   newWarning.MatchedFilter.Pattern,
 		ExpiresIn: expIn,

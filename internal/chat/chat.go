@@ -242,20 +242,17 @@ func (u *Chat) handleMessage(ctx context.Context, evt logparse.ServerEvent, pers
 		return nil
 	}
 
-	matchedFilter := u.wordFilters.Check(userMsg.Body)
-	if len(matchedFilter) == 0 {
+	matchedWord, matchResult, found := u.wordFilters.Match(userMsg.Body)
+	if !found {
 		return nil
 	}
 
-	matchResult := matchedFilter[0]
-
 	u.WarningChan <- NewUserWarning{
-		UserMessage: userMsg,
-		PlayerID:    person.PID,
-		WarnReason:  reason,
-		Message:     userMsg.Body,
-		// todo
-		// Matched:       matchResult,
+		UserMessage:   userMsg,
+		PlayerID:      person.PID,
+		WarnReason:    reason,
+		Message:       userMsg.Body,
+		Matched:       matchedWord,
 		MatchedFilter: matchResult,
 		CreatedOn:     time.Now(),
 		Personaname:   userMsg.PersonaName,
