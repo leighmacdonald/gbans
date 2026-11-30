@@ -53,6 +53,7 @@ func TestBalanceTeamsIntegration(t *testing.T) {
 	require.NoError(t, errBucket)
 
 	players := seedBalanceRatings(t, fixture, bucketID)
+	require.NoError(t, fixture.Database.RefreshMaterializedView(ctx, "stats_player_rating_view"))
 
 	svc := stats.New(repo, maps.Maps{})
 	result, errBalance := svc.BalanceTeams(ctx, players, 0)
@@ -68,6 +69,38 @@ func TestBalanceTeamsIntegration(t *testing.T) {
 	// The unrated player (index 4) uses TrueSkill's starting mu and is still
 	// assigned to a team rather than left out.
 	require.Contains(t, append(result.Red, result.Blu...), players[4])
+
+	allMu := append(append([]float64{}, result.RedMu...), result.BluMu...)
+	require.ElementsMatch(t, []float64{1000, 900, 800, 700, stats.RatingMu}, allMu)
+	require.Empty(t, result.WaitingMu)
+}
+
+func TestTeamRatingGapIntegration(t *testing.T) {
+	t.Parallel()
+
+	fixture := tests.NewFixture()
+	defer fixture.Close()
+
+	ctx := t.Context()
+	repo := stats.NewRepository(fixture.Database)
+	bucketID, errBucket := repo.DefaultBucketID(ctx)
+	require.NoError(t, errBucket)
+
+	players := seedBalanceRatings(t, fixture, bucketID)
+	require.NoError(t, fixture.Database.RefreshMaterializedView(ctx, "stats_player_rating_view"))
+	svc := stats.New(repo, maps.Maps{})
+
+	gap, errGap := svc.TeamRatingGap(ctx, players[:2], players[2:4])
+	require.NoError(t, errGap)
+	require.InDelta(t, 200.0, gap, 0.001)
+
+	reversed, errReversed := svc.TeamRatingGap(ctx, players[2:4], players[:2])
+	require.NoError(t, errReversed)
+	require.InDelta(t, gap, reversed, 0.001)
+
+	missing, errMissing := svc.TeamRatingGap(ctx, players[:2], nil)
+	require.NoError(t, errMissing)
+	require.Zero(t, missing)
 }
 
 func TestBalanceTeamsWithGosper(t *testing.T) {

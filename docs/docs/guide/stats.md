@@ -120,8 +120,18 @@ backend. Spectators and unassigned players are included. The backend resolves th
 looks up each player's internal rating (`mu`, using the calculator's starting value for unrated players), and returns
 the teams. The gbans plugin then applies the team changes and invokes the caller's callback with the result.
 
-Set `gb_debug_scramble` to `1` to log the resulting red/blu/waiting assignments (name, user ID and SteamID64) to the
-server log. Failed scrambles are logged there as well.
+Set `gb_debug_scramble` to `1` to log the resulting red/blu/waiting assignments (name, user ID, SteamID64 and each
+player's balancing mu) to the server log, along with the average mu of each team. Failed scrambles are logged there as
+well.
+
+With `gb_prematch_scramble` enabled, the plugin performs one check per map on the first live round (after warmup). It
+sends the current RED and BLU memberships to the backend, which returns the absolute difference between the teams'
+average ratings. If that gap reaches `gb_prematch_scramble_gap` (default `25.0`) and at least
+`gb_prematch_scramble_minplayers` (default `6`) real players are present, the same balanced split is applied
+automatically and a short notice is printed to chat announcing the detected gap and the rebalance. When
+`gb_prematch_scramble_suggest` is enabled instead (with `gb_prematch_scramble` off), the same check runs but only prints
+a chat and server-log notice suggesting a scramble; teams are left untouched. The check never ends warmup or starts a
+match; that remains the job of the server's match plugin.
 
 ## Stats refresh schedule
 
