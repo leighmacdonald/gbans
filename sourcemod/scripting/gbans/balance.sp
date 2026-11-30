@@ -8,6 +8,9 @@
 #define SCRAMBLE_TEAM_SPEC   1
 #define SCRAMBLE_TEAM_RED    2
 #define SCRAMBLE_TEAM_BLU    3
+#define PREMATCH_MANUAL      0
+#define PREMATCH_SUGGEST     1
+#define PREMATCH_SCRAMBLE    2
 
 public
 Action onCmdAutoTeamAction(int clientId, int argc) {
@@ -57,6 +60,21 @@ any Native_GB_ScrambleTeams(Handle plugin, int numParams) {
     Function callback = GetNativeFunction(3);
     int      maxExact = numParams >= 4 ? GetNativeCell(4) : 32;
 
+    int none[SCRAMBLE_MAX_PLAYERS];
+    startScramble(requested, numClients, callback, maxExact, none, 0, none, 0, PREMATCH_MANUAL);
+
+    return 0;
+}
+
+/**
+ * Shared async balance request used by both the public native and the
+ * automatic pre-match check. Current team memberships are only sent when the
+ * caller supplies both teams, which is what makes the backend include the
+ * pre-match rating gap in its response.
+ */
+void startScramble(const int[] requested, int numClients, Function callback, int maxExact, const int[] currentRed,
+                   int currentRedCount, const int[] currentBlu, int currentBluCount, int mode) {
+    int        clients[SCRAMBLE_MAX_PLAYERS];
     int        userIds[SCRAMBLE_MAX_PLAYERS];
     char       authIds[SCRAMBLE_MAX_PLAYERS][32];
     JSON_Array steamIds = new JSON_Array();
@@ -86,14 +104,17 @@ any Native_GB_ScrambleTeams(Handle plugin, int numParams) {
             continue;
         }
 
+        clients[count] = client;
         userIds[count] = GetClientUserId(client);
         strcopy(authIds[count], sizeof authIds[], authId);
         steamIds.PushString(authId);
         count++;
     }
 
-    // The callback is stored in a typed data pack so it survives the async
-    // HTTP round-trip without coercing functions to primitive cells.
+    bool prematch = currentRedCount > 0 && currentBluCount > 0;
+
+    // The callback and the pre-match mode are stored in a typed data pack so
+    // they survive the async HTTP round-trip.
     Handle context = CreateDataPack();
     WritePackFunction(context, callback);
     WritePackCell(context, count);
@@ -101,29 +122,49 @@ any Native_GB_ScrambleTeams(Handle plugin, int numParams) {
         WritePackCell(context, userIds[idx]);
         WritePackString(context, authIds[idx]);
     }
+    WritePackCell(context, mode);
 
     if (count == 0) {
         finishScramble(context, false, "No valid players were supplied for the scramble");
         delete steamIds;
-        return 0;
+        return;
     }
 
     if (gToken[0] == '\0') {
         finishScramble(context, false, "Server is not authenticated with gbans yet");
         authenticateServer();
         delete steamIds;
-        return 0;
+        return;
     }
 
     JSON_Object body = new JSON_Object();
     body.SetObject("steamIds", view_as<JSON_Object>(steamIds));
     body.SetInt("maxExact", maxExact);
 
+    if (prematch) {
+        JSON_Array redIds = new JSON_Array();
+        JSON_Array bluIds = new JSON_Array();
+        addTeamSteamIDs(redIds, clients, authIds, count, currentRed, currentRedCount);
+        addTeamSteamIDs(bluIds, clients, authIds, count, currentBlu, currentBluCount);
+        body.SetObject("redSteamIds", view_as<JSON_Object>(redIds));
+        body.SetObject("bluSteamIds", view_as<JSON_Object>(bluIds));
+    }
+
     if (!postHTTPRequest("/connect/sourcemod.v1.PluginService/SMBalanceTeams", body, onBalanceTeamsResp, context)) {
         finishScramble(context, false, "Failed to contact the gbans backend");
     }
+}
 
-    return 0;
+void addTeamSteamIDs(JSON_Array ids, const int[] clients, const char[][] authIds, int count, const int[] teamClients,
+                     int teamCount) {
+    for (int idx = 0; idx < teamCount; idx++) {
+        for (int other = 0; other < count; other++) {
+            if (clients[other] == teamClients[idx]) {
+                ids.PushString(authIds[other]);
+                break;
+            }
+        }
+    }
 }
 
 void onBalanceTeamsResp(Handle request, bool failure, bool successful, EHTTPStatusCode status, any value, any unused) {
@@ -151,6 +192,43 @@ void onBalanceTeamsResp(Handle request, bool failure, bool successful, EHTTPStat
         return;
     }
 
+    int mode = prematchMode(context);
+    if (mode != PREMATCH_MANUAL) {
+        float gap = data.GetFloat("currentImbalance", -1.0);
+        if (gap < 0.0) {
+            finishScramble(context, false, "Backend did not return a current team imbalance");
+            json_cleanup_and_delete(data);
+            delete request;
+
+            return;
+        }
+
+        gPrematchGap = gap;
+        if (gap < GetConVarFloat(gb_prematch_scramble_gap)) {
+            if (GetConVarBool(gb_debug_scramble)) {
+                LogMessage("[GB Prematch] Gap %.2f below threshold %.2f, leaving teams unchanged", gap,
+                           GetConVarFloat(gb_prematch_scramble_gap));
+            }
+
+            gPrematchCheckPending = false;
+            json_cleanup_and_delete(data);
+            delete context;
+            delete request;
+
+            return;
+        }
+
+        if (mode == PREMATCH_SUGGEST) {
+            printPrematchNotice(false, 0, 0);
+            gPrematchCheckPending = false;
+            json_cleanup_and_delete(data);
+            delete context;
+            delete request;
+
+            return;
+        }
+    }
+
     int redClients[SCRAMBLE_MAX_PLAYERS];
     int bluClients[SCRAMBLE_MAX_PLAYERS];
     int waitingClients[SCRAMBLE_MAX_PLAYERS];
@@ -158,7 +236,15 @@ void onBalanceTeamsResp(Handle request, bool failure, bool successful, EHTTPStat
     int bluCount     = collectTeamClients(context, data, "bluSteamIds", bluClients, sizeof bluClients);
     int waitingCount = collectTeamClients(context, data, "waitingSteamIds", waitingClients, sizeof waitingClients);
 
-    debugPrintScrambleResult(true, redClients, redCount, bluClients, bluCount, waitingClients, waitingCount, error);
+    float redMu[SCRAMBLE_MAX_PLAYERS];
+    float bluMu[SCRAMBLE_MAX_PLAYERS];
+    float waitingMu[SCRAMBLE_MAX_PLAYERS];
+    collectTeamRatings(data, "redMu", redMu, sizeof redMu);
+    collectTeamRatings(data, "bluMu", bluMu, sizeof bluMu);
+    collectTeamRatings(data, "waitingMu", waitingMu, sizeof waitingMu);
+
+    debugPrintScrambleResult(true, redClients, redCount, bluClients, bluCount, waitingClients, waitingCount, redMu,
+                             bluMu, waitingMu, error);
 
     for (int idx = 0; idx < redCount; idx++) {
         applyScrambleTeam(redClients[idx], SCRAMBLE_TEAM_RED);
@@ -178,6 +264,23 @@ void onBalanceTeamsResp(Handle request, bool failure, bool successful, EHTTPStat
     json_cleanup_and_delete(data);
     delete context;
     delete request;
+}
+
+/**
+ * Reads the per-player mu values that are index-aligned with a team's SteamID
+ * list in the response. Missing values are stored as -1 so they can be shown
+ * as unavailable in the debug table.
+ */
+void collectTeamRatings(JSON_Object data, const char[] field, float[] ratings, int maxRatings) {
+    JSON_Array values = view_as<JSON_Array>(data.GetObject(field));
+    if (values == null) {
+        return;
+    }
+
+    int count = 0;
+    for (int idx = 0; idx < values.Length && count < maxRatings; idx++) {
+        ratings[count++] = values.GetFloat(idx, -1.0);
+    }
 }
 
 /**
@@ -232,9 +335,10 @@ void rewindScramblePlayers(Handle context) {
 }
 
 void finishScramble(Handle context, bool success, const char[] error) {
-    int none[SCRAMBLE_MAX_PLAYERS];
+    int   none[SCRAMBLE_MAX_PLAYERS];
+    float noMu[SCRAMBLE_MAX_PLAYERS];
 
-    debugPrintScrambleResult(success, none, 0, none, 0, none, 0, error);
+    debugPrintScrambleResult(success, none, 0, none, 0, none, 0, noMu, noMu, noMu, error);
 
     resetScrambleContext(context);
     Function callback = ReadPackFunction(context);
@@ -243,7 +347,8 @@ void finishScramble(Handle context, bool success, const char[] error) {
 }
 
 void debugPrintScrambleResult(bool success, const int[] redClients, int redCount, const int[] bluClients, int bluCount,
-                              const int[] waitingClients, int waitingCount, const char[] error) {
+                              const int[] waitingClients, int waitingCount, const float[] redMu, const float[] bluMu,
+                              const float[] waitingMu, const char[] error) {
     if (!GetConVarBool(gb_debug_scramble)) {
         return;
     }
@@ -253,16 +358,25 @@ void debugPrintScrambleResult(bool success, const int[] redClients, int redCount
         return;
     }
 
-    LogMessage("[GB Scramble] Balanced teams (red=%d blu=%d waiting=%d)", redCount, bluCount, waitingCount);
-    LogMessage("[GB Scramble]   %-8s %2s %-24s %10s %s", "TEAM", "#", "NAME", "USERID", "STEAMID64");
-    debugPrintScrambleTeam("RED", redClients, redCount);
-    debugPrintScrambleTeam("BLU", bluClients, bluCount);
-    debugPrintScrambleTeam("WAITING", waitingClients, waitingCount);
+    char redAvg[16];
+    char bluAvg[16];
+    char waitingAvg[16];
+    formatRating(redAvg, sizeof redAvg, debugTeamAverage(redMu, redCount));
+    formatRating(bluAvg, sizeof bluAvg, debugTeamAverage(bluMu, bluCount));
+    formatRating(waitingAvg, sizeof waitingAvg, debugTeamAverage(waitingMu, waitingCount));
+
+    LogMessage("[GB Scramble] Balanced teams (red=%d blu=%d waiting=%d, avg mu: red=%s blu=%s waiting=%s)", redCount,
+               bluCount, waitingCount, redAvg, bluAvg, waitingAvg);
+    LogMessage("[GB Scramble]   %-8s %2s %-24s %10s %-17s %s", "TEAM", "#", "NAME", "USERID", "STEAMID64", "MU");
+    debugPrintScrambleTeam("RED", redClients, redCount, redMu);
+    debugPrintScrambleTeam("BLU", bluClients, bluCount, bluMu);
+    debugPrintScrambleTeam("WAITING", waitingClients, waitingCount, waitingMu);
 }
 
-void debugPrintScrambleTeam(const char[] team, const int[] clients, int count) {
+void debugPrintScrambleTeam(const char[] team, const int[] clients, int count, const float[] ratings) {
     char name[64];
     char authId[32];
+    char rating[16];
     char line[192];
 
     for (int idx = 0; idx < count; idx++) {
@@ -282,9 +396,32 @@ void debugPrintScrambleTeam(const char[] team, const int[] clients, int count) {
             strcopy(authId, sizeof authId, "n/a");
         }
 
-        Format(line, sizeof line, "[GB Scramble]   %-8s %2d %-24s %10d %s", team, idx + 1, name,
-               GetClientUserId(client), authId);
+        formatRating(rating, sizeof rating, ratings[idx]);
+        Format(line, sizeof line, "[GB Scramble]   %-8s %2d %-24s %10d %-17s %s", team, idx + 1, name,
+               GetClientUserId(client), authId, rating);
         LogMessage("%s", line);
+    }
+}
+
+float debugTeamAverage(const float[] ratings, int count) {
+    float total = 0.0;
+    int   found = 0;
+
+    for (int idx = 0; idx < count; idx++) {
+        if (ratings[idx] >= 0.0) {
+            total += ratings[idx];
+            found++;
+        }
+    }
+
+    return found > 0 ? total / float(found) : -1.0;
+}
+
+void formatRating(char[] buffer, int maxLen, float value) {
+    if (value < 0.0) {
+        strcopy(buffer, maxLen, "n/a");
+    } else {
+        Format(buffer, maxLen, "%.1f", value);
     }
 }
 
@@ -316,4 +453,117 @@ void invokeScrambleCallback(Function callback, bool success, const int[] redClie
     Call_PushCell(waitingCount);
     Call_PushString(error);
     Call_Finish();
+}
+
+/**
+ * Check the current teams once, on the first live round of the map. Warmup
+ * rounds are skipped so the check happens as close to match start as possible
+ * without disrupting the warmup itself.
+ */
+public
+void onPrematchRoundStart(Event event, const char[] name, bool dontBroadcast) {
+    bool scramble = GetConVarBool(gb_prematch_scramble);
+    bool suggest  = GetConVarBool(gb_prematch_scramble_suggest);
+    if ((!scramble && !suggest) || gPrematchChecked || gPrematchCheckPending || isWarmupPeriod()) {
+        return;
+    }
+
+    gPrematchChecked = true;
+
+    int allClients[SCRAMBLE_MAX_PLAYERS];
+    int redClients[SCRAMBLE_MAX_PLAYERS];
+    int bluClients[SCRAMBLE_MAX_PLAYERS];
+    int redCount = 0;
+    int bluCount = 0;
+    int count    = 0;
+
+    for (int client = 1; client <= MaxClients; client++) {
+        if (!isValidClient(client)) {
+            continue;
+        }
+
+        char authId[32];
+        if (!GetClientAuthId(client, AuthId_SteamID64, authId, sizeof authId)) {
+            continue;
+        }
+
+        allClients[count++] = client;
+
+        switch (GetClientTeam(client)) {
+        case SCRAMBLE_TEAM_RED: {
+            redClients[redCount++] = client;
+        }
+        case SCRAMBLE_TEAM_BLU: {
+            bluClients[bluCount++] = client;
+        }
+        }
+    }
+
+    if (count < GetConVarInt(gb_prematch_scramble_minplayers) || redCount == 0 || bluCount == 0) {
+        return;
+    }
+
+    if (gToken[0] == '\0') {
+        authenticateServer();
+
+        return;
+    }
+
+    gPrematchCheckPending = true;
+    int mode              = scramble ? PREMATCH_SCRAMBLE : PREMATCH_SUGGEST;
+    startScramble(allClients, count, onPrematchScrambled, 32, redClients, redCount, bluClients, bluCount, mode);
+}
+
+bool isWarmupPeriod() {
+    // Older or custom mods may not expose the prop; treat those as live so the
+    // check still runs on the first round_start.
+    if (FindSendPropInfo("CTeamplayRoundBasedRules", "m_bWarmupPeriod") <= 0) {
+        return false;
+    }
+
+    return view_as<bool>(GameRules_GetProp("m_bWarmupPeriod", 1));
+}
+
+int prematchMode(Handle context) {
+    ResetPack(context);
+    ReadPackFunction(context);
+
+    int count = ReadPackCell(context);
+    for (int idx = 0; idx < count; idx++) {
+        ReadPackCell(context);
+
+        char authId[32];
+        ReadPackString(context, authId, sizeof authId);
+    }
+
+    return ReadPackCell(context);
+}
+
+void onPrematchScrambled(bool success, const int[] redClients, int redCount, const int[] bluClients, int bluCount,
+                         const int[] waitingClients, int waitingCount, const char[] error) {
+    gPrematchCheckPending = false;
+
+    if (!success) {
+        LogMessage("[GB Prematch] Balance check failed: %s", error);
+
+        return;
+    }
+
+    printPrematchNotice(true, redCount, bluCount);
+}
+
+void printPrematchNotice(bool scrambled, int redCount, int bluCount) {
+    float threshold = GetConVarFloat(gb_prematch_scramble_gap);
+    char  message[192];
+
+    if (scrambled) {
+        Format(message, sizeof message, "[GB] Imbalanced teams detected (gap %.1f > %.1f) - teams rebalanced (%d v %d)",
+               gPrematchGap, threshold, redCount, bluCount);
+    } else {
+        Format(message, sizeof message, "[GB] Imbalanced teams detected (gap %.1f > %.1f) - consider scrambling",
+               gPrematchGap, threshold);
+    }
+
+    PrintToChatAll("%s", message);
+    LogMessage("[GB Prematch] %s", message);
 }

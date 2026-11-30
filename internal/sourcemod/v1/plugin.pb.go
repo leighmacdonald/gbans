@@ -1035,7 +1035,11 @@ type SMBalanceTeamsRequest struct {
 	// players are included too; bots and SourceTV must be excluded by the caller.
 	SteamIds []uint64 `protobuf:"varint,1,rep,packed,name=steam_ids,json=steamIds" json:"steam_ids,omitempty"`
 	// Maximum pool size for the exact solver. Zero uses the balancer's default.
-	MaxExact      *int32 `protobuf:"varint,2,opt,name=max_exact,json=maxExact" json:"max_exact,omitempty"`
+	MaxExact *int32 `protobuf:"varint,2,opt,name=max_exact,json=maxExact" json:"max_exact,omitempty"`
+	// Current team memberships, used by the pre-match imbalance check. When
+	// omitted, only a balanced split is returned.
+	RedSteamIds   []uint64 `protobuf:"varint,3,rep,packed,name=red_steam_ids,json=redSteamIds" json:"red_steam_ids,omitempty"`
+	BluSteamIds   []uint64 `protobuf:"varint,4,rep,packed,name=blu_steam_ids,json=bluSteamIds" json:"blu_steam_ids,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1084,6 +1088,20 @@ func (x *SMBalanceTeamsRequest) GetMaxExact() int32 {
 	return 0
 }
 
+func (x *SMBalanceTeamsRequest) GetRedSteamIds() []uint64 {
+	if x != nil {
+		return x.RedSteamIds
+	}
+	return nil
+}
+
+func (x *SMBalanceTeamsRequest) GetBluSteamIds() []uint64 {
+	if x != nil {
+		return x.BluSteamIds
+	}
+	return nil
+}
+
 type SMBalanceTeamsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// SteamID64s assigned to each team, in descending rating order. Together
@@ -1091,11 +1109,19 @@ type SMBalanceTeamsResponse struct {
 	RedSteamIds     []uint64 `protobuf:"varint,1,rep,packed,name=red_steam_ids,json=redSteamIds" json:"red_steam_ids,omitempty"`
 	BluSteamIds     []uint64 `protobuf:"varint,2,rep,packed,name=blu_steam_ids,json=bluSteamIds" json:"blu_steam_ids,omitempty"`
 	WaitingSteamIds []uint64 `protobuf:"varint,3,rep,packed,name=waiting_steam_ids,json=waitingSteamIds" json:"waiting_steam_ids,omitempty"`
-	Imbalance       *float64 `protobuf:"fixed64,4,opt,name=imbalance" json:"imbalance,omitempty"`
-	Algorithm       *string  `protobuf:"bytes,5,opt,name=algorithm" json:"algorithm,omitempty"`
-	Balancer        *string  `protobuf:"bytes,6,opt,name=balancer" json:"balancer,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Imbalance of the proposed split (absolute difference in summed skill).
+	Imbalance *float64 `protobuf:"fixed64,4,opt,name=imbalance" json:"imbalance,omitempty"`
+	Algorithm *string  `protobuf:"bytes,5,opt,name=algorithm" json:"algorithm,omitempty"`
+	Balancer  *string  `protobuf:"bytes,6,opt,name=balancer" json:"balancer,omitempty"`
+	// Absolute difference between the average mu of the submitted current teams.
+	// Only set when the request included both current teams.
+	CurrentImbalance *float64 `protobuf:"fixed64,7,opt,name=current_imbalance,json=currentImbalance" json:"current_imbalance,omitempty"`
+	// Mu of each assigned player, index-aligned with the matching team ID list.
+	RedMu         []float64 `protobuf:"fixed64,8,rep,packed,name=red_mu,json=redMu" json:"red_mu,omitempty"`
+	BluMu         []float64 `protobuf:"fixed64,9,rep,packed,name=blu_mu,json=bluMu" json:"blu_mu,omitempty"`
+	WaitingMu     []float64 `protobuf:"fixed64,10,rep,packed,name=waiting_mu,json=waitingMu" json:"waiting_mu,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SMBalanceTeamsResponse) Reset() {
@@ -1168,6 +1194,34 @@ func (x *SMBalanceTeamsResponse) GetBalancer() string {
 		return *x.Balancer
 	}
 	return ""
+}
+
+func (x *SMBalanceTeamsResponse) GetCurrentImbalance() float64 {
+	if x != nil && x.CurrentImbalance != nil {
+		return *x.CurrentImbalance
+	}
+	return 0
+}
+
+func (x *SMBalanceTeamsResponse) GetRedMu() []float64 {
+	if x != nil {
+		return x.RedMu
+	}
+	return nil
+}
+
+func (x *SMBalanceTeamsResponse) GetBluMu() []float64 {
+	if x != nil {
+		return x.BluMu
+	}
+	return nil
+}
+
+func (x *SMBalanceTeamsResponse) GetWaitingMu() []float64 {
+	if x != nil {
+		return x.WaitingMu
+	}
+	return nil
 }
 
 var File_sourcemod_v1_plugin_proto protoreflect.FileDescriptor
@@ -1250,17 +1304,25 @@ const file_sourcemod_v1_plugin_proto_rawDesc = "" +
 	"\x15SMPlayerStatsResponse\x12C\n" +
 	"\abuckets\x18\x01 \x03(\v2!.sourcemod.v1.SMPlayerStatsBucketB\x06\xbaH\x03\xc8\x01\x01R\abuckets\x12&\n" +
 	"\x0fstats_bucket_id\x18\x02 \x01(\rR\rstatsBucketId\x12*\n" +
-	"\x11stats_bucket_name\x18\x03 \x01(\tR\x0fstatsBucketName\"U\n" +
+	"\x11stats_bucket_name\x18\x03 \x01(\tR\x0fstatsBucketName\"\xa5\x01\n" +
 	"\x15SMBalanceTeamsRequest\x12\x1f\n" +
 	"\tsteam_ids\x18\x01 \x03(\x04B\x020\x01R\bsteamIds\x12\x1b\n" +
-	"\tmax_exact\x18\x02 \x01(\x05R\bmaxExact\"\xf0\x01\n" +
+	"\tmax_exact\x18\x02 \x01(\x05R\bmaxExact\x12&\n" +
+	"\rred_steam_ids\x18\x03 \x03(\x04B\x020\x01R\vredSteamIds\x12&\n" +
+	"\rblu_steam_ids\x18\x04 \x03(\x04B\x020\x01R\vbluSteamIds\"\xea\x02\n" +
 	"\x16SMBalanceTeamsResponse\x12&\n" +
 	"\rred_steam_ids\x18\x01 \x03(\x04B\x020\x01R\vredSteamIds\x12&\n" +
 	"\rblu_steam_ids\x18\x02 \x03(\x04B\x020\x01R\vbluSteamIds\x12.\n" +
 	"\x11waiting_steam_ids\x18\x03 \x03(\x04B\x020\x01R\x0fwaitingSteamIds\x12\x1c\n" +
 	"\timbalance\x18\x04 \x01(\x01R\timbalance\x12\x1c\n" +
 	"\talgorithm\x18\x05 \x01(\tR\talgorithm\x12\x1a\n" +
-	"\bbalancer\x18\x06 \x01(\tR\bbalancer2\xd7\x05\n" +
+	"\bbalancer\x18\x06 \x01(\tR\bbalancer\x12+\n" +
+	"\x11current_imbalance\x18\a \x01(\x01R\x10currentImbalance\x12\x15\n" +
+	"\x06red_mu\x18\b \x03(\x01R\x05redMu\x12\x15\n" +
+	"\x06blu_mu\x18\t \x03(\x01R\x05bluMu\x12\x1d\n" +
+	"\n" +
+	"waiting_mu\x18\n" +
+	" \x03(\x01R\twaitingMu2\xd7\x05\n" +
 	"\rPluginService\x12]\n" +
 	"\x0eSMAuthenticate\x12#.sourcemod.v1.SMAuthenticateRequest\x1a$.sourcemod.v1.SMAuthenticateResponse\"\x00\x12H\n" +
 	"\aSMCheck\x12\x1c.sourcemod.v1.SMCheckRequest\x1a\x1d.sourcemod.v1.SMCheckResponse\"\x00\x12J\n" +

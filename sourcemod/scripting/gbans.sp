@@ -64,6 +64,7 @@ void OnPluginStart() {
 
     HookEvent("player_disconnect", Event_PlayerDisconnect, EventHookMode_Pre);
     HookEvent("player_connect_client", Event_PlayerConnect, EventHookMode_Pre);
+    HookEvent("round_start", onPrematchRoundStart, EventHookMode_Post);
 
     AutoExecConfig_SetFile("gbans");
 
@@ -90,6 +91,20 @@ void OnPluginStart() {
     // Debug settings
     gb_debug_scramble = AutoExecConfig_CreateConVar(
         "gb_debug_scramble", "0", "Log a table of team assignments after a scramble", FCVAR_NONE, true, 0.0, true, 1.0);
+
+    // Pre-match balancing
+    gb_prematch_scramble = AutoExecConfig_CreateConVar(
+        "gb_prematch_scramble", "0", "Check team balance on the first live round and scramble if needed", FCVAR_NONE,
+        true, 0.0, true, 1.0);
+    gb_prematch_scramble_suggest = AutoExecConfig_CreateConVar(
+        "gb_prematch_scramble_suggest", "0", "Notify players when teams are imbalanced without scrambling them",
+        FCVAR_NONE, true, 0.0, true, 1.0);
+    gb_prematch_scramble_gap = AutoExecConfig_CreateConVar(
+        "gb_prematch_scramble_gap", "25.0", "Minimum average rating difference needed to scramble before a match",
+        FCVAR_NONE, true, 0.0);
+    gb_prematch_scramble_minplayers = AutoExecConfig_CreateConVar(
+        "gb_prematch_scramble_minplayers", "6", "Minimum number of real players needed for a pre-match balance check",
+        FCVAR_NONE, true, 0.0);
 
     // STV settings
     gb_stv_enable =
@@ -186,7 +201,10 @@ void OnMapEnd() {
 public
 void OnMapStart() {
     reloadAdmins(false);
-    gSeedPromoSent = false;
+    gSeedPromoSent        = false;
+    gPrematchChecked      = false;
+    gPrematchCheckPending = false;
+    gPrematchGap          = 0.0;
 }
 
 public

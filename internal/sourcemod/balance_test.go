@@ -41,6 +41,7 @@ func TestSMBalanceTeams(t *testing.T) {
 		})
 	}
 	require.NoError(t, repo.ReplaceRatings(ctx, ratings, nil))
+	require.NoError(t, fixture.Database.RefreshMaterializedView(ctx, "stats_player_rating_view"))
 
 	request := &v1.SMBalanceTeamsRequest{
 		SteamIds: []uint64{
@@ -51,6 +52,14 @@ func TestSMBalanceTeams(t *testing.T) {
 			uint64(76561198000000999),  // Unrated player uses the starting skill.
 		},
 		MaxExact: new(int32(32)),
+		RedSteamIds: []uint64{
+			uint64(players[0].Int64()), //nolint:gosec // valid SteamID64 is positive.
+			uint64(players[1].Int64()), //nolint:gosec // valid SteamID64 is positive.
+		},
+		BluSteamIds: []uint64{
+			uint64(players[2].Int64()), //nolint:gosec // valid SteamID64 is positive.
+			uint64(players[3].Int64()), //nolint:gosec // valid SteamID64 is positive.
+		},
 	}
 
 	resp, err := client.SMBalanceTeams(ctx, request)
@@ -63,6 +72,26 @@ func TestSMBalanceTeams(t *testing.T) {
 
 	all := append(append([]uint64{}, resp.GetRedSteamIds()...), resp.GetBluSteamIds()...)
 	require.ElementsMatch(t, request.GetSteamIds(), all)
+	require.NotNil(t, resp.CurrentImbalance)
+	// Current RED averages 1450 and BLU 1250, so the pre-match gap is 200.
+	require.InDelta(t, 200.0, resp.GetCurrentImbalance(), 0.001)
+
+	require.Len(t, resp.GetRedMu(), len(resp.GetRedSteamIds()))
+	require.Len(t, resp.GetBluMu(), len(resp.GetBluSteamIds()))
+	require.Empty(t, resp.GetWaitingMu())
+	allMu := append(append([]float64{}, resp.GetRedMu()...), resp.GetBluMu()...)
+	require.ElementsMatch(t, []float64{1500, 1400, 1300, 1200, stats.RatingMu}, allMu)
+}
+
+func TestSMBalanceTeamsOmitsCurrentImbalanceWhenNotRequested(t *testing.T) {
+	harness := newRPCHarness(t)
+	client := harness.pluginClient(t, harness.serverToken(t))
+
+	resp, err := client.SMBalanceTeams(t.Context(), &v1.SMBalanceTeamsRequest{
+		SteamIds: []uint64{76561198000000101, 76561198000000102},
+	})
+	require.NoError(t, err)
+	require.Nil(t, resp.CurrentImbalance)
 }
 
 func TestSMBalanceTeamsRejectsEmptyAndInvalid(t *testing.T) {

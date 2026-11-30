@@ -437,16 +437,22 @@ func (s PluginService) SMBalanceTeams(
 		return nil, connect.NewError(connect.CodeInvalidArgument, stats.ErrTooManyBalancePlayers)
 	}
 
-	ids := make([]steamid.SteamID, 0, len(req.GetSteamIds()))
-	for _, raw := range req.GetSteamIds() {
-		id := steamid.New(int64(raw)) //nolint:gosec // SteamID64 values are uint64 on the wire.
-		if id.Valid() {
-			ids = append(ids, id)
-		}
-	}
-
+	ids := balanceSteamIDs(req.GetSteamIds())
 	if len(ids) == 0 {
 		return nil, connect.NewError(connect.CodeInvalidArgument, rpc.ErrBadRequest)
+	}
+
+	var currentImbalance *float64
+	if len(req.GetRedSteamIds()) > 0 && len(req.GetBluSteamIds()) > 0 {
+		gap, errGap := s.stats.TeamRatingGap(ctx, balanceSteamIDs(req.GetRedSteamIds()),
+			balanceSteamIDs(req.GetBluSteamIds()))
+		if errGap != nil {
+			slog.Error("Failed to compute current team imbalance", slog.String("error", errGap.Error()))
+
+			return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
+		}
+
+		currentImbalance = new(gap)
 	}
 
 	result, errBalance := s.stats.BalanceTeams(ctx, ids, int(req.GetMaxExact()))
@@ -465,13 +471,29 @@ func (s PluginService) SMBalanceTeams(
 	}
 
 	return &v1.SMBalanceTeamsResponse{
-		RedSteamIds:     steamIDsToUint64(result.Red),
-		BluSteamIds:     steamIDsToUint64(result.Blu),
-		WaitingSteamIds: steamIDsToUint64(result.Waiting),
-		Imbalance:       new(result.Imbalance),
-		Algorithm:       new(result.Algorithm),
-		Balancer:        new(result.Balancer),
+		RedSteamIds:      steamIDsToUint64(result.Red),
+		BluSteamIds:      steamIDsToUint64(result.Blu),
+		WaitingSteamIds:  steamIDsToUint64(result.Waiting),
+		Imbalance:        new(result.Imbalance),
+		Algorithm:        new(result.Algorithm),
+		Balancer:         new(result.Balancer),
+		CurrentImbalance: currentImbalance,
+		RedMu:            result.RedMu,
+		BluMu:            result.BluMu,
+		WaitingMu:        result.WaitingMu,
 	}, nil
+}
+
+func balanceSteamIDs(raw []uint64) []steamid.SteamID {
+	ids := make([]steamid.SteamID, 0, len(raw))
+	for _, id := range raw {
+		sid := steamid.New(int64(id)) //nolint:gosec // SteamID64 values are uint64 on the wire.
+		if sid.Valid() {
+			ids = append(ids, sid)
+		}
+	}
+
+	return ids
 }
 
 func steamIDsToUint64(ids []steamid.SteamID) []uint64 {

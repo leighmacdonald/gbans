@@ -3,6 +3,7 @@ package stats
 import (
 	"context"
 	"errors"
+	"math"
 
 	"github.com/leighmacdonald/steamid/v4/steamid"
 )
@@ -24,6 +25,9 @@ type BalanceResult struct {
 	Red       []steamid.SteamID
 	Blu       []steamid.SteamID
 	Waiting   []steamid.SteamID
+	RedMu     []float64
+	BluMu     []float64
+	WaitingMu []float64
 	Imbalance float64
 	Algorithm string
 	Balancer  string
@@ -40,6 +44,9 @@ func (s Stats) BalanceTeams(ctx context.Context, ids []steamid.SteamID, maxExact
 		Balancer:  s.balancer.Name(),
 		Red:       make([]steamid.SteamID, 0, len(ids)/2),
 		Blu:       make([]steamid.SteamID, 0, len(ids)/2),
+		RedMu:     make([]float64, 0, len(ids)/2),
+		BluMu:     make([]float64, 0, len(ids)/2),
+		WaitingMu: make([]float64, 0),
 	}
 
 	players := uniqueValidSteamIDs(ids)
@@ -51,24 +58,14 @@ func (s Stats) BalanceTeams(ctx context.Context, ids []steamid.SteamID, maxExact
 		return result, ErrTooManyBalancePlayers
 	}
 
-	bucketID, errBucket := s.repo.DefaultBucketID(ctx)
-	if errBucket != nil {
-		return result, errBucket
+	skillsByID, errSkills := s.playerSkills(ctx, players)
+	if errSkills != nil {
+		return result, errSkills
 	}
 
-	ratings, errRatings := s.repo.RatingsForSteamIDs(ctx, bucketID, players)
-	if errRatings != nil {
-		return result, errRatings
-	}
-
-	initial := s.calculator.NewPlayerSkill()
 	skills := make([]Skill, len(players))
 	for idx, id := range players {
-		if rating, exists := ratings[id]; exists {
-			skills[idx] = Skill{Mu: rating.Mu, Sigma: rating.Sigma}
-		} else {
-			skills[idx] = initial
-		}
+		skills[idx] = skillsByID[id]
 	}
 
 	if maxExact <= 0 {
@@ -83,12 +80,14 @@ func (s Stats) BalanceTeams(ctx context.Context, ids []steamid.SteamID, maxExact
 	for _, idx := range split.Red {
 		if idx >= 0 && idx < len(players) {
 			result.Red = append(result.Red, players[idx])
+			result.RedMu = append(result.RedMu, skills[idx].Mu)
 		}
 	}
 
 	for _, idx := range split.Blu {
 		if idx >= 0 && idx < len(players) {
 			result.Blu = append(result.Blu, players[idx])
+			result.BluMu = append(result.BluMu, skills[idx].Mu)
 		}
 	}
 
@@ -99,12 +98,72 @@ func (s Stats) BalanceTeams(ctx context.Context, ids []steamid.SteamID, maxExact
 
 		if len(result.Red) <= len(result.Blu) {
 			result.Red = append(result.Red, players[idx])
+			result.RedMu = append(result.RedMu, skills[idx].Mu)
 		} else {
 			result.Blu = append(result.Blu, players[idx])
+			result.BluMu = append(result.BluMu, skills[idx].Mu)
 		}
 	}
 
 	result.Imbalance = split.Imbalance
+
+	return result, nil
+}
+
+// TeamRatingGap is the absolute difference between the average mu of the two
+// submitted teams. Using averages rather than sums keeps the value comparable
+// across different team sizes. Players without a rating use the calculator's
+// starting skill, and a missing team yields a gap of zero.
+func (s Stats) TeamRatingGap(ctx context.Context, red, blu []steamid.SteamID) (float64, error) {
+	redIDs := uniqueValidSteamIDs(red)
+	bluIDs := uniqueValidSteamIDs(blu)
+	if len(redIDs) == 0 || len(bluIDs) == 0 {
+		return 0, nil
+	}
+
+	all := make([]steamid.SteamID, 0, len(redIDs)+len(bluIDs))
+	all = append(all, redIDs...)
+	all = append(all, bluIDs...)
+
+	skills, errSkills := s.playerSkills(ctx, all)
+	if errSkills != nil {
+		return 0, errSkills
+	}
+
+	average := func(ids []steamid.SteamID) float64 {
+		var total float64
+		for _, id := range ids {
+			total += skills[id].Mu
+		}
+
+		return total / float64(len(ids))
+	}
+
+	return math.Abs(average(redIDs) - average(bluIDs)), nil
+}
+
+// playerSkills loads the current default-bucket skills for the supplied
+// players, falling back to the calculator's starting skill for unrated ones.
+func (s Stats) playerSkills(ctx context.Context, ids []steamid.SteamID) (map[steamid.SteamID]Skill, error) {
+	bucketID, errBucket := s.repo.DefaultBucketID(ctx)
+	if errBucket != nil {
+		return nil, errBucket
+	}
+
+	ratings, errRatings := s.repo.RatingsForSteamIDs(ctx, bucketID, ids)
+	if errRatings != nil {
+		return nil, errRatings
+	}
+
+	initial := s.calculator.NewPlayerSkill()
+	result := make(map[steamid.SteamID]Skill, len(ids))
+	for _, id := range ids {
+		if rating, exists := ratings[id]; exists {
+			result[id] = Skill{Mu: rating.Mu, Sigma: rating.Sigma}
+		} else {
+			result[id] = initial
+		}
+	}
 
 	return result, nil
 }

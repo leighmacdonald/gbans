@@ -203,6 +203,10 @@ message SMBalanceTeamsRequest {
   repeated uint64 steam_ids = 1;
   // Maximum pool size for the exact solver. Zero uses the balancer's default.
   int32 max_exact = 2;
+  // Current team memberships, used by the pre-match imbalance check. When
+  // omitted, only a balanced split is returned.
+  repeated uint64 red_steam_ids = 3;
+  repeated uint64 blu_steam_ids = 4;
 }
 
 message SMBalanceTeamsResponse {
@@ -211,7 +215,15 @@ message SMBalanceTeamsResponse {
   repeated uint64 red_steam_ids = 1;
   repeated uint64 blu_steam_ids = 2;
   repeated uint64 waiting_steam_ids = 3;
+  // Imbalance of the proposed split (absolute difference in summed skill).
   double imbalance = 4;
   string algorithm = 5;
   string balancer = 6;
+  // Absolute difference between the average mu of the submitted current teams.
+  // Only set when the request included both current teams.
+  double current_imbalance = 7;
+  // Mu of each assigned player, index-aligned with the matching team ID list.
+  repeated double red_mu = 8;
+  repeated double blu_mu = 9;
+  repeated double waiting_mu = 10;
 }
