@@ -317,6 +317,32 @@ func TestServersServiceExecCommand(t *testing.T) {
 		require.Equal(t, "ok: sm_say hello", resp.GetResponse())
 	})
 
+	t.Run("broadcasts to all servers when all_servers is set", func(t *testing.T) {
+		secondAddr := startFakeRCONServer(t, func(command string) string { return "second: " + command })
+		secondHost, secondPortStr, errSplit := net.SplitHostPort(secondAddr)
+		require.NoError(t, errSplit)
+		secondPort, errPort := strconv.Atoi(secondPortStr)
+		require.NoError(t, errPort)
+
+		second, errSave := serverCase.Save(t.Context(),
+			servers.NewServer("exec-all-two", secondHost, uint16(secondPort))) //nolint:gosec
+		require.NoError(t, errSave)
+		t.Cleanup(func() {
+			require.NoError(t, serverCase.Delete(context.Background(), second.ServerID))
+		})
+
+		allServers := true
+		command := "sm_broadcast"
+		resp, errExec := client.ExecCommand(t.Context(), &v1.ExecCommandRequest{
+			ServerId:   &saved.ServerID,
+			Command:    &command,
+			AllServers: &allServers,
+		})
+		require.NoError(t, errExec)
+		require.Contains(t, resp.GetResponse(), "[exec-test] ok: sm_broadcast")
+		require.Contains(t, resp.GetResponse(), "[exec-all-two] second: sm_broadcast")
+	})
+
 	t.Run("unknown server is not found", func(t *testing.T) {
 		missing := int32(999999)
 		command := "status"

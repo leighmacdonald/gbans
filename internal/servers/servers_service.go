@@ -3,6 +3,7 @@ package servers
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"sort"
@@ -306,14 +307,36 @@ func (s Service) ServersAdmin(ctx context.Context, _ *emptypb.Empty) (*v1.Server
 }
 
 // ExecCommand executes an RCON command against the server and returns the
-// raw console output.
+// raw console output. When all_servers is set the command is broadcast to every
+// enabled server and the responses are returned as name-labelled lines.
 func (s Service) ExecCommand(ctx context.Context, req *v1.ExecCommandRequest) (*v1.ExecCommandResponse, error) {
+	command := strings.TrimSpace(req.GetCommand())
+	user := rpc.UserInfoFromCtx(ctx).SteamID.String()
+
+	if req.GetAllServers() {
+		results := s.servers.ExecAll(ctx, command)
+		lines := make([]string, 0, len(results))
+		for _, result := range results {
+			lines = append(lines, fmt.Sprintf("[%s] %s", result.Name, result.Response))
+		}
+		if len(lines) == 0 {
+			lines = append(lines, "No enabled servers responded.")
+		}
+		resp := strings.Join(lines, "\n")
+
+		slog.Info("Executed rcon command on all servers",
+			slog.String("command", command),
+			slog.Int("server_count", len(results)),
+			slog.String("user", user))
+
+		return &v1.ExecCommandResponse{Response: &resp}, nil
+	}
+
 	server, errServer := s.servers.Server(ctx, req.GetServerId())
 	if errServer != nil {
 		return nil, connect.NewError(connect.CodeNotFound, rpc.ErrNotFound)
 	}
 
-	command := strings.TrimSpace(req.GetCommand())
 	resp, errExec := server.Exec(ctx, command)
 	if errExec != nil {
 		if errors.Is(errExec, ErrServerDisabled) {
@@ -333,7 +356,7 @@ func (s Service) ExecCommand(ctx context.Context, req *v1.ExecCommandRequest) (*
 		slog.Int("server_id", int(server.ServerID)),
 		slog.String("server", server.ShortName),
 		slog.String("command", command),
-		slog.String("user", rpc.UserInfoFromCtx(ctx).SteamID.String()))
+		slog.String("user", user))
 
 	return &v1.ExecCommandResponse{Response: &resp}, nil
 }

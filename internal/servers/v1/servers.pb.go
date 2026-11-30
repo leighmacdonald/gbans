@@ -567,7 +567,9 @@ type ExecCommandRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	ServerId *int32                 `protobuf:"varint,1,opt,name=server_id,json=serverId" json:"server_id,omitempty"`
 	// 255 matches the Source engine console input limit.
-	Command       *string `protobuf:"bytes,2,opt,name=command" json:"command,omitempty"`
+	Command *string `protobuf:"bytes,2,opt,name=command" json:"command,omitempty"`
+	// When true, command is broadcast to every enabled server and server_id is ignored.
+	AllServers    *bool `protobuf:"varint,3,opt,name=all_servers,json=allServers" json:"all_servers,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -614,6 +616,13 @@ func (x *ExecCommandRequest) GetCommand() string {
 		return *x.Command
 	}
 	return ""
+}
+
+func (x *ExecCommandRequest) GetAllServers() bool {
+	if x != nil && x.AllServers != nil {
+		return *x.AllServers
+	}
+	return false
 }
 
 type ExecCommandResponse struct {
@@ -1605,12 +1614,14 @@ const file_servers_v1_servers_proto_rawDesc = "" +
 	"\x04body\x18\x04 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x04body\x12A\n" +
 	"\n" +
-	"created_on\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tcreatedOn\"f\n" +
+	"created_on\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tcreatedOn\"\x87\x01\n" +
 	"\x12ExecCommandRequest\x12'\n" +
 	"\tserver_id\x18\x01 \x01(\x05B\n" +
 	"\xbaH\a\xc8\x01\x01\x1a\x02 \x00R\bserverId\x12'\n" +
 	"\acommand\x18\x02 \x01(\tB\r\xbaH\n" +
-	"\xc8\x01\x01r\x05\x10\x01\x18\xff\x01R\acommand\"9\n" +
+	"\xc8\x01\x01r\x05\x10\x01\x18\xff\x01R\acommand\x12\x1f\n" +
+	"\vall_servers\x18\x03 \x01(\bR\n" +
+	"allServers\"9\n" +
 	"\x13ExecCommandResponse\x12\"\n" +
 	"\bresponse\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bresponse\";\n" +
 	"\x10ClearLogsRequest\x12'\n" +
