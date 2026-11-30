@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/leighmacdonald/gbans/internal/database"
 	"github.com/leighmacdonald/gbans/internal/discord"
 	"github.com/leighmacdonald/gbans/internal/httphelper"
 	"github.com/leighmacdonald/gbans/pkg/broadcaster"
@@ -332,6 +333,53 @@ func (s *Servers) Broadcast(ctx context.Context, cmd string, args ...any) {
 		return
 	}
 	s.servers.broadcast(ctx, fmt.Sprintf(cmd, args...))
+}
+
+// ExecResult is the outcome of an RCON command sent to a single server.
+type ExecResult struct {
+	ServerID int32
+	Name     string
+	Response string
+}
+
+// ExecAll executes a command on every enabled, non-deleted server at once.
+// Individual failures are logged and skipped so one unreachable server does
+// not block the rest.
+func (s *Servers) ExecAll(ctx context.Context, cmd string) []ExecResult {
+	all, errServers := s.Servers(ctx, Query{IncludeDisabled: false, IncludeDeleted: false})
+	if errServers != nil && !errors.Is(errServers, database.ErrNoResult) {
+		slog.Error("Failed to load servers for rcon broadcast", slog.String("error", errServers.Error()))
+
+		return nil
+	}
+
+	var (
+		resultsMu sync.Mutex
+		results   []ExecResult
+		group     sync.WaitGroup
+	)
+	for _, server := range all {
+		group.Go(func() {
+			resp, errExec := server.Exec(ctx, cmd)
+			if errExec != nil {
+				slog.Error("Failed to execute broadcast rcon command",
+					slog.Int("server_id", int(server.ServerID)),
+					slog.String("server", server.ShortName),
+					slog.String("error", errExec.Error()))
+
+				return
+			}
+
+			resultsMu.Lock()
+			results = append(results, ExecResult{ServerID: server.ServerID, Name: server.ShortName, Response: resp})
+			resultsMu.Unlock()
+		})
+	}
+	group.Wait()
+
+	sort.Slice(results, func(i, j int) bool { return results[i].Name < results[j].Name })
+
+	return results
 }
 
 func (s *Servers) FindPlayers(opts FindOpts) []FindResult {

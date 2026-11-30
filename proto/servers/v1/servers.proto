@@ -87,6 +87,8 @@ message ExecCommandRequest {
     (buf.validate.field).string.min_len = 1,
     (buf.validate.field).string.max_len = 255
   ];
+  // When true, command is broadcast to every enabled server and server_id is ignored.
+  bool all_servers = 3;
 }
 
 message ExecCommandResponse {

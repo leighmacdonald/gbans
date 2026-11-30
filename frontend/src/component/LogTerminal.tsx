@@ -10,7 +10,9 @@ import TerminalIcon from "@mui/icons-material/Terminal";
 import VerticalAlignBottomIcon from "@mui/icons-material/VerticalAlignBottom";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
 import Chip from "@mui/material/Chip";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import Menu from "@mui/material/Menu";
@@ -114,6 +116,7 @@ export const LogTerminal = ({ servers, serverId, onServerChange }: LogTerminalPr
 	const [playerMenu, setPlayerMenu] = useState<{ anchorEl: HTMLElement; steamId: string; name: string } | null>(null);
 	const [command, setCommand] = useState("");
 	const [commandResponse, setCommandResponse] = useState<string | null>(null);
+	const [allServers, setAllServers] = useState(false);
 
 	const linesRef = useRef<StreamLogsResponse[]>([]);
 	const pausedRef = useRef(paused);
@@ -177,7 +180,7 @@ export const LogTerminal = ({ servers, serverId, onServerChange }: LogTerminalPr
 			return;
 		}
 
-		execCommandMutation.mutate({ serverId, command: trimmed });
+		execCommandMutation.mutate({ serverId, command: trimmed, allServers });
 	};
 
 	const clearLogsMutation = useMutation(clearLogs, {
@@ -481,6 +484,19 @@ export const LogTerminal = ({ servers, serverId, onServerChange }: LogTerminalPr
 
 			{hasPermission(Permission.SERVER_WRITE) && (
 				<ContainerWithHeader title={"RCON"} iconLeft={<TerminalIcon />} padding={2} spacing={2}>
+					<Tooltip title="Send this command to every enabled server instead of the selected one">
+						<FormControlLabel
+							control={
+								<Checkbox
+									size="small"
+									checked={allServers}
+									onChange={(event) => setAllServers(event.target.checked)}
+									disabled={execCommandMutation.isPending}
+								/>
+							}
+							label="Send to all servers"
+						/>
+					</Tooltip>
 					<Stack direction="row" spacing={1}>
 						<TextField
 							value={command}
