@@ -55,3 +55,12 @@ bool  gLateLoaded;
 bool  gPrematchChecked      = false;
 bool  gPrematchCheckPending = false;
 float gPrematchGap          = 0.0;
+
+// Requests waiting for server authentication.
+#define AUTH_QUEUE_MAX 64
+ArrayList gAuthQueue;
+ArrayList gReplayQueue;
+bool      gAuthInFlight   = false;
+int       gAuthAttempts   = 0;
+int       gPendingReplays = 0;
+Handle    gAuthRetryTimer;
