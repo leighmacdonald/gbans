@@ -74,6 +74,12 @@ service StatsService {
   // RatingLeaderboard returns the highest rated players in a stats bucket.
   // Provisional players are excluded because they have no rank yet.
   rpc RatingLeaderboard(RatingLeaderboardRequest) returns (RatingLeaderboardResponse) {}
+  // OverallLeaders returns the top 10 players by points for a stats bucket.
+  rpc OverallLeaders(OverallLeadersRequest) returns (OverallLeadersResponse) {}
+  // ClassLeaders returns the top 5 players for each TF2 class.
+  rpc ClassLeaders(ClassLeadersRequest) returns (ClassLeadersResponse) {}
+  // WeaponLeaders returns the top 3 players for each known weapon.
+  rpc WeaponLeaders(WeaponLeadersRequest) returns (WeaponLeadersResponse) {}
 }
 
 message MatchesWithPlayerRequest {
@@ -109,6 +115,45 @@ message MatchesWithPlayerResponse {
 
 message WeaponListResponse {
   repeated string weapons = 1;
+}
+
+// LeaderboardEntry groups a weapon or class variant with its top players.
+message LeaderboardEntry {
+  string variant = 1 [(buf.validate.field).required = true];
+  repeated VariantStats players = 2;
+}
+
+message OverallLeadersRequest {
+  uint32 stats_bucket_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).uint32.gt = 0
+  ];
+}
+
+message OverallLeadersResponse {
+  repeated OverallStats players = 1;
+}
+
+message ClassLeadersRequest {
+  uint32 stats_bucket_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).uint32.gt = 0
+  ];
+}
+
+message ClassLeadersResponse {
+  repeated LeaderboardEntry classes = 1;
+}
+
+message WeaponLeadersRequest {
+  uint32 stats_bucket_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).uint32.gt = 0
+  ];
+}
+
+message WeaponLeadersResponse {
+  repeated LeaderboardEntry weapons = 1;
 }
 
 // Bucket is the highest level grouping of stats. Non standard game modes should generally

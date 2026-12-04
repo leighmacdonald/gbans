@@ -15,6 +15,7 @@ import { Route as GuestRouteImport } from './routes/_guest'
 import { Route as ModRouteImport } from './routes/_mod'
 import { Route as AuthChatlogsRouteImport } from './routes/_auth.chatlogs'
 import { Route as AuthForumsRouteImport } from './routes/_auth.forums'
+import { Route as AuthLeadersRouteImport } from './routes/_auth.leaders'
 import { Route as AuthLogoutRouteImport } from './routes/_auth.logout'
 import { Route as AuthMapsRouteImport } from './routes/_auth.maps'
 import { Route as AuthMatchesRouteImport } from './routes/_auth.matches'
@@ -40,6 +41,10 @@ import { Route as AdminAdminSettingsRouteImport } from './routes/_admin.admin.se
 import { Route as AuthBanBanIdRouteImport } from './routes/_auth.ban.$banId'
 import { Route as AuthForumsIndexRouteImport } from './routes/_auth.forums.index'
 import { Route as AuthForumsForumIdRouteImport } from './routes/_auth.forums.$forumId'
+import { Route as AuthLeadersIndexRouteImport } from './routes/_auth.leaders.index'
+import { Route as AuthLeadersClassesRouteImport } from './routes/_auth.leaders.classes'
+import { Route as AuthLeadersOverallRouteImport } from './routes/_auth.leaders.overall'
+import { Route as AuthLeadersWeaponsRouteImport } from './routes/_auth.leaders.weapons'
 import { Route as AuthMatchMatchIdRouteImport } from './routes/_auth.match.$matchId'
 import { Route as AuthMatchesIndexRouteImport } from './routes/_auth.matches.index'
 import { Route as AuthMatchesSteamIdRouteImport } from './routes/_auth.matches.$steamId'
@@ -92,6 +97,11 @@ const AuthChatlogsRoute = AuthChatlogsRouteImport.update({
 const AuthForumsRoute = AuthForumsRouteImport.update({
   id: '/forums',
   path: '/forums',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthLeadersRoute = AuthLeadersRouteImport.update({
+  id: '/leaders',
+  path: '/leaders',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthLogoutRoute = AuthLogoutRouteImport.update({
@@ -218,6 +228,26 @@ const AuthForumsForumIdRoute = AuthForumsForumIdRouteImport.update({
   id: '/$forumId',
   path: '/$forumId',
   getParentRoute: () => AuthForumsRoute,
+} as any)
+const AuthLeadersIndexRoute = AuthLeadersIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthLeadersRoute,
+} as any)
+const AuthLeadersClassesRoute = AuthLeadersClassesRouteImport.update({
+  id: '/classes',
+  path: '/classes',
+  getParentRoute: () => AuthLeadersRoute,
+} as any)
+const AuthLeadersOverallRoute = AuthLeadersOverallRouteImport.update({
+  id: '/overall',
+  path: '/overall',
+  getParentRoute: () => AuthLeadersRoute,
+} as any)
+const AuthLeadersWeaponsRoute = AuthLeadersWeaponsRouteImport.update({
+  id: '/weapons',
+  path: '/weapons',
+  getParentRoute: () => AuthLeadersRoute,
 } as any)
 const AuthMatchMatchIdRoute = AuthMatchMatchIdRouteImport.update({
   id: '/match/$matchId',
@@ -362,6 +392,7 @@ export interface FileRoutesByFullPath {
   '/': typeof GuestIndexRoute
   '/chatlogs': typeof AuthChatlogsRoute
   '/forums': typeof AuthForumsRouteWithChildren
+  '/leaders': typeof AuthLeadersRouteWithChildren
   '/logout': typeof AuthLogoutRoute
   '/maps': typeof AuthMapsRoute
   '/matches': typeof AuthMatchesRouteWithChildren
@@ -385,6 +416,9 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminAdminSettingsRoute
   '/ban/$banId': typeof AuthBanBanIdRoute
   '/forums/$forumId': typeof AuthForumsForumIdRoute
+  '/leaders/classes': typeof AuthLeadersClassesRoute
+  '/leaders/overall': typeof AuthLeadersOverallRoute
+  '/leaders/weapons': typeof AuthLeadersWeaponsRoute
   '/match/$matchId': typeof AuthMatchMatchIdRoute
   '/matches/$steamId': typeof AuthMatchesSteamIdRoute
   '/report/$reportId': typeof AuthReportReportIdRoute
@@ -403,6 +437,7 @@ export interface FileRoutesByFullPath {
   '/admin/reports': typeof ModAdminReportsRoute
   '/admin/votes': typeof ModAdminVotesRoute
   '/forums/': typeof AuthForumsIndexRoute
+  '/leaders/': typeof AuthLeadersIndexRoute
   '/matches/': typeof AuthMatchesIndexRoute
   '/report/': typeof AuthReportIndexRoute
   '/login/': typeof GuestLoginIndexRoute
@@ -436,6 +471,9 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AdminAdminSettingsRoute
   '/ban/$banId': typeof AuthBanBanIdRoute
   '/forums/$forumId': typeof AuthForumsForumIdRoute
+  '/leaders/classes': typeof AuthLeadersClassesRoute
+  '/leaders/overall': typeof AuthLeadersOverallRoute
+  '/leaders/weapons': typeof AuthLeadersWeaponsRoute
   '/match/$matchId': typeof AuthMatchMatchIdRoute
   '/matches/$steamId': typeof AuthMatchesSteamIdRoute
   '/report/$reportId': typeof AuthReportReportIdRoute
@@ -454,6 +492,7 @@ export interface FileRoutesByTo {
   '/admin/reports': typeof ModAdminReportsRoute
   '/admin/votes': typeof ModAdminVotesRoute
   '/forums': typeof AuthForumsIndexRoute
+  '/leaders': typeof AuthLeadersIndexRoute
   '/matches': typeof AuthMatchesIndexRoute
   '/report': typeof AuthReportIndexRoute
   '/login': typeof GuestLoginIndexRoute
@@ -473,6 +512,7 @@ export interface FileRoutesById {
   '/_mod': typeof ModRouteWithChildren
   '/_auth/chatlogs': typeof AuthChatlogsRoute
   '/_auth/forums': typeof AuthForumsRouteWithChildren
+  '/_auth/leaders': typeof AuthLeadersRouteWithChildren
   '/_auth/logout': typeof AuthLogoutRoute
   '/_auth/maps': typeof AuthMapsRoute
   '/_auth/matches': typeof AuthMatchesRouteWithChildren
@@ -497,6 +537,9 @@ export interface FileRoutesById {
   '/_admin/admin/settings': typeof AdminAdminSettingsRoute
   '/_auth/ban/$banId': typeof AuthBanBanIdRoute
   '/_auth/forums/$forumId': typeof AuthForumsForumIdRoute
+  '/_auth/leaders/classes': typeof AuthLeadersClassesRoute
+  '/_auth/leaders/overall': typeof AuthLeadersOverallRoute
+  '/_auth/leaders/weapons': typeof AuthLeadersWeaponsRoute
   '/_auth/match/$matchId': typeof AuthMatchMatchIdRoute
   '/_auth/matches/$steamId': typeof AuthMatchesSteamIdRoute
   '/_auth/report/$reportId': typeof AuthReportReportIdRoute
@@ -515,6 +558,7 @@ export interface FileRoutesById {
   '/_mod/admin/reports': typeof ModAdminReportsRoute
   '/_mod/admin/votes': typeof ModAdminVotesRoute
   '/_auth/forums/': typeof AuthForumsIndexRoute
+  '/_auth/leaders/': typeof AuthLeadersIndexRoute
   '/_auth/matches/': typeof AuthMatchesIndexRoute
   '/_auth/report/': typeof AuthReportIndexRoute
   '/_guest/login/': typeof GuestLoginIndexRoute
@@ -532,6 +576,7 @@ export interface FileRouteTypes {
     | '/'
     | '/chatlogs'
     | '/forums'
+    | '/leaders'
     | '/logout'
     | '/maps'
     | '/matches'
@@ -555,6 +600,9 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/ban/$banId'
     | '/forums/$forumId'
+    | '/leaders/classes'
+    | '/leaders/overall'
+    | '/leaders/weapons'
     | '/match/$matchId'
     | '/matches/$steamId'
     | '/report/$reportId'
@@ -573,6 +621,7 @@ export interface FileRouteTypes {
     | '/admin/reports'
     | '/admin/votes'
     | '/forums/'
+    | '/leaders/'
     | '/matches/'
     | '/report/'
     | '/login/'
@@ -606,6 +655,9 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/ban/$banId'
     | '/forums/$forumId'
+    | '/leaders/classes'
+    | '/leaders/overall'
+    | '/leaders/weapons'
     | '/match/$matchId'
     | '/matches/$steamId'
     | '/report/$reportId'
@@ -624,6 +676,7 @@ export interface FileRouteTypes {
     | '/admin/reports'
     | '/admin/votes'
     | '/forums'
+    | '/leaders'
     | '/matches'
     | '/report'
     | '/login'
@@ -642,6 +695,7 @@ export interface FileRouteTypes {
     | '/_mod'
     | '/_auth/chatlogs'
     | '/_auth/forums'
+    | '/_auth/leaders'
     | '/_auth/logout'
     | '/_auth/maps'
     | '/_auth/matches'
@@ -666,6 +720,9 @@ export interface FileRouteTypes {
     | '/_admin/admin/settings'
     | '/_auth/ban/$banId'
     | '/_auth/forums/$forumId'
+    | '/_auth/leaders/classes'
+    | '/_auth/leaders/overall'
+    | '/_auth/leaders/weapons'
     | '/_auth/match/$matchId'
     | '/_auth/matches/$steamId'
     | '/_auth/report/$reportId'
@@ -684,6 +741,7 @@ export interface FileRouteTypes {
     | '/_mod/admin/reports'
     | '/_mod/admin/votes'
     | '/_auth/forums/'
+    | '/_auth/leaders/'
     | '/_auth/matches/'
     | '/_auth/report/'
     | '/_guest/login/'
@@ -745,6 +803,13 @@ declare module '@tanstack/react-router' {
       path: '/forums'
       fullPath: '/forums'
       preLoaderRoute: typeof AuthForumsRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/leaders': {
+      id: '/_auth/leaders'
+      path: '/leaders'
+      fullPath: '/leaders'
+      preLoaderRoute: typeof AuthLeadersRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/logout': {
@@ -921,6 +986,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/forums/$forumId'
       preLoaderRoute: typeof AuthForumsForumIdRouteImport
       parentRoute: typeof AuthForumsRoute
+    }
+    '/_auth/leaders/': {
+      id: '/_auth/leaders/'
+      path: '/'
+      fullPath: '/leaders/'
+      preLoaderRoute: typeof AuthLeadersIndexRouteImport
+      parentRoute: typeof AuthLeadersRoute
+    }
+    '/_auth/leaders/classes': {
+      id: '/_auth/leaders/classes'
+      path: '/classes'
+      fullPath: '/leaders/classes'
+      preLoaderRoute: typeof AuthLeadersClassesRouteImport
+      parentRoute: typeof AuthLeadersRoute
+    }
+    '/_auth/leaders/overall': {
+      id: '/_auth/leaders/overall'
+      path: '/overall'
+      fullPath: '/leaders/overall'
+      preLoaderRoute: typeof AuthLeadersOverallRouteImport
+      parentRoute: typeof AuthLeadersRoute
+    }
+    '/_auth/leaders/weapons': {
+      id: '/_auth/leaders/weapons'
+      path: '/weapons'
+      fullPath: '/leaders/weapons'
+      preLoaderRoute: typeof AuthLeadersWeaponsRouteImport
+      parentRoute: typeof AuthLeadersRoute
     }
     '/_auth/match/$matchId': {
       id: '/_auth/match/$matchId'
@@ -1148,6 +1241,24 @@ const AuthForumsRouteWithChildren = AuthForumsRoute._addFileChildren(
   AuthForumsRouteChildren,
 )
 
+interface AuthLeadersRouteChildren {
+  AuthLeadersClassesRoute: typeof AuthLeadersClassesRoute
+  AuthLeadersOverallRoute: typeof AuthLeadersOverallRoute
+  AuthLeadersWeaponsRoute: typeof AuthLeadersWeaponsRoute
+  AuthLeadersIndexRoute: typeof AuthLeadersIndexRoute
+}
+
+const AuthLeadersRouteChildren: AuthLeadersRouteChildren = {
+  AuthLeadersClassesRoute: AuthLeadersClassesRoute,
+  AuthLeadersOverallRoute: AuthLeadersOverallRoute,
+  AuthLeadersWeaponsRoute: AuthLeadersWeaponsRoute,
+  AuthLeadersIndexRoute: AuthLeadersIndexRoute,
+}
+
+const AuthLeadersRouteWithChildren = AuthLeadersRoute._addFileChildren(
+  AuthLeadersRouteChildren,
+)
+
 interface AuthMatchesRouteChildren {
   AuthMatchesSteamIdRoute: typeof AuthMatchesSteamIdRoute
   AuthMatchesIndexRoute: typeof AuthMatchesIndexRoute
@@ -1179,6 +1290,7 @@ const AuthReportRouteWithChildren = AuthReportRoute._addFileChildren(
 interface AuthRouteChildren {
   AuthChatlogsRoute: typeof AuthChatlogsRoute
   AuthForumsRoute: typeof AuthForumsRouteWithChildren
+  AuthLeadersRoute: typeof AuthLeadersRouteWithChildren
   AuthLogoutRoute: typeof AuthLogoutRoute
   AuthMapsRoute: typeof AuthMapsRoute
   AuthMatchesRoute: typeof AuthMatchesRouteWithChildren
@@ -1196,6 +1308,7 @@ interface AuthRouteChildren {
 const AuthRouteChildren: AuthRouteChildren = {
   AuthChatlogsRoute: AuthChatlogsRoute,
   AuthForumsRoute: AuthForumsRouteWithChildren,
+  AuthLeadersRoute: AuthLeadersRouteWithChildren,
   AuthLogoutRoute: AuthLogoutRoute,
   AuthMapsRoute: AuthMapsRoute,
   AuthMatchesRoute: AuthMatchesRouteWithChildren,

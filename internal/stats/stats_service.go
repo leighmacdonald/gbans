@@ -42,6 +42,9 @@ func NewService(stats Stats, servers *servers.Servers, openGraph *opengraph.Repo
 		opengraph.Static("Player Match History", "Match history for the player."))
 	openGraph.Register("/stats", opengraph.Static("Game Stats", "Global game statistics."))
 	openGraph.Register("/maps", opengraph.Static("Map Stats", "Per-map statistics."))
+	openGraph.Register("/leaders/overall", opengraph.Static("Top Leaders", "Top 3 overall players."))
+	openGraph.Register("/leaders/classes", opengraph.Static("Class Leaders", "Top 3 players for each class."))
+	openGraph.Register("/leaders/weapons", opengraph.Static("Weapon Leaders", "Top 3 players for each weapon."))
 
 	authMiddleware.UserRoute(statsv1connect.StatsServiceMatchProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_STATS_READ))
 	authMiddleware.UserRoute(statsv1connect.StatsServiceBucketsProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_STATS_READ))
@@ -56,6 +59,9 @@ func NewService(stats Stats, servers *servers.Servers, openGraph *opengraph.Repo
 	authMiddleware.UserRoute(statsv1connect.StatsServicePlayerRatingProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_STATS_READ))
 	authMiddleware.UserRoute(statsv1connect.StatsServicePlayerRatingHistoryProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_STATS_READ))
 	authMiddleware.UserRoute(statsv1connect.StatsServiceRatingLeaderboardProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_STATS_READ))
+	authMiddleware.UserRoute(statsv1connect.StatsServiceOverallLeadersProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_STATS_READ))
+	authMiddleware.UserRoute(statsv1connect.StatsServiceClassLeadersProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_STATS_READ))
+	authMiddleware.UserRoute(statsv1connect.StatsServiceWeaponLeadersProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_STATS_READ))
 
 	return rpc.Service{Pattern: pattern, Handler: handler}
 }
@@ -176,6 +182,60 @@ func (s Service) WeaponList(ctx context.Context, _ *emptypb.Empty) (*v1.WeaponLi
 	}
 
 	return &v1.WeaponListResponse{Weapons: weapons}, nil
+}
+
+func (s Service) OverallLeaders(ctx context.Context, request *v1.OverallLeadersRequest) (*v1.OverallLeadersResponse, error) {
+	leaders, errLeaders := s.stats.OverallLeaders(ctx, request.GetStatsBucketId())
+	if errLeaders != nil {
+		slog.Error("Failed to load overall leaders", slog.String("error", errLeaders.Error()))
+
+		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
+	}
+
+	resp := &v1.OverallLeadersResponse{Players: make([]*v1.OverallStats, len(leaders))}
+	for idx, leader := range leaders {
+		resp.Players[idx] = toOverallStats(leader)
+	}
+
+	return resp, nil
+}
+
+func (s Service) ClassLeaders(ctx context.Context, request *v1.ClassLeadersRequest) (*v1.ClassLeadersResponse, error) {
+	boards, errBoards := s.stats.ClassLeaders(ctx, request.GetStatsBucketId())
+	if errBoards != nil {
+		slog.Error("Failed to load class leaders", slog.String("error", errBoards.Error()))
+
+		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
+	}
+
+	return &v1.ClassLeadersResponse{Classes: toLeaderboardEntries(boards)}, nil
+}
+
+func (s Service) WeaponLeaders(ctx context.Context, request *v1.WeaponLeadersRequest) (*v1.WeaponLeadersResponse, error) {
+	boards, errBoards := s.stats.WeaponLeaders(ctx, request.GetStatsBucketId())
+	if errBoards != nil {
+		slog.Error("Failed to load weapon leaders", slog.String("error", errBoards.Error()))
+
+		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
+	}
+
+	return &v1.WeaponLeadersResponse{Weapons: toLeaderboardEntries(boards)}, nil
+}
+
+func toLeaderboardEntries(boards []VariantLeaderboard) []*v1.LeaderboardEntry {
+	entries := make([]*v1.LeaderboardEntry, len(boards))
+	for idx, board := range boards {
+		entry := &v1.LeaderboardEntry{
+			Variant: &board.Variant,
+			Players: make([]*v1.VariantStats, len(board.Players)),
+		}
+		for playerIdx, player := range board.Players {
+			entry.Players[playerIdx] = toVariantStats(player)
+		}
+		entries[idx] = entry
+	}
+
+	return entries
 }
 
 func (s Service) Buckets(ctx context.Context, _ *emptypb.Empty) (*v1.BucketsResponse, error) {
