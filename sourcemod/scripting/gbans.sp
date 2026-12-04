@@ -213,6 +213,7 @@ void OnPluginEnd() {
         StopRecord();
     }
     flushActiveDemos();
+    cleanupAuthQueue();
 
     if (gTimerCheckStatus != null) {
         KillTimer(gTimerCheckStatus);
