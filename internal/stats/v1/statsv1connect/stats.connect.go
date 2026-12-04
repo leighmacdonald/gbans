@@ -77,6 +77,15 @@ const (
 	// StatsServiceRatingLeaderboardProcedure is the fully-qualified name of the StatsService's
 	// RatingLeaderboard RPC.
 	StatsServiceRatingLeaderboardProcedure = "/stats.v1.StatsService/RatingLeaderboard"
+	// StatsServiceOverallLeadersProcedure is the fully-qualified name of the StatsService's
+	// OverallLeaders RPC.
+	StatsServiceOverallLeadersProcedure = "/stats.v1.StatsService/OverallLeaders"
+	// StatsServiceClassLeadersProcedure is the fully-qualified name of the StatsService's ClassLeaders
+	// RPC.
+	StatsServiceClassLeadersProcedure = "/stats.v1.StatsService/ClassLeaders"
+	// StatsServiceWeaponLeadersProcedure is the fully-qualified name of the StatsService's
+	// WeaponLeaders RPC.
+	StatsServiceWeaponLeadersProcedure = "/stats.v1.StatsService/WeaponLeaders"
 )
 
 // StatsServiceClient is a client for the stats.v1.StatsService service.
@@ -136,6 +145,12 @@ type StatsServiceClient interface {
 	// RatingLeaderboard returns the highest rated players in a stats bucket.
 	// Provisional players are excluded because they have no rank yet.
 	RatingLeaderboard(context.Context, *v1.RatingLeaderboardRequest) (*v1.RatingLeaderboardResponse, error)
+	// OverallLeaders returns the top 10 players by points for a stats bucket.
+	OverallLeaders(context.Context, *v1.OverallLeadersRequest) (*v1.OverallLeadersResponse, error)
+	// ClassLeaders returns the top 5 players for each TF2 class.
+	ClassLeaders(context.Context, *v1.ClassLeadersRequest) (*v1.ClassLeadersResponse, error)
+	// WeaponLeaders returns the top 3 players for each known weapon.
+	WeaponLeaders(context.Context, *v1.WeaponLeadersRequest) (*v1.WeaponLeadersResponse, error)
 }
 
 // NewStatsServiceClient constructs a client for the stats.v1.StatsService service. By default, it
@@ -245,6 +260,24 @@ func NewStatsServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(statsServiceMethods.ByName("RatingLeaderboard")),
 			connect.WithClientOptions(opts...),
 		),
+		overallLeaders: connect.NewClient[v1.OverallLeadersRequest, v1.OverallLeadersResponse](
+			httpClient,
+			baseURL+StatsServiceOverallLeadersProcedure,
+			connect.WithSchema(statsServiceMethods.ByName("OverallLeaders")),
+			connect.WithClientOptions(opts...),
+		),
+		classLeaders: connect.NewClient[v1.ClassLeadersRequest, v1.ClassLeadersResponse](
+			httpClient,
+			baseURL+StatsServiceClassLeadersProcedure,
+			connect.WithSchema(statsServiceMethods.ByName("ClassLeaders")),
+			connect.WithClientOptions(opts...),
+		),
+		weaponLeaders: connect.NewClient[v1.WeaponLeadersRequest, v1.WeaponLeadersResponse](
+			httpClient,
+			baseURL+StatsServiceWeaponLeadersProcedure,
+			connect.WithSchema(statsServiceMethods.ByName("WeaponLeaders")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -266,6 +299,9 @@ type statsServiceClient struct {
 	playerRating         *connect.Client[v1.PlayerRatingRequest, v1.PlayerRatingResponse]
 	playerRatingHistory  *connect.Client[v1.PlayerRatingHistoryRequest, v1.PlayerRatingHistoryResponse]
 	ratingLeaderboard    *connect.Client[v1.RatingLeaderboardRequest, v1.RatingLeaderboardResponse]
+	overallLeaders       *connect.Client[v1.OverallLeadersRequest, v1.OverallLeadersResponse]
+	classLeaders         *connect.Client[v1.ClassLeadersRequest, v1.ClassLeadersResponse]
+	weaponLeaders        *connect.Client[v1.WeaponLeadersRequest, v1.WeaponLeadersResponse]
 }
 
 // Match calls stats.v1.StatsService.Match.
@@ -412,6 +448,33 @@ func (c *statsServiceClient) RatingLeaderboard(ctx context.Context, req *v1.Rati
 	return nil, err
 }
 
+// OverallLeaders calls stats.v1.StatsService.OverallLeaders.
+func (c *statsServiceClient) OverallLeaders(ctx context.Context, req *v1.OverallLeadersRequest) (*v1.OverallLeadersResponse, error) {
+	response, err := c.overallLeaders.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ClassLeaders calls stats.v1.StatsService.ClassLeaders.
+func (c *statsServiceClient) ClassLeaders(ctx context.Context, req *v1.ClassLeadersRequest) (*v1.ClassLeadersResponse, error) {
+	response, err := c.classLeaders.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// WeaponLeaders calls stats.v1.StatsService.WeaponLeaders.
+func (c *statsServiceClient) WeaponLeaders(ctx context.Context, req *v1.WeaponLeadersRequest) (*v1.WeaponLeadersResponse, error) {
+	response, err := c.weaponLeaders.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // StatsServiceHandler is an implementation of the stats.v1.StatsService service.
 type StatsServiceHandler interface {
 	// Query a single match
@@ -469,6 +532,12 @@ type StatsServiceHandler interface {
 	// RatingLeaderboard returns the highest rated players in a stats bucket.
 	// Provisional players are excluded because they have no rank yet.
 	RatingLeaderboard(context.Context, *v1.RatingLeaderboardRequest) (*v1.RatingLeaderboardResponse, error)
+	// OverallLeaders returns the top 10 players by points for a stats bucket.
+	OverallLeaders(context.Context, *v1.OverallLeadersRequest) (*v1.OverallLeadersResponse, error)
+	// ClassLeaders returns the top 5 players for each TF2 class.
+	ClassLeaders(context.Context, *v1.ClassLeadersRequest) (*v1.ClassLeadersResponse, error)
+	// WeaponLeaders returns the top 3 players for each known weapon.
+	WeaponLeaders(context.Context, *v1.WeaponLeadersRequest) (*v1.WeaponLeadersResponse, error)
 }
 
 // NewStatsServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -574,6 +643,24 @@ func NewStatsServiceHandler(svc StatsServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(statsServiceMethods.ByName("RatingLeaderboard")),
 		connect.WithHandlerOptions(opts...),
 	)
+	statsServiceOverallLeadersHandler := connect.NewUnaryHandlerSimple(
+		StatsServiceOverallLeadersProcedure,
+		svc.OverallLeaders,
+		connect.WithSchema(statsServiceMethods.ByName("OverallLeaders")),
+		connect.WithHandlerOptions(opts...),
+	)
+	statsServiceClassLeadersHandler := connect.NewUnaryHandlerSimple(
+		StatsServiceClassLeadersProcedure,
+		svc.ClassLeaders,
+		connect.WithSchema(statsServiceMethods.ByName("ClassLeaders")),
+		connect.WithHandlerOptions(opts...),
+	)
+	statsServiceWeaponLeadersHandler := connect.NewUnaryHandlerSimple(
+		StatsServiceWeaponLeadersProcedure,
+		svc.WeaponLeaders,
+		connect.WithSchema(statsServiceMethods.ByName("WeaponLeaders")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/stats.v1.StatsService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case StatsServiceMatchProcedure:
@@ -608,6 +695,12 @@ func NewStatsServiceHandler(svc StatsServiceHandler, opts ...connect.HandlerOpti
 			statsServicePlayerRatingHistoryHandler.ServeHTTP(w, r)
 		case StatsServiceRatingLeaderboardProcedure:
 			statsServiceRatingLeaderboardHandler.ServeHTTP(w, r)
+		case StatsServiceOverallLeadersProcedure:
+			statsServiceOverallLeadersHandler.ServeHTTP(w, r)
+		case StatsServiceClassLeadersProcedure:
+			statsServiceClassLeadersHandler.ServeHTTP(w, r)
+		case StatsServiceWeaponLeadersProcedure:
+			statsServiceWeaponLeadersHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -679,4 +772,16 @@ func (UnimplementedStatsServiceHandler) PlayerRatingHistory(context.Context, *v1
 
 func (UnimplementedStatsServiceHandler) RatingLeaderboard(context.Context, *v1.RatingLeaderboardRequest) (*v1.RatingLeaderboardResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stats.v1.StatsService.RatingLeaderboard is not implemented"))
+}
+
+func (UnimplementedStatsServiceHandler) OverallLeaders(context.Context, *v1.OverallLeadersRequest) (*v1.OverallLeadersResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stats.v1.StatsService.OverallLeaders is not implemented"))
+}
+
+func (UnimplementedStatsServiceHandler) ClassLeaders(context.Context, *v1.ClassLeadersRequest) (*v1.ClassLeadersResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stats.v1.StatsService.ClassLeaders is not implemented"))
+}
+
+func (UnimplementedStatsServiceHandler) WeaponLeaders(context.Context, *v1.WeaponLeadersRequest) (*v1.WeaponLeadersResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stats.v1.StatsService.WeaponLeaders is not implemented"))
 }

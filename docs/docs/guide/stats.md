@@ -19,6 +19,21 @@ jumps the leaderboard table to the page containing their row and briefly highlig
 Skill ratings, which are separate from these leaderboards and used for matchmaking, are described in
 [Player ratings](#player-ratings).
 
+## Top Leaders
+
+The `/leaders` pages (also requiring `stats_read`) show short all-time boards for the selected stats bucket:
+
+- `/leaders/overall` — top 10 players by points.
+- `/leaders/classes` — top 5 players for each of the eight TF2 classes.
+- `/leaders/weapons` — top 3 players for each known weapon, with a name filter for large lists.
+
+Only enabled buckets are selectable, and the same 5-kill activity threshold as the Game Stats page applies. Non-weapon
+variants such as `world`, `unknown`, reflected projectiles and taunt kills are excluded from the weapon boards. Missing
+weapon icons are hidden rather than showing a broken image. Clicking a class or weapon title opens the full `/stats`
+leaderboard for that variant and stats bucket.
+
+These pages are served by `StatsService.OverallLeaders`, `StatsService.ClassLeaders` and `StatsService.WeaponLeaders`.
+
 ### Find Player
 
 The filter form has a **Find Player** field that accepts any form of Steam ID or profile link. Submitting the form

@@ -1,6 +1,7 @@
 import { useQuery } from "@connectrpc/connect-query";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import ArticleIcon from "@mui/icons-material/Article";
+import BarChartIcon from "@mui/icons-material/BarChart";
 import CellTowerIcon from "@mui/icons-material/CellTower";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import DashboardIcon from "@mui/icons-material/Dashboard";
@@ -127,6 +128,13 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 				icon: <StorageIcon sx={topColourOpts} />,
 			});
 		}
+		if (appInfo.statsEnabled) {
+			items.push({
+				to: "/stats",
+				text: "Stats",
+				icon: <BarChartIcon sx={topColourOpts} />,
+			});
+		}
 		if (appInfo.forumsEnabled) {
 			items.push({
 				to: "/forums",
@@ -162,6 +170,7 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 		appInfo.forumsEnabled,
 		appInfo.reportsEnabled,
 		appInfo.serversEnabled,
+		appInfo.statsEnabled,
 		appInfo.wikiEnabled,
 		profile.banId,
 		topColourOpts,

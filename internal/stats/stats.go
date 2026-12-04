@@ -288,6 +288,18 @@ func (s Stats) WeaponList(ctx context.Context) ([]string, error) {
 	return s.repo.WeaponList(ctx)
 }
 
+func (s Stats) OverallLeaders(ctx context.Context, statsBucketID uint32) ([]OverallStats, error) {
+	return s.repo.OverallLeaders(ctx, statsBucketID)
+}
+
+func (s Stats) ClassLeaders(ctx context.Context, statsBucketID uint32) ([]VariantLeaderboard, error) {
+	return s.repo.ClassLeaders(ctx, statsBucketID)
+}
+
+func (s Stats) WeaponLeaders(ctx context.Context, statsBucketID uint32) ([]VariantLeaderboard, error) {
+	return s.repo.WeaponLeaders(ctx, statsBucketID)
+}
+
 func (s Stats) Buckets(ctx context.Context) ([]Bucket, error) {
 	return s.repo.Buckets(ctx)
 }

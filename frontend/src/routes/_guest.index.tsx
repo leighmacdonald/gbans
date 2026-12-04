@@ -240,6 +240,17 @@ function Index() {
 						)}
 						{appInfo.statsEnabled && (
 							<ButtonLink
+								startIcon={<EmojiEventsIcon />}
+								fullWidth
+								color={"primary"}
+								variant={"contained"}
+								to={`/leaders/overall`}
+							>
+								Leaderboard
+							</ButtonLink>
+						)}
+						{appInfo.statsEnabled && (
+							<ButtonLink
 								startIcon={<MapIcon />}
 								fullWidth
 								color={"primary"}

@@ -137,3 +137,24 @@ export const playerRatingHistory = StatsService.method.playerRatingHistory;
  * @generated from rpc stats.v1.StatsService.RatingLeaderboard
  */
 export const ratingLeaderboard = StatsService.method.ratingLeaderboard;
+
+/**
+ * OverallLeaders returns the top 10 players by points for a stats bucket.
+ *
+ * @generated from rpc stats.v1.StatsService.OverallLeaders
+ */
+export const overallLeaders = StatsService.method.overallLeaders;
+
+/**
+ * ClassLeaders returns the top 5 players for each TF2 class.
+ *
+ * @generated from rpc stats.v1.StatsService.ClassLeaders
+ */
+export const classLeaders = StatsService.method.classLeaders;
+
+/**
+ * WeaponLeaders returns the top 3 players for each known weapon.
+ *
+ * @generated from rpc stats.v1.StatsService.WeaponLeaders
+ */
+export const weaponLeaders = StatsService.method.weaponLeaders;
