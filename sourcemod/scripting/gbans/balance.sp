@@ -516,7 +516,7 @@ void onPrematchRoundStart(Event event, const char[] name, bool dontBroadcast) {
 
 bool isWarmupPeriod() {
     // Older or custom mods may not expose the prop; treat those as live so the
-    // check still runs on the first round_start.
+    // check still runs on the first teamplay_round_start.
     if (FindSendPropInfo("CTeamplayRoundBasedRules", "m_bWarmupPeriod") <= 0) {
         return false;
     }
@@ -566,4 +566,118 @@ void printPrematchNotice(bool scrambled, int redCount, int bluCount) {
 
     PrintToChatAll("%s", message);
     LogMessage("[GB Prematch] %s", message);
+}
+
+/**
+ * Admin command: report the current team imbalance without scrambling. Runs
+ * the backend's balance check against current RED/BLU memberships and replies
+ * only to the requesting admin.
+ */
+public
+Action onCmdBalance(int clientId, int argc) {
+    startBalanceReport(clientId);
+
+    return Plugin_Handled;
+}
+
+void startBalanceReport(int clientId) {
+    int redCount = 0;
+    int bluCount = 0;
+
+    JSON_Array steamIds = new JSON_Array();
+    JSON_Array redIds   = new JSON_Array();
+    JSON_Array bluIds   = new JSON_Array();
+
+    for (int client = 1; client <= MaxClients; client++) {
+        if (!isValidClient(client)) {
+            continue;
+        }
+
+        char authId[32];
+        if (!GetClientAuthId(client, AuthId_SteamID64, authId, sizeof authId)) {
+            continue;
+        }
+
+        int team = GetClientTeam(client);
+        if (team != SCRAMBLE_TEAM_RED && team != SCRAMBLE_TEAM_BLU) {
+            continue;
+        }
+
+        steamIds.PushString(authId);
+        if (team == SCRAMBLE_TEAM_RED) {
+            redIds.PushString(authId);
+            redCount++;
+        } else {
+            bluIds.PushString(authId);
+            bluCount++;
+        }
+    }
+
+    if (redCount == 0 || bluCount == 0) {
+        reply(clientId, "[GB] Need at least one real player on each team to measure current balance");
+        delete steamIds;
+        delete redIds;
+        delete bluIds;
+
+        return;
+    }
+
+    JSON_Object body = new JSON_Object();
+    body.SetObject("steamIds", view_as<JSON_Object>(steamIds));
+    body.SetInt("maxExact", 32);
+    body.SetObject("redSteamIds", view_as<JSON_Object>(redIds));
+    body.SetObject("bluSteamIds", view_as<JSON_Object>(bluIds));
+
+    Handle context = CreateDataPack();
+    WritePackCell(context, clientId);
+
+    if (!postHTTPRequest("/connect/sourcemod.v1.PluginService/SMBalanceTeams", body, onBalanceReportResp, context)) {
+        reply(clientId, "[GB] Failed to contact the gbans backend");
+        delete context;
+    }
+}
+
+void onBalanceReportResp(Handle request, bool failure, bool successful, EHTTPStatusCode status, any value, any unused) {
+    Handle context = view_as<Handle>(value);
+    ResetPack(context);
+    int clientId = ReadPackCell(context);
+
+    if (failure || status != k_EHTTPStatusCode200OK) {
+        PrintRPCError(request, failure, status);
+        reply(clientId, "[GB] Backend rejected the balance check");
+        delete context;
+        delete request;
+
+        return;
+    }
+
+    JSON_Object data = GetResponseJSON(request);
+    if (data == null) {
+        reply(clientId, "[GB] Invalid response from backend");
+        delete context;
+        delete request;
+
+        return;
+    }
+
+    float gap       = data.GetFloat("currentImbalance", -1.0);
+    float threshold = GetConVarFloat(gb_prematch_scramble_gap);
+
+    if (gap < 0.0) {
+        reply(clientId, "[GB] Backend did not return a current team imbalance");
+    } else {
+        char gapStr[16];
+        char thresholdStr[16];
+        formatRating(gapStr, sizeof gapStr, gap);
+        formatRating(thresholdStr, sizeof thresholdStr, threshold);
+
+        char message[192];
+        Format(message, sizeof message, "[GB] Current team balance: imbalance %s mu (scramble threshold %s, %s)",
+               gapStr, thresholdStr, gap >= threshold ? "scramble would trigger" : "within tolerance");
+        reply(clientId, message);
+    }
+
+    json_cleanup_and_delete(data);
+    delete context;
+    delete request;
 }
