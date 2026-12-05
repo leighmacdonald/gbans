@@ -20,7 +20,7 @@ Action onAdminCmdReload(int clientId, int argc) {
     // Drop the cached token so a rotated gb_core_server_key takes effect, and
     // force the admin cache rebuild that runs after a successful auth.
     gToken[0]     = '\0';
-    gHasAuthed  = false;
+    gHasAuthed    = false;
     gAuthAttempts = 0;
 
     if (!authenticateServer()) {

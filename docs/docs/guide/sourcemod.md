@@ -10,19 +10,20 @@ check cannot run. Bots, SourceTV and replay clients are created server-side and 
 
 ## In-Game Commands
 
-| Command    | Perms        | Description                                                                          |
-|------------|--------------|--------------------------------------------------------------------------------------|
-| gb_mod     |              | Sends a notification to discord (if its enabled) to the users belonging to the group |
-|            |              | configured in the "mod ping role id" discord setting.                                |
-| gb_ban     | ADMFLAG_BAN  | Ban a user using in-game menu.                                                       |
-| gb_admins  | ADMFLAG_ROOT | Lists the sourcemod groups and admins configured in gbans.                           |
-| gb_reload  | ADMFLAG_ROOT | Reinitializes some parts of the plugin such as authentication password.              |
-| gb_version |              | Shows the current plugin version.                                                    |
-| report     |              | Report a user.                                                                       |
-| seed       |              | Send a seed request to discord, and reply to the player with the request status.     |
-| stats      |              | Opens a menu of your overall rank (matching the website's default overall view) and  |
-|            |              | points, kills and assists for each time window (yesterday, week, month, year and     |
-|            |              | all time). Limited to one use per player every five seconds.                         |
+| Command    | Perms           | Description                                                                          |
+|------------|-----------------|--------------------------------------------------------------------------------------|
+| gb_mod     |                 | Sends a notification to discord (if its enabled) to the users belonging to the group |
+|            |                 | configured in the "mod ping role id" discord setting.                                |
+| gb_ban     | ADMFLAG_BAN     | Ban a user using in-game menu.                                                       |
+| gb_admins  | ADMFLAG_ROOT    | Lists the sourcemod groups and admins configured in gbans.                           |
+| gb_reload  | ADMFLAG_ROOT    | Reinitializes some parts of the plugin such as authentication password.              |
+| gb_balance | ADMFLAG_GENERIC | Shows the admin the current team imbalance without scrambling.                       |
+| gb_version |                 | Shows the current plugin version.                                                    |
+| report     |                 | Report a user.                                                                       |
+| seed       |                 | Send a seed request to discord, and reply to the player with the request status.     |
+| rank       |                 | Opens a menu of your overall rank (matching the website's default overall view) and  |
+|            |                 | points, kills and assists for each time window (yesterday, week, month, year and     |
+|            |                 | all time). Limited to one use per player every five seconds.                         |
 
 ## Convars
 
