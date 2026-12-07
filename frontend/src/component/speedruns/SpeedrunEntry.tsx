@@ -110,7 +110,14 @@ export function SpeedrunEntry({ run }: { run: Speedrun }) {
 				{run.matchId ? (
 					<Tooltip title="View match">
 						<Box component="span" sx={{ display: "flex" }}>
-							<IconButtonLink to="/match/$matchId" params={{ matchId: run.matchId }} size="small">
+							<IconButtonLink
+								to="/match/$matchId"
+								params={{ matchId: run.matchId }}
+								size="small"
+								sx={(theme) => ({
+									color: theme.mode === "dark" ? "rgba(245, 231, 222, 0.9)" : undefined,
+								})}
+							>
 								<PageviewIcon fontSize="small" />
 							</IconButtonLink>
 						</Box>
