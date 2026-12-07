@@ -51,18 +51,24 @@ function MapSpeedrunsPage() {
 
 	return (
 		<Stack spacing={2}>
-			<Paper sx={{ padding: 1.5 }}>
+			<Paper sx={{ padding: 1.5, bgcolor: "primary.main", color: "common.white" }}>
 				<Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
-					<ButtonLink to="/speedruns" variant="text" size="small" startIcon={<ArrowBackIcon />}>
+					<ButtonLink
+						to="/speedruns"
+						variant="text"
+						size="small"
+						startIcon={<ArrowBackIcon />}
+						sx={{ color: "inherit" }}
+					>
 						All maps
 					</ButtonLink>
-					<Divider orientation="vertical" flexItem />
-					<EmojiEventsIcon color="primary" />
-					<Typography variant="h4" sx={{ fontWeight: 700 }}>
+					<Divider orientation="vertical" flexItem sx={{ borderColor: "rgba(255, 255, 255, 0.4)" }} />
+					<EmojiEventsIcon />
+					<Typography variant="h4" sx={{ fontWeight: 700, color: "inherit" }}>
 						{mapName}
 					</Typography>
 					<Box sx={{ flexGrow: 1 }} />
-					<Typography variant="body2" color="textSecondary">
+					<Typography variant="body2" sx={{ color: "rgba(255, 255, 255, 0.78)" }}>
 						All recorded runs for this map
 					</Typography>
 				</Stack>

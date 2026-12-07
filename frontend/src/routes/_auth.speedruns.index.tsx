@@ -50,7 +50,7 @@ function SpeedrunsOverviewPage() {
 
 	return (
 		<Stack spacing={2}>
-			<Paper sx={{ padding: 1.5 }}>
+			<Paper sx={{ padding: 1.5, bgcolor: "primary.main", color: "common.white" }}>
 				<Stack
 					direction="row"
 					spacing={1}
@@ -58,12 +58,12 @@ function SpeedrunsOverviewPage() {
 					sx={{ flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", rowGap: 0.5 }}
 				>
 					<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-						<EmojiEventsIcon color="primary" />
-						<Typography variant="h4" sx={{ fontWeight: 700 }}>
+						<EmojiEventsIcon />
+						<Typography variant="h4" sx={{ fontWeight: 700, color: "inherit" }}>
 							Top Speedruns
 						</Typography>
 					</Stack>
-					<Typography variant="body2" color="textSecondary">
+					<Typography variant="body2" sx={{ color: "rgba(255, 255, 255, 0.78)" }}>
 						Top {TOP_RUNS_PER_GROUP} runs for each map and mode
 					</Typography>
 				</Stack>
@@ -99,49 +99,61 @@ function MapSpeedrunsCard({ entry }: { entry: MapModes }) {
 	}
 
 	return (
-		<Paper sx={{ padding: 2, height: "100%", display: "flex", flexDirection: "column" }}>
-			<Stack
-				direction="row"
-				spacing={1}
-				useFlexGap
-				sx={{ flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between" }}
-			>
-				<Box sx={{ minWidth: 0 }}>
-					<Typography variant="h5" sx={{ fontWeight: 700, lineHeight: 1.15 }}>
-						<TextLink
-							to="/speedruns/$mapName"
-							params={{ mapName: entry.mapName }}
-							underline="hover"
-							sx={{ color: "inherit" }}
+		<Paper sx={{ height: "100%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+			<Box sx={{ padding: 1.5, bgcolor: "primary.main", color: "common.white" }}>
+				<Stack
+					direction="row"
+					spacing={1}
+					useFlexGap
+					sx={{ flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between" }}
+				>
+					<Box sx={{ minWidth: 0 }}>
+						<Typography variant="h5" sx={{ fontWeight: 700, lineHeight: 1.15 }}>
+							<TextLink
+								to="/speedruns/$mapName"
+								params={{ mapName: entry.mapName }}
+								underline="hover"
+								sx={{ color: "inherit" }}
+							>
+								{entry.mapName}
+							</TextLink>
+						</Typography>
+						<Typography variant="caption" sx={{ color: "rgba(255, 255, 255, 0.78)" }}>
+							{active.totalRuns} {active.totalRuns === 1 ? "run" : "runs"} · {modeLabel(active.category)}
+						</Typography>
+					</Box>
+					{sortedModes.length > 1 && (
+						<ToggleButtonGroup
+							size="small"
+							exclusive
+							value={active.category}
+							onChange={(_, value: string | null) => {
+								if (value) {
+									setMode(value);
+								}
+							}}
+							sx={{
+								"& .MuiToggleButton-root": {
+									color: "common.white",
+									borderColor: "rgba(255, 255, 255, 0.4)",
+									"&.Mui-selected": {
+										bgcolor: "rgba(255, 255, 255, 0.28)",
+										color: "common.white",
+										"&:hover": { bgcolor: "rgba(255, 255, 255, 0.38)" },
+									},
+								},
+							}}
 						>
-							{entry.mapName}
-						</TextLink>
-					</Typography>
-					<Typography variant="caption" color="textSecondary">
-						{active.totalRuns} {active.totalRuns === 1 ? "run" : "runs"} · {modeLabel(active.category)}
-					</Typography>
-				</Box>
-				{sortedModes.length > 1 && (
-					<ToggleButtonGroup
-						size="small"
-						exclusive
-						value={active.category}
-						onChange={(_, value: string | null) => {
-							if (value) {
-								setMode(value);
-							}
-						}}
-					>
-						{sortedModes.map((group) => (
-							<ToggleButton key={group.category} value={group.category}>
-								{modeLabel(group.category)}
-							</ToggleButton>
-						))}
-					</ToggleButtonGroup>
-				)}
-			</Stack>
-			<Divider sx={{ mt: 1.5, mb: 1 }} />
-			<Stack divider={<Divider flexItem />} spacing={1.25}>
+							{sortedModes.map((group) => (
+								<ToggleButton key={group.category} value={group.category}>
+									{modeLabel(group.category)}
+								</ToggleButton>
+							))}
+						</ToggleButtonGroup>
+					)}
+				</Stack>
+			</Box>
+			<Stack sx={{ padding: 1.5 }} divider={<Divider flexItem />} spacing={1.25}>
 				{active.speedruns.map((run) => (
 					<SpeedrunEntry key={run.speedrunId} run={run} />
 				))}
