@@ -4,6 +4,9 @@ import darkScrollbar from "@mui/material/darkScrollbar";
 export const blu = "#547d8c";
 export const red = "#a7584b";
 
+export const darkLink = "#e0847a";
+export const darkLinkHover = "#f0b0a2";
+
 const baseFontSet = ['"Helvetica Neue"', "Helvetica", "Roboto", "Arial", "sans-serif"];
 
 export const readableFonts = {
@@ -51,7 +54,9 @@ export const createThemeByMode = (mode: PaletteMode): Theme => {
 			: {
 					primary: {
 						main: "#9d312f",
-						dark: "#d14441",
+						// Lighter shades used for links and icons on the dark background.
+						dark: darkLink,
+						light: darkLink,
 					},
 					secondary: {
 						main: "#395c78",
@@ -112,6 +117,14 @@ export const createThemeByMode = (mode: PaletteMode): Theme => {
 					MuiCssBaseline: {
 						styleOverrides: {
 							body: darkScrollbar(),
+						},
+					},
+					MuiLink: {
+						styleOverrides: {
+							root: {
+								color: darkLink,
+								"&:hover": { color: darkLinkHover },
+							},
 						},
 					},
 				}),

@@ -1,5 +1,6 @@
 import { useQuery } from "@connectrpc/connect-query";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import ArticleIcon from "@mui/icons-material/Article";
 import BarChartIcon from "@mui/icons-material/BarChart";
 import CellTowerIcon from "@mui/icons-material/CellTower";
@@ -15,6 +16,7 @@ import LightModeIcon from "@mui/icons-material/LightMode";
 import ListIcon from "@mui/icons-material/List";
 import LiveHelpIcon from "@mui/icons-material/LiveHelp";
 import MailIcon from "@mui/icons-material/Mail";
+import MapIcon from "@mui/icons-material/Map";
 import MenuIcon from "@mui/icons-material/Menu";
 import MonitorHeartIcon from "@mui/icons-material/MonitorHeart";
 import NewspaperIcon from "@mui/icons-material/Newspaper";
@@ -22,6 +24,8 @@ import NoAccountsIcon from "@mui/icons-material/NoAccounts";
 import PersonSearchIcon from "@mui/icons-material/PersonSearch";
 import ReportIcon from "@mui/icons-material/Report";
 import SettingsIcon from "@mui/icons-material/Settings";
+import SpeedIcon from "@mui/icons-material/Speed";
+import SportsMmaIcon from "@mui/icons-material/SportsMma";
 import StorageIcon from "@mui/icons-material/Storage";
 import SubjectIcon from "@mui/icons-material/Subject";
 import SupportIcon from "@mui/icons-material/Support";
@@ -65,6 +69,7 @@ interface menuRoute {
 	to: string;
 	text: string;
 	icon: JSX.Element;
+	children?: menuRoute[];
 }
 
 export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
@@ -87,6 +92,8 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 
 	const [anchorElNav, setAnchorElNav] = useState<null | HTMLElement>(null);
 
+	const [anchorElStats, setAnchorElStats] = useState<null | HTMLElement>(null);
+
 	const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
 
 	const handleOpenNavMenu = (event: MouseEvent<HTMLElement>) => {
@@ -100,6 +107,20 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 	const handleCloseNavMenu = () => {
 		setAnchorElNav(null);
 	};
+
+	const handleOpenStatsMenu = (event: MouseEvent<HTMLElement>) => {
+		setAnchorElStats(event.currentTarget);
+	};
+
+	const handleCloseStatsMenu = () => {
+		setAnchorElStats(null);
+	};
+
+	const closeAllMenus = useCallback(() => {
+		setAnchorElNav(null);
+		setAnchorElStats(null);
+		setAnchorElUser(null);
+	}, []);
 
 	const handleCloseUserMenu = () => {
 		setAnchorElUser(null);
@@ -129,10 +150,49 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 			});
 		}
 		if (appInfo.statsEnabled) {
+			const statsChildren: menuRoute[] = [
+				{
+					to: "/stats",
+					text: "Game Stats",
+					icon: <BarChartIcon color={"primary"} sx={colourOpts} />,
+				},
+				{
+					to: "/leaders",
+					text: "Leaders",
+					icon: <EmojiEventsIcon color={"primary"} sx={colourOpts} />,
+				},
+				{
+					to: "/maps",
+					text: "Map Stats",
+					icon: <MapIcon color={"primary"} sx={colourOpts} />,
+				},
+			];
+			if (hasPermission(Permission.BAN_CREATE)) {
+				statsChildren.push({
+					to: "/matches",
+					text: "Matches",
+					icon: <TimelineIcon color={"primary"} sx={colourOpts} />,
+				});
+			}
+			if (appInfo.mgeEnabled) {
+				statsChildren.push({
+					to: "/mge",
+					text: "MGE Rankings",
+					icon: <SportsMmaIcon color={"primary"} sx={colourOpts} />,
+				});
+			}
+			if (appInfo.speedrunsEnabled && hasPermission(Permission.SPEEDRUN_READ)) {
+				statsChildren.push({
+					to: "/speedruns",
+					text: "Speedruns",
+					icon: <SpeedIcon color={"primary"} sx={colourOpts} />,
+				});
+			}
 			items.push({
 				to: "/stats",
 				text: "Stats",
 				icon: <BarChartIcon sx={topColourOpts} />,
+				children: statsChildren,
 			});
 		}
 		if (appInfo.forumsEnabled) {
@@ -168,11 +228,15 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 		return items;
 	}, [
 		appInfo.forumsEnabled,
+		appInfo.mgeEnabled,
 		appInfo.reportsEnabled,
 		appInfo.serversEnabled,
+		appInfo.speedrunsEnabled,
 		appInfo.statsEnabled,
 		appInfo.wikiEnabled,
 		profile.banId,
+		colourOpts,
+		hasPermission,
 		topColourOpts,
 	]);
 
@@ -339,21 +403,19 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 	}, [colourOpts, navigate, hasPermission]);
 
 	const renderLinkedMenuItem = useCallback(
-		(text: string, route: string, icon: JSX.Element) => (
+		(text: string, route: string, icon: JSX.Element, nested = false) => (
 			<MenuItem
 				component={RouterLink}
 				to={route}
-				onClick={() => {
-					setAnchorElNav(null);
-					setAnchorElUser(null);
-				}}
+				onClick={closeAllMenus}
 				key={route + text}
+				sx={nested ? { pl: 6 } : undefined}
 			>
 				<ListItemIcon>{icon}</ListItemIcon>
 				<ListItemText disableTypography primary={text} sx={tf2Fonts} />
 			</MenuItem>
 		),
-		[],
+		[closeAllMenus],
 	);
 
 	const themeIcon = useMemo(() => {
@@ -416,7 +478,14 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 								}}
 							>
 								{menuItems.map((value) => {
-									return renderLinkedMenuItem(value.text, value.to, value.icon);
+									return (
+										<Box key={value.to + value.text}>
+											{renderLinkedMenuItem(value.text, value.to, value.icon)}
+											{(value.children ?? []).map((child) =>
+												renderLinkedMenuItem(child.text, child.to, child.icon, true),
+											)}
+										</Box>
+									);
 								})}
 							</Menu>
 						</Box>
@@ -439,16 +508,43 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 							}}
 						>
 							{menuItems.map((value) => {
+								if (value.children && value.children.length > 0) {
+									return (
+										<Box key={value.to + value.text}>
+											<Button
+												key={value.to + value.text}
+												startIcon={value.icon}
+												endIcon={<ArrowDropDownIcon />}
+												aria-haspopup="true"
+												aria-expanded={Boolean(anchorElStats)}
+												aria-controls="menu-stats"
+												onClick={handleOpenStatsMenu}
+												sx={{ color: "inherit", textTransform: "none", mx: 0.5 }}
+											>
+												{value.text}
+											</Button>
+											<Menu
+												id="menu-stats"
+												anchorEl={anchorElStats}
+												anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+												transformOrigin={{ vertical: "top", horizontal: "left" }}
+												open={Boolean(anchorElStats)}
+												onClose={handleCloseStatsMenu}
+											>
+												{value.children.map((child) =>
+													renderLinkedMenuItem(child.text, child.to, child.icon),
+												)}
+											</Menu>
+										</Box>
+									);
+								}
 								return (
 									<Button
 										component={RouterLink}
 										to={value.to}
 										key={value.to + value.text}
 										startIcon={value.icon}
-										onClick={() => {
-											setAnchorElNav(null);
-											setAnchorElUser(null);
-										}}
+										onClick={closeAllMenus}
 										sx={{ color: "inherit", textTransform: "none", mx: 0.5 }}
 									>
 										{value.text}
