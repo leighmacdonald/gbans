@@ -28,6 +28,8 @@ export const Heading = ({ children, bgColor, iconLeft, iconRight, align }: Props
 			sx={{
 				backgroundColor: bgColor ?? theme.palette.primary.main,
 				color: theme.palette.common.white,
+				borderTopLeftRadius: theme.shape.borderRadius,
+				borderTopRightRadius: theme.shape.borderRadius,
 				alignItems: "center",
 				justifyContent: align ?? "flex-start",
 				padding: 1,

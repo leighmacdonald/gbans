@@ -15,6 +15,8 @@ export const NewsHead = ({ left, right }: { left: ReactNode; right: ReactNode })
 				paddingLeft: 2,
 				paddingRight: 2,
 				backgroundColor: theme.palette.primary.main,
+				borderTopLeftRadius: theme.shape.borderRadius,
+				borderTopRightRadius: theme.shape.borderRadius,
 			}}
 		>
 			<Typography

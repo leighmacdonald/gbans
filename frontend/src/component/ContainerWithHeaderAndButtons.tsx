@@ -64,6 +64,8 @@ export const HeadingWithButtons: FC<HeadingWithButtonsProps> = ({
 				justifyContent: "flex-start",
 				backgroundColor: bgColor ?? theme.palette.primary.main,
 				color: theme.palette.common.white,
+				borderTopLeftRadius: theme.shape.borderRadius,
+				borderTopRightRadius: theme.shape.borderRadius,
 				padding: 1,
 				...tf2Fonts,
 			}}

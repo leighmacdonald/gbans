@@ -414,7 +414,7 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 				sx={nested ? { pl: 6 } : undefined}
 			>
 				<ListItemIcon>{icon}</ListItemIcon>
-				<ListItemText disableTypography primary={text} sx={tf2Fonts} />
+				<ListItemText primary={text} />
 			</MenuItem>
 		),
 		[closeAllMenus],
