@@ -8,6 +8,7 @@ import LeaderboardIcon from "@mui/icons-material/Leaderboard";
 import MapIcon from "@mui/icons-material/Map";
 import MarkUnreadChatAltIcon from "@mui/icons-material/MarkUnreadChatAlt";
 import PieChartIcon from "@mui/icons-material/PieChart";
+import SpeedIcon from "@mui/icons-material/Speed";
 import StorageIcon from "@mui/icons-material/Storage";
 import SupportIcon from "@mui/icons-material/Support";
 import VideocamIcon from "@mui/icons-material/Videocam";
@@ -215,6 +216,17 @@ function Index() {
 							>
 								SourceTV
 							</Button>
+						)}
+						{appInfo.speedrunsEnabled && (
+							<ButtonLink
+								startIcon={<SpeedIcon />}
+								fullWidth
+								color={"primary"}
+								variant={"contained"}
+								to={`/speedruns`}
+							>
+								Speedruns
+							</ButtonLink>
 						)}
 						{appInfo.statsEnabled && (
 							<ButtonLink

@@ -1,13 +1,12 @@
-import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import type { PersonDisplay } from "../../rpc/person/v1/person_core_pb.ts";
 import { TimeBucket, type Variant } from "../../rpc/stats/v1/stats_pb.ts";
 import { CompactNumber } from "../CompactNumber.tsx";
+import { hasMedal, MedalIcon } from "../MedalIcon.tsx";
 import { PersonCell } from "../PersonCell.tsx";
 import { TextLink } from "../TextLink.tsx";
 
@@ -30,9 +29,6 @@ type LeaderboardCardProps = {
 	showPoints?: boolean;
 	statsLink?: LeaderboardStatsLink;
 };
-
-// Gold, silver and bronze for the three podium positions.
-const medalColours = ["#FFD700", "#C0C0C0", "#CD7F32"] as const;
 
 export function LeaderboardCard({ title, iconUrl, players, showPoints = false, statsLink }: LeaderboardCardProps) {
 	const [iconFailed, setIconFailed] = useState(false);
@@ -116,13 +112,11 @@ function RankBadge({ index }: { index: number }) {
 		justifyContent: "center",
 		flexShrink: 0,
 	};
-	if (index < medalColours.length) {
+	if (hasMedal(index)) {
 		return (
-			<Tooltip title={`#${index + 1}`}>
-				<Box sx={badgeSx}>
-					<EmojiEventsIcon sx={{ fontSize: 28, color: medalColours[index] ?? "text.secondary" }} />
-				</Box>
-			</Tooltip>
+			<Box sx={badgeSx}>
+				<MedalIcon index={index} />
+			</Box>
 		);
 	}
 	return (

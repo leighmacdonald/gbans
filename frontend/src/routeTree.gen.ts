@@ -24,6 +24,7 @@ import { Route as AuthPageNotFoundRouteImport } from './routes/_auth.page-not-fo
 import { Route as AuthPermissionRouteImport } from './routes/_auth.permission'
 import { Route as AuthReportRouteImport } from './routes/_auth.report'
 import { Route as AuthSettingsRouteImport } from './routes/_auth.settings'
+import { Route as AuthSpeedrunsRouteImport } from './routes/_auth.speedruns'
 import { Route as AuthStatsRouteImport } from './routes/_auth.stats'
 import { Route as AuthStvRouteImport } from './routes/_auth.stv'
 import { Route as GuestIndexRouteImport } from './routes/_guest.index'
@@ -50,6 +51,8 @@ import { Route as AuthMatchesIndexRouteImport } from './routes/_auth.matches.ind
 import { Route as AuthMatchesSteamIdRouteImport } from './routes/_auth.matches.$steamId'
 import { Route as AuthReportIndexRouteImport } from './routes/_auth.report.index'
 import { Route as AuthReportReportIdRouteImport } from './routes/_auth.report.$reportId'
+import { Route as AuthSpeedrunsIndexRouteImport } from './routes/_auth.speedruns.index'
+import { Route as AuthSpeedrunsMapNameRouteImport } from './routes/_auth.speedruns.$mapName'
 import { Route as GuestLoginIndexRouteImport } from './routes/_guest.login.index'
 import { Route as GuestLoginSuccessRouteImport } from './routes/_guest.login.success'
 import { Route as GuestMgeIndexRouteImport } from './routes/_guest.mge.index'
@@ -142,6 +145,11 @@ const AuthReportRoute = AuthReportRouteImport.update({
 const AuthSettingsRoute = AuthSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthSpeedrunsRoute = AuthSpeedrunsRouteImport.update({
+  id: '/speedruns',
+  path: '/speedruns',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthStatsRoute = AuthStatsRouteImport.update({
@@ -274,6 +282,16 @@ const AuthReportReportIdRoute = AuthReportReportIdRouteImport.update({
   path: '/$reportId',
   getParentRoute: () => AuthReportRoute,
 } as any)
+const AuthSpeedrunsIndexRoute = AuthSpeedrunsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthSpeedrunsRoute,
+} as any)
+const AuthSpeedrunsMapNameRoute = AuthSpeedrunsMapNameRouteImport.update({
+  id: '/$mapName',
+  path: '/$mapName',
+  getParentRoute: () => AuthSpeedrunsRoute,
+} as any)
 const GuestLoginIndexRoute = GuestLoginIndexRouteImport.update({
   id: '/login/',
   path: '/login/',
@@ -401,6 +419,7 @@ export interface FileRoutesByFullPath {
   '/permission': typeof AuthPermissionRoute
   '/report': typeof AuthReportRouteWithChildren
   '/settings': typeof AuthSettingsRoute
+  '/speedruns': typeof AuthSpeedrunsRouteWithChildren
   '/stats': typeof AuthStatsRoute
   '/stv': typeof AuthStvRoute
   '/changelog': typeof GuestChangelogRoute
@@ -422,6 +441,7 @@ export interface FileRoutesByFullPath {
   '/match/$matchId': typeof AuthMatchMatchIdRoute
   '/matches/$steamId': typeof AuthMatchesSteamIdRoute
   '/report/$reportId': typeof AuthReportReportIdRoute
+  '/speedruns/$mapName': typeof AuthSpeedrunsMapNameRoute
   '/login/success': typeof GuestLoginSuccessRoute
   '/mge/1v1': typeof GuestMge1v1Route
   '/mge/2v2': typeof GuestMge2v2Route
@@ -440,6 +460,7 @@ export interface FileRoutesByFullPath {
   '/leaders/': typeof AuthLeadersIndexRoute
   '/matches/': typeof AuthMatchesIndexRoute
   '/report/': typeof AuthReportIndexRoute
+  '/speedruns/': typeof AuthSpeedrunsIndexRoute
   '/login/': typeof GuestLoginIndexRoute
   '/mge/': typeof GuestMgeIndexRoute
   '/wiki/': typeof GuestWikiIndexRoute
@@ -477,6 +498,7 @@ export interface FileRoutesByTo {
   '/match/$matchId': typeof AuthMatchMatchIdRoute
   '/matches/$steamId': typeof AuthMatchesSteamIdRoute
   '/report/$reportId': typeof AuthReportReportIdRoute
+  '/speedruns/$mapName': typeof AuthSpeedrunsMapNameRoute
   '/login/success': typeof GuestLoginSuccessRoute
   '/mge/1v1': typeof GuestMge1v1Route
   '/mge/2v2': typeof GuestMge2v2Route
@@ -495,6 +517,7 @@ export interface FileRoutesByTo {
   '/leaders': typeof AuthLeadersIndexRoute
   '/matches': typeof AuthMatchesIndexRoute
   '/report': typeof AuthReportIndexRoute
+  '/speedruns': typeof AuthSpeedrunsIndexRoute
   '/login': typeof GuestLoginIndexRoute
   '/mge': typeof GuestMgeIndexRoute
   '/wiki': typeof GuestWikiIndexRoute
@@ -521,6 +544,7 @@ export interface FileRoutesById {
   '/_auth/permission': typeof AuthPermissionRoute
   '/_auth/report': typeof AuthReportRouteWithChildren
   '/_auth/settings': typeof AuthSettingsRoute
+  '/_auth/speedruns': typeof AuthSpeedrunsRouteWithChildren
   '/_auth/stats': typeof AuthStatsRoute
   '/_auth/stv': typeof AuthStvRoute
   '/_guest/changelog': typeof GuestChangelogRoute
@@ -543,6 +567,7 @@ export interface FileRoutesById {
   '/_auth/match/$matchId': typeof AuthMatchMatchIdRoute
   '/_auth/matches/$steamId': typeof AuthMatchesSteamIdRoute
   '/_auth/report/$reportId': typeof AuthReportReportIdRoute
+  '/_auth/speedruns/$mapName': typeof AuthSpeedrunsMapNameRoute
   '/_guest/login/success': typeof GuestLoginSuccessRoute
   '/_guest/mge/1v1': typeof GuestMge1v1Route
   '/_guest/mge/2v2': typeof GuestMge2v2Route
@@ -561,6 +586,7 @@ export interface FileRoutesById {
   '/_auth/leaders/': typeof AuthLeadersIndexRoute
   '/_auth/matches/': typeof AuthMatchesIndexRoute
   '/_auth/report/': typeof AuthReportIndexRoute
+  '/_auth/speedruns/': typeof AuthSpeedrunsIndexRoute
   '/_guest/login/': typeof GuestLoginIndexRoute
   '/_guest/mge/': typeof GuestMgeIndexRoute
   '/_guest/wiki/': typeof GuestWikiIndexRoute
@@ -585,6 +611,7 @@ export interface FileRouteTypes {
     | '/permission'
     | '/report'
     | '/settings'
+    | '/speedruns'
     | '/stats'
     | '/stv'
     | '/changelog'
@@ -606,6 +633,7 @@ export interface FileRouteTypes {
     | '/match/$matchId'
     | '/matches/$steamId'
     | '/report/$reportId'
+    | '/speedruns/$mapName'
     | '/login/success'
     | '/mge/1v1'
     | '/mge/2v2'
@@ -624,6 +652,7 @@ export interface FileRouteTypes {
     | '/leaders/'
     | '/matches/'
     | '/report/'
+    | '/speedruns/'
     | '/login/'
     | '/mge/'
     | '/wiki/'
@@ -661,6 +690,7 @@ export interface FileRouteTypes {
     | '/match/$matchId'
     | '/matches/$steamId'
     | '/report/$reportId'
+    | '/speedruns/$mapName'
     | '/login/success'
     | '/mge/1v1'
     | '/mge/2v2'
@@ -679,6 +709,7 @@ export interface FileRouteTypes {
     | '/leaders'
     | '/matches'
     | '/report'
+    | '/speedruns'
     | '/login'
     | '/mge'
     | '/wiki'
@@ -704,6 +735,7 @@ export interface FileRouteTypes {
     | '/_auth/permission'
     | '/_auth/report'
     | '/_auth/settings'
+    | '/_auth/speedruns'
     | '/_auth/stats'
     | '/_auth/stv'
     | '/_guest/changelog'
@@ -726,6 +758,7 @@ export interface FileRouteTypes {
     | '/_auth/match/$matchId'
     | '/_auth/matches/$steamId'
     | '/_auth/report/$reportId'
+    | '/_auth/speedruns/$mapName'
     | '/_guest/login/success'
     | '/_guest/mge/1v1'
     | '/_guest/mge/2v2'
@@ -744,6 +777,7 @@ export interface FileRouteTypes {
     | '/_auth/leaders/'
     | '/_auth/matches/'
     | '/_auth/report/'
+    | '/_auth/speedruns/'
     | '/_guest/login/'
     | '/_guest/mge/'
     | '/_guest/wiki/'
@@ -866,6 +900,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof AuthSettingsRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/speedruns': {
+      id: '/_auth/speedruns'
+      path: '/speedruns'
+      fullPath: '/speedruns'
+      preLoaderRoute: typeof AuthSpeedrunsRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/stats': {
@@ -1049,6 +1090,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/report/$reportId'
       preLoaderRoute: typeof AuthReportReportIdRouteImport
       parentRoute: typeof AuthReportRoute
+    }
+    '/_auth/speedruns/': {
+      id: '/_auth/speedruns/'
+      path: '/'
+      fullPath: '/speedruns/'
+      preLoaderRoute: typeof AuthSpeedrunsIndexRouteImport
+      parentRoute: typeof AuthSpeedrunsRoute
+    }
+    '/_auth/speedruns/$mapName': {
+      id: '/_auth/speedruns/$mapName'
+      path: '/$mapName'
+      fullPath: '/speedruns/$mapName'
+      preLoaderRoute: typeof AuthSpeedrunsMapNameRouteImport
+      parentRoute: typeof AuthSpeedrunsRoute
     }
     '/_guest/login/': {
       id: '/_guest/login/'
@@ -1287,6 +1342,20 @@ const AuthReportRouteWithChildren = AuthReportRoute._addFileChildren(
   AuthReportRouteChildren,
 )
 
+interface AuthSpeedrunsRouteChildren {
+  AuthSpeedrunsMapNameRoute: typeof AuthSpeedrunsMapNameRoute
+  AuthSpeedrunsIndexRoute: typeof AuthSpeedrunsIndexRoute
+}
+
+const AuthSpeedrunsRouteChildren: AuthSpeedrunsRouteChildren = {
+  AuthSpeedrunsMapNameRoute: AuthSpeedrunsMapNameRoute,
+  AuthSpeedrunsIndexRoute: AuthSpeedrunsIndexRoute,
+}
+
+const AuthSpeedrunsRouteWithChildren = AuthSpeedrunsRoute._addFileChildren(
+  AuthSpeedrunsRouteChildren,
+)
+
 interface AuthRouteChildren {
   AuthChatlogsRoute: typeof AuthChatlogsRoute
   AuthForumsRoute: typeof AuthForumsRouteWithChildren
@@ -1299,6 +1368,7 @@ interface AuthRouteChildren {
   AuthPermissionRoute: typeof AuthPermissionRoute
   AuthReportRoute: typeof AuthReportRouteWithChildren
   AuthSettingsRoute: typeof AuthSettingsRoute
+  AuthSpeedrunsRoute: typeof AuthSpeedrunsRouteWithChildren
   AuthStatsRoute: typeof AuthStatsRoute
   AuthStvRoute: typeof AuthStvRoute
   AuthBanBanIdRoute: typeof AuthBanBanIdRoute
@@ -1317,6 +1387,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthPermissionRoute: AuthPermissionRoute,
   AuthReportRoute: AuthReportRouteWithChildren,
   AuthSettingsRoute: AuthSettingsRoute,
+  AuthSpeedrunsRoute: AuthSpeedrunsRouteWithChildren,
   AuthStatsRoute: AuthStatsRoute,
   AuthStvRoute: AuthStvRoute,
   AuthBanBanIdRoute: AuthBanBanIdRoute,

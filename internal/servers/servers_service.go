@@ -134,9 +134,11 @@ func (s Service) State(ctx context.Context, _ *emptypb.Empty) (*v1.StateResponse
 				Latitude:  &current.Latitude,
 				Longitude: &current.Longitude,
 			},
-			Distance: &current.Distance,
-			Humans:   &current.Humans,
-			Tags:     current.Tags,
+			Distance:         &current.Distance,
+			Humans:           &current.Humans,
+			Tags:             current.Tags,
+			EnableSpeedruns:  &current.EnableSpeedruns,
+			SpeedrunCategory: &current.SpeedrunCategory,
 		})
 	}
 
@@ -247,6 +249,8 @@ func fromRPCServer(server *v1.Server) Server {
 		IP:                   net.ParseIP(server.GetIp()),
 		StatsBucketID:        server.StatsBucketId,
 		STVPassword:          server.GetStvPassword(),
+		EnableSpeedruns:      server.GetEnableSpeedruns(),
+		SpeedrunCategory:     strings.TrimSpace(server.GetSpeedrunCategory()),
 	}
 }
 
@@ -289,6 +293,8 @@ func toRPCServer(server Server) *v1.Server {
 		Ip:                   new(serverIPString(server.IP)),
 		StatsBucketId:        server.StatsBucketID,
 		StvPassword:          &server.STVPassword,
+		EnableSpeedruns:      &server.EnableSpeedruns,
+		SpeedrunCategory:     &server.SpeedrunCategory,
 	}
 }
 

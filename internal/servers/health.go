@@ -75,6 +75,8 @@ func (s *Server) applyConfig(from Server) {
 	s.LogSecret = from.LogSecret
 	s.EnableStats = from.EnableStats
 	s.StatsBucketID = from.StatsBucketID
+	s.EnableSpeedruns = from.EnableSpeedruns
+	s.SpeedrunCategory = from.SpeedrunCategory
 	s.TokenCreatedOn = from.TokenCreatedOn
 	s.DiscordSeedRoleIDs = from.DiscordSeedRoleIDs
 	s.DiscordSeedChannelID = from.DiscordSeedChannelID

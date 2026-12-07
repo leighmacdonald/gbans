@@ -229,6 +229,9 @@ message SafeServer {
   ];
   repeated string tags = 17 [(buf.validate.field).required = true];
   int32 stats_bucket_id = 18;
+  // Speedrun recording is opt-in per server; the category snapshots the mode label.
+  bool enable_speedruns = 19;
+  string speedrun_category = 20;
 }
 
 message Server {
@@ -278,6 +281,10 @@ message Server {
   int32 stats_bucket_id = 23;
   // Optional password for connecting to the server's SourceTV broadcast.
   string stv_password = 24;
+  // Enables recording speedruns from imported demos on this server.
+  bool enable_speedruns = 25;
+  // Mode label stored on every recorded run (e.g. 24_40), required when enabled.
+  string speedrun_category = 26;
 }
 
 message StateResponse {

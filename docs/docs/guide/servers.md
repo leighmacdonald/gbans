@@ -20,6 +20,9 @@ connect address.
 - **SDR** — an enable flag for [SDR](sdr.md) support.
 - **Stats** — a per-server enable flag and the [stats bucket](stats.md) (game-mode) it
   plays in.
+- **Speedruns** — a per-server enable flag and a category label (for example `24_40`
+  for One Thousand Uncles). Both are required for [speedrun recording](speedruns.md)
+  during demo import.
 - **Seeding** — the Discord channel and role(s) used for [seed requests](discord.md#seed_roles)
   on that server.
 - **Is Enabled** — whether the server is active.

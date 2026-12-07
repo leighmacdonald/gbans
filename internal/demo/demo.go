@@ -126,6 +126,7 @@ type Demos struct {
 	bucket      asset.Bucket
 	person      PersonCreator
 	chat        *chat.Chat
+	speedruns   SpeedrunRecorder
 	cleanupChan chan any
 	owner       steamid.SteamID
 	uploadCount *atomic.Uint64
@@ -135,8 +136,21 @@ type PersonCreator interface {
 	EnsurePerson(ctx context.Context, steamID steamid.SteamID) error
 }
 
-func NewDemos(bucket asset.Bucket, repository Repository, assets asset.Assets, stats stats.Stats, chat *chat.Chat, person PersonCreator, config *Config, owner steamid.SteamID) Demos {
-	return Demos{
+// SpeedrunRecorder derives opt-in speedrun data from an imported demo.
+type SpeedrunRecorder interface {
+	RecordFromDemo(ctx context.Context, serverID int32, matchID uuid.UUID, demo *demoparse.Demo, startTime time.Time) error
+}
+
+type Option func(*Demos)
+
+func WithSpeedruns(recorder SpeedrunRecorder) Option {
+	return func(d *Demos) {
+		d.speedruns = recorder
+	}
+}
+
+func NewDemos(bucket asset.Bucket, repository Repository, assets asset.Assets, stats stats.Stats, chat *chat.Chat, person PersonCreator, config *Config, owner steamid.SteamID, opts ...Option) Demos {
+	demos := Demos{
 		Config:      config,
 		bucket:      bucket,
 		repository:  repository,
@@ -148,6 +162,11 @@ func NewDemos(bucket asset.Bucket, repository Repository, assets asset.Assets, s
 		person:      person,
 		uploadCount: &atomic.Uint64{},
 	}
+	for _, opt := range opts {
+		opt(&demos)
+	}
+
+	return demos
 }
 
 // normalizeDemoFilename preserves filenames already in the timestamped format
@@ -308,6 +327,8 @@ func (d Demos) createFromAsset(ctx context.Context, asset *asset.Asset, serverID
 		slog.Info("Generated match results", slog.String("match_id", matchID.String()))
 	}
 
+	d.recordSpeedruns(ctx, serverID, matchID, parsedDemo, createdTime)
+
 	if len(parsedDemo.Chat) > 0 {
 		if errChat := d.importChatMessages(ctx, serverID, newDemo.DemoID, parsedDemo, createdTime, matchID); errChat != nil {
 			return nil, errChat
@@ -315,6 +336,18 @@ func (d Demos) createFromAsset(ctx context.Context, asset *asset.Asset, serverID
 	}
 
 	return &newDemo, nil
+}
+
+// recordSpeedruns is auxiliary to the match import: a bad derivation must not
+// reject an otherwise valid demo.
+func (d Demos) recordSpeedruns(ctx context.Context, serverID int32, matchID *uuid.UUID, parsedDemo *demoparse.Demo, createdTime time.Time) {
+	if d.speedruns == nil || matchID == nil {
+		return
+	}
+
+	if err := d.speedruns.RecordFromDemo(ctx, serverID, *matchID, parsedDemo, createdTime); err != nil {
+		slog.Error("Failed to record speedruns", slog.String("error", err.Error()), slog.String("match_id", matchID.String()))
+	}
 }
 
 func (d Demos) importChatMessages(ctx context.Context, serverID int32, demoID int32, parsedDemo *demoparse.Demo, startTime time.Time, matchID *uuid.UUID) error {

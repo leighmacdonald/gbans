@@ -224,6 +224,16 @@ function AdminServers() {
 				grow: false,
 				Cell: ({ cell }) => <BoolCell enabled={cell.getValue() as boolean} />,
 			}),
+			columnHelper.accessor("enableSpeedruns", {
+				meta: {
+					tooltip: "Speedrun Recording Enabled",
+				},
+				filterVariant: "checkbox",
+				header: "Speedruns",
+				size: 50,
+				grow: false,
+				Cell: ({ cell }) => <BoolCell enabled={cell.getValue() as boolean} />,
+			}),
 			columnHelper.accessor("statsBucketId", {
 				meta: {
 					tooltip: "Stat Bucket",
@@ -324,6 +334,7 @@ function AdminServers() {
 				rcon: false,
 				tokeCreatedOn: false,
 				enableStats: false,
+				enableSpeedruns: false,
 				statsBucketId: true,
 				isEnabled: true,
 				tokenCreatedOn: false,
