@@ -7,6 +7,9 @@ export const red = "#a7584b";
 export const darkLink = "#e0847a";
 export const darkLinkHover = "#f0b0a2";
 
+const lightAppBar = "#e7d5c8";
+const lightAppBarText = "#34302d";
+
 const baseFontSet = ['"Helvetica Neue"', "Helvetica", "Roboto", "Arial", "sans-serif"];
 
 export const readableFonts = {
@@ -103,6 +106,7 @@ export const createThemeByMode = (mode: PaletteMode): Theme => {
 						root: {
 							minHeight: 36,
 							height: 36,
+							...(mode === "dark" && { "&.Mui-selected": { color: darkLink } }),
 						},
 					},
 				},
@@ -113,6 +117,16 @@ export const createThemeByMode = (mode: PaletteMode): Theme => {
 						},
 					},
 				},
+				...(mode === "light" && {
+					MuiAppBar: {
+						styleOverrides: {
+							root: {
+								backgroundColor: lightAppBar,
+								color: lightAppBarText,
+							},
+						},
+					},
+				}),
 				...(mode === "dark" && {
 					MuiCssBaseline: {
 						styleOverrides: {
@@ -141,6 +155,17 @@ export const createThemeByMode = (mode: PaletteMode): Theme => {
 				MuiButton: {
 					defaultProps: {
 						variant: "contained",
+					},
+					styleOverrides: {
+						root:
+							mode === "dark"
+								? {
+										"&.MuiButton-colorPrimary:is(.MuiButton-text, .MuiButton-outlined)": {
+											color: darkLink,
+											borderColor: darkLink,
+										},
+									}
+								: undefined,
 					},
 				},
 				MuiButtonGroup: {
@@ -188,7 +213,7 @@ export const createThemeByMode = (mode: PaletteMode): Theme => {
 					fontSize: 16,
 				},
 			},
-			palette: opts,
+			palette: { ...opts, mode },
 			mode: mode,
 		}),
 	);

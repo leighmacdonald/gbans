@@ -131,8 +131,10 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 	}, [theme.palette.primary.dark]);
 
 	const topColourOpts = useMemo(() => {
-		return { color: theme.palette.common.white };
-	}, [theme.palette.common.white]);
+		return {
+			color: theme.palette.mode === "dark" ? theme.palette.primary.contrastText : theme.palette.common.black,
+		};
+	}, [theme.palette.mode, theme.palette.primary.contrastText, theme.palette.common.black]);
 
 	const menuItems: menuRoute[] = useMemo(() => {
 		const items: menuRoute[] = [
@@ -419,16 +421,13 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 	);
 
 	const themeIcon = useMemo(() => {
-		return theme.palette.mode === "light" ? (
-			<DarkModeIcon sx={{ color: "#ada03a" }} />
-		) : (
-			<LightModeIcon sx={{ color: "#ada03a" }} />
-		);
+		const color = theme.palette.mode === "light" ? "#6b6220" : "#ada03a";
+		return theme.palette.mode === "light" ? <DarkModeIcon sx={{ color }} /> : <LightModeIcon sx={{ color }} />;
 	}, [theme.palette.mode]);
 
 	return (
 		<>
-			<AppBar>
+			<AppBar enableColorOnDark>
 				<Container maxWidth="xl">
 					<Toolbar disableGutters variant="dense">
 						<Typography
@@ -519,7 +518,9 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 												aria-expanded={Boolean(anchorElStats)}
 												aria-controls="menu-stats"
 												onClick={handleOpenStatsMenu}
-												sx={{ color: "inherit", textTransform: "none", mx: 0.5 }}
+												variant="text"
+												color="inherit"
+												sx={{ textTransform: "none", mx: 0.5 }}
 											>
 												{value.text}
 											</Button>
@@ -545,7 +546,9 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 										key={value.to + value.text}
 										startIcon={value.icon}
 										onClick={closeAllMenus}
-										sx={{ color: "inherit", textTransform: "none", mx: 0.5 }}
+										variant="text"
+										color="inherit"
+										sx={{ textTransform: "none", mx: 0.5 }}
 									>
 										{value.text}
 									</Button>
@@ -596,7 +599,7 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 												elevation: 0,
 											}}
 											ButtonProps={{
-												sx: { color: "common.white" },
+												sx: { color: "inherit" },
 												variant: "text",
 											}}
 										/>
