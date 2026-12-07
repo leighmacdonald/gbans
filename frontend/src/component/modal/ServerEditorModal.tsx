@@ -45,6 +45,8 @@ const serverSchema = z.object({
 		.max(180, "Longitude must be between -180 and 180"),
 	isEnabled: z.boolean(),
 	enableStats: z.boolean(),
+	enableSpeedruns: z.boolean(),
+	speedrunCategory: z.string(),
 	logSecret: z.number().int().min(100001, "Log secret must be greater than 100000"),
 	sdrEnabled: z.boolean(),
 	discordSeedChannelID: z.string(),
@@ -72,6 +74,8 @@ export const ServerEditorModal = NiceModal.create(({ server }: { server?: Server
 		longitude: server?.latLong?.longitude ?? 0,
 		isEnabled: server?.isEnabled ?? true,
 		enableStats: server?.enableStats ?? true,
+		enableSpeedruns: server?.enableSpeedruns ?? false,
+		speedrunCategory: server?.speedrunCategory ?? "",
 		logSecret: server?.logSecret ?? Math.max(100_001, randomNum()),
 		addressInternal: server?.addressInternal ?? "",
 		sdrEnabled: server?.sdrEnabled ?? false,
@@ -280,6 +284,24 @@ export const ServerEditorModal = NiceModal.create(({ server }: { server?: Server
 									name={"enableStats"}
 									children={(field) => {
 										return <field.CheckboxField label={"Stats Enabled"} />;
+									}}
+								/>
+							</Grid>
+							<Grid size={{ xs: 4 }}>
+								<form.AppField
+									name={"enableSpeedruns"}
+									children={(field) => {
+										return <field.CheckboxField label={"Speedruns Enabled"} />;
+									}}
+								/>
+							</Grid>
+							<Grid size={{ xs: 4 }}>
+								<form.AppField
+									name={"speedrunCategory"}
+									children={(field) => {
+										return (
+											<field.TextField label={"Speedrun Category"} helperText={"e.g. 24_40"} />
+										);
 									}}
 								/>
 							</Grid>

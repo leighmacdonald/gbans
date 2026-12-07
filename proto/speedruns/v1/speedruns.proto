@@ -46,12 +46,17 @@ message OverallTopNRequest {
   int32 count = 1;
 }
 
-message Speedruns {
-  repeated Speedrun speedruns = 1;
+message SpeedrunGroup {
+  maps.v1.Map map = 1;
+  string category = 2;
+  repeated Speedrun speedruns = 3;
+  // total_runs is every recorded run for the map and category, not just the
+  // returned top runs.
+  int32 total_runs = 4;
 }
 
 message OverallTopNResponse {
-  map<string, Speedruns> speedruns = 1;
+  repeated SpeedrunGroup groups = 1;
 }
 
 message MapSpeedrunsRequest {
@@ -72,6 +77,8 @@ message Speedrun {
   int32 total_players = 11;
   repeated Capture captures = 12;
   repeated Participant participants = 13;
+  string match_id = 14;
+  string side = 15;
 }
 
 message SpeedrunOverview {
@@ -86,10 +93,12 @@ message SpeedrunOverview {
   google.protobuf.Timestamp created_on = 9;
   string category = 10;
   int32 total_players = 11;
+  string match_id = 12;
+  string side = 13;
 }
 
 message MapSpeedrunsResponse {
-  repeated SpeedrunOverview speedruns = 1;
+  repeated Speedrun speedruns = 1;
 }
 
 message Participant {
@@ -98,6 +107,7 @@ message Participant {
   google.protobuf.Duration duration = 3;
   string avatar_hash = 4;
   string persona_name = 5;
+  int32 points = 6;
 }
 
 message Capture {

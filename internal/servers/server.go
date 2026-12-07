@@ -57,6 +57,8 @@ type SafeServer struct {
 	Humans            int32
 	Tags              []string
 	StatsBucketID     int32
+	EnableSpeedruns   bool
+	SpeedrunCategory  string
 }
 
 func (s SafeServer) Addr() string {
@@ -111,9 +113,11 @@ type Server struct {
 	// Physical Longitude location
 	Longitude float32
 	// LogSecret is a unique integer used to "authenticate" UDP log packets.
-	LogSecret     uint32
-	EnableStats   bool
-	StatsBucketID *int32
+	LogSecret        uint32
+	EnableStats      bool
+	StatsBucketID    *int32
+	EnableSpeedruns  bool
+	SpeedrunCategory string
 	// TokenCreatedOn is set when changing the token
 	TokenCreatedOn time.Time
 	CreatedOn      time.Time
@@ -148,6 +152,7 @@ func NewServer(shortName string, address string, port uint16) Server {
 		Password:           stringutil.SecureRandomString(10),
 		IsEnabled:          true,
 		EnableStats:        true,
+		SpeedrunCategory:   "",
 		TokenCreatedOn:     time.Unix(0, 0),
 		CreatedOn:          time.Now(),
 		UpdatedOn:          time.Now(),
@@ -177,6 +182,8 @@ func (s *Server) snapshot() SafeServer {
 		GameTypes:         []string{},
 		Latitude:          s.Latitude,
 		Longitude:         s.Longitude,
+		EnableSpeedruns:   s.EnableSpeedruns,
+		SpeedrunCategory:  s.SpeedrunCategory,
 	}
 }
 

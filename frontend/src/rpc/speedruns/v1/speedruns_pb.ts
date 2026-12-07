@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file speedruns/v1/speedruns.proto.
  */
 export const file_speedruns_v1_speedruns: GenFile = /*@__PURE__*/
-  fileDesc("ChxzcGVlZHJ1bnMvdjEvc3BlZWRydW5zLnByb3RvEgxzcGVlZHJ1bnMudjEiQQoVU3BlZWRydW5DcmVhdGVSZXF1ZXN0EigKCHNwZWVkcnVuGAEgASgLMhYuc3BlZWRydW5zLnYxLlNwZWVkcnVuIkIKFlNwZWVkcnVuQ3JlYXRlUmVzcG9uc2USKAoIc3BlZWRydW4YASABKAsyFi5zcGVlZHJ1bnMudjEuU3BlZWRydW4iIwoMUXVlcnlSZXF1ZXN0EhMKC3NwZWVkcnVuX2lkGAEgASgFIjkKDVF1ZXJ5UmVzcG9uc2USKAoIc3BlZWRydW4YASABKAsyFi5zcGVlZHJ1bnMudjEuU3BlZWRydW4iSAoTU3BlZWRydW5NYXBPdmVydmlldxIxCglzcGVlZHJ1bnMYASADKAsyHi5zcGVlZHJ1bnMudjEuU3BlZWRydW5PdmVydmlldyIlChRPdmVyYWxsUmVjZW50UmVxdWVzdBINCgVjb3VudBgBIAEoBSJNChVPdmVyYWxsUmVjZW50UmVzcG9uc2USNAoJc3BlZWRydW5zGAEgAygLMiEuc3BlZWRydW5zLnYxLlNwZWVkcnVuTWFwT3ZlcnZpZXciIwoST3ZlcmFsbFRvcE5SZXF1ZXN0Eg0KBWNvdW50GAEgASgFIjYKCVNwZWVkcnVucxIpCglzcGVlZHJ1bnMYASADKAsyFi5zcGVlZHJ1bnMudjEuU3BlZWRydW4ipQEKE092ZXJhbGxUb3BOUmVzcG9uc2USQwoJc3BlZWRydW5zGAEgAygLMjAuc3BlZWRydW5zLnYxLk92ZXJhbGxUb3BOUmVzcG9uc2UuU3BlZWRydW5zRW50cnkaSQoOU3BlZWRydW5zRW50cnkSCwoDa2V5GAEgASgJEiYKBXZhbHVlGAIgASgLMhcuc3BlZWRydW5zLnYxLlNwZWVkcnVuczoCOAEiJwoTTWFwU3BlZWRydW5zUmVxdWVzdBIQCghtYXBfbmFtZRgBIAEoCSL6AgoIU3BlZWRydW4SEwoLc3BlZWRydW5faWQYASABKAUSEQoJc2VydmVyX2lkGAIgASgFEgwKBHJhbmsYAyABKAUSFAoMaW5pdGlhbF9yYW5rGAQgASgFEhkKA21hcBgFIAEoCzIMLm1hcHMudjEuTWFwEisKCGR1cmF0aW9uGAYgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEhQKDHBsYXllcl9jb3VudBgHIAEoBRIRCglib3RfY291bnQYCCABKAUSLgoKY3JlYXRlZF9vbhgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEAoIY2F0ZWdvcnkYCiABKAkSFQoNdG90YWxfcGxheWVycxgLIAEoBRInCghjYXB0dXJlcxgMIAMoCzIVLnNwZWVkcnVucy52MS5DYXB0dXJlEi8KDHBhcnRpY2lwYW50cxgNIAMoCzIZLnNwZWVkcnVucy52MS5QYXJ0aWNpcGFudCKoAgoQU3BlZWRydW5PdmVydmlldxITCgtzcGVlZHJ1bl9pZBgBIAEoBRIRCglzZXJ2ZXJfaWQYAiABKAUSDAoEcmFuaxgDIAEoBRIUCgxpbml0aWFsX3JhbmsYBCABKAUSGQoDbWFwGAUgASgLMgwubWFwcy52MS5NYXASKwoIZHVyYXRpb24YBiABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SFAoMcGxheWVyX2NvdW50GAcgASgFEhEKCWJvdF9jb3VudBgIIAEoBRIuCgpjcmVhdGVkX29uGAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghjYXRlZ29yeRgKIAEoCRIVCg10b3RhbF9wbGF5ZXJzGAsgASgFIkkKFE1hcFNwZWVkcnVuc1Jlc3BvbnNlEjEKCXNwZWVkcnVucxgBIAMoCzIeLnNwZWVkcnVucy52MS5TcGVlZHJ1bk92ZXJ2aWV3Io0BCgtQYXJ0aWNpcGFudBIQCghyb3VuZF9pZBgBIAEoBRIUCghzdGVhbV9pZBgCIAEoA0ICMAESKwoIZHVyYXRpb24YAyABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEwoLYXZhdGFyX2hhc2gYBCABKAkSFAoMcGVyc29uYV9uYW1lGAUgASgJIp0BCgdDYXB0dXJlEhMKC3NwZWVkcnVuX2lkGAEgASgFEhAKCHJvdW5kX2lkGAIgASgFEioKB3BsYXllcnMYAyADKAsyGS5zcGVlZHJ1bnMudjEuUGFydGljaXBhbnQSKwoIZHVyYXRpb24YBCABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEgoKcG9pbnRfbmFtZRgFIAEoCTLAAwoQU3BlZWRydW5zU2VydmljZRJXCgxNYXBTcGVlZHJ1bnMSIS5zcGVlZHJ1bnMudjEuTWFwU3BlZWRydW5zUmVxdWVzdBoiLnNwZWVkcnVucy52MS5NYXBTcGVlZHJ1bnNSZXNwb25zZSIAElQKC092ZXJhbGxUb3BOEiAuc3BlZWRydW5zLnYxLk92ZXJhbGxUb3BOUmVxdWVzdBohLnNwZWVkcnVucy52MS5PdmVyYWxsVG9wTlJlc3BvbnNlIgASWgoNT3ZlcmFsbFJlY2VudBIiLnNwZWVkcnVucy52MS5PdmVyYWxsUmVjZW50UmVxdWVzdBojLnNwZWVkcnVucy52MS5PdmVyYWxsUmVjZW50UmVzcG9uc2UiABJdCg5TcGVlZHJ1bkNyZWF0ZRIjLnNwZWVkcnVucy52MS5TcGVlZHJ1bkNyZWF0ZVJlcXVlc3QaJC5zcGVlZHJ1bnMudjEuU3BlZWRydW5DcmVhdGVSZXNwb25zZSIAEkIKBVF1ZXJ5Ehouc3BlZWRydW5zLnYxLlF1ZXJ5UmVxdWVzdBobLnNwZWVkcnVucy52MS5RdWVyeVJlc3BvbnNlIgBCtgEKEGNvbS5zcGVlZHJ1bnMudjFCDlNwZWVkcnVuc1Byb3RvUAFaQWdpdGh1Yi5jb20vbGVpZ2htYWNkb25hbGQvZ2JhbnMvaW50ZXJuYWwvc3BlZWRydW5zL3YxO3NwZWVkcnVuc3YxogIDU1hYqgIMU3BlZWRydW5zLlYxygIMU3BlZWRydW5zXFYx4gIYU3BlZWRydW5zXFYxXEdQQk1ldGFkYXRh6gINU3BlZWRydW5zOjpWMWIIZWRpdGlvbnNw6Ac", [file_google_protobuf_duration, file_google_protobuf_timestamp, file_maps_v1_maps]);
+  fileDesc("ChxzcGVlZHJ1bnMvdjEvc3BlZWRydW5zLnByb3RvEgxzcGVlZHJ1bnMudjEiQQoVU3BlZWRydW5DcmVhdGVSZXF1ZXN0EigKCHNwZWVkcnVuGAEgASgLMhYuc3BlZWRydW5zLnYxLlNwZWVkcnVuIkIKFlNwZWVkcnVuQ3JlYXRlUmVzcG9uc2USKAoIc3BlZWRydW4YASABKAsyFi5zcGVlZHJ1bnMudjEuU3BlZWRydW4iIwoMUXVlcnlSZXF1ZXN0EhMKC3NwZWVkcnVuX2lkGAEgASgFIjkKDVF1ZXJ5UmVzcG9uc2USKAoIc3BlZWRydW4YASABKAsyFi5zcGVlZHJ1bnMudjEuU3BlZWRydW4iSAoTU3BlZWRydW5NYXBPdmVydmlldxIxCglzcGVlZHJ1bnMYASADKAsyHi5zcGVlZHJ1bnMudjEuU3BlZWRydW5PdmVydmlldyIlChRPdmVyYWxsUmVjZW50UmVxdWVzdBINCgVjb3VudBgBIAEoBSJNChVPdmVyYWxsUmVjZW50UmVzcG9uc2USNAoJc3BlZWRydW5zGAEgAygLMiEuc3BlZWRydW5zLnYxLlNwZWVkcnVuTWFwT3ZlcnZpZXciIwoST3ZlcmFsbFRvcE5SZXF1ZXN0Eg0KBWNvdW50GAEgASgFInsKDVNwZWVkcnVuR3JvdXASGQoDbWFwGAEgASgLMgwubWFwcy52MS5NYXASEAoIY2F0ZWdvcnkYAiABKAkSKQoJc3BlZWRydW5zGAMgAygLMhYuc3BlZWRydW5zLnYxLlNwZWVkcnVuEhIKCnRvdGFsX3J1bnMYBCABKAUiQgoTT3ZlcmFsbFRvcE5SZXNwb25zZRIrCgZncm91cHMYASADKAsyGy5zcGVlZHJ1bnMudjEuU3BlZWRydW5Hcm91cCInChNNYXBTcGVlZHJ1bnNSZXF1ZXN0EhAKCG1hcF9uYW1lGAEgASgJIpoDCghTcGVlZHJ1bhITCgtzcGVlZHJ1bl9pZBgBIAEoBRIRCglzZXJ2ZXJfaWQYAiABKAUSDAoEcmFuaxgDIAEoBRIUCgxpbml0aWFsX3JhbmsYBCABKAUSGQoDbWFwGAUgASgLMgwubWFwcy52MS5NYXASKwoIZHVyYXRpb24YBiABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SFAoMcGxheWVyX2NvdW50GAcgASgFEhEKCWJvdF9jb3VudBgIIAEoBRIuCgpjcmVhdGVkX29uGAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghjYXRlZ29yeRgKIAEoCRIVCg10b3RhbF9wbGF5ZXJzGAsgASgFEicKCGNhcHR1cmVzGAwgAygLMhUuc3BlZWRydW5zLnYxLkNhcHR1cmUSLwoMcGFydGljaXBhbnRzGA0gAygLMhkuc3BlZWRydW5zLnYxLlBhcnRpY2lwYW50EhAKCG1hdGNoX2lkGA4gASgJEgwKBHNpZGUYDyABKAkiyAIKEFNwZWVkcnVuT3ZlcnZpZXcSEwoLc3BlZWRydW5faWQYASABKAUSEQoJc2VydmVyX2lkGAIgASgFEgwKBHJhbmsYAyABKAUSFAoMaW5pdGlhbF9yYW5rGAQgASgFEhkKA21hcBgFIAEoCzIMLm1hcHMudjEuTWFwEisKCGR1cmF0aW9uGAYgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEhQKDHBsYXllcl9jb3VudBgHIAEoBRIRCglib3RfY291bnQYCCABKAUSLgoKY3JlYXRlZF9vbhgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEAoIY2F0ZWdvcnkYCiABKAkSFQoNdG90YWxfcGxheWVycxgLIAEoBRIQCghtYXRjaF9pZBgMIAEoCRIMCgRzaWRlGA0gASgJIkEKFE1hcFNwZWVkcnVuc1Jlc3BvbnNlEikKCXNwZWVkcnVucxgBIAMoCzIWLnNwZWVkcnVucy52MS5TcGVlZHJ1biKdAQoLUGFydGljaXBhbnQSEAoIcm91bmRfaWQYASABKAUSFAoIc3RlYW1faWQYAiABKANCAjABEisKCGR1cmF0aW9uGAMgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEhMKC2F2YXRhcl9oYXNoGAQgASgJEhQKDHBlcnNvbmFfbmFtZRgFIAEoCRIOCgZwb2ludHMYBiABKAUinQEKB0NhcHR1cmUSEwoLc3BlZWRydW5faWQYASABKAUSEAoIcm91bmRfaWQYAiABKAUSKgoHcGxheWVycxgDIAMoCzIZLnNwZWVkcnVucy52MS5QYXJ0aWNpcGFudBIrCghkdXJhdGlvbhgEIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhISCgpwb2ludF9uYW1lGAUgASgJMsADChBTcGVlZHJ1bnNTZXJ2aWNlElcKDE1hcFNwZWVkcnVucxIhLnNwZWVkcnVucy52MS5NYXBTcGVlZHJ1bnNSZXF1ZXN0GiIuc3BlZWRydW5zLnYxLk1hcFNwZWVkcnVuc1Jlc3BvbnNlIgASVAoLT3ZlcmFsbFRvcE4SIC5zcGVlZHJ1bnMudjEuT3ZlcmFsbFRvcE5SZXF1ZXN0GiEuc3BlZWRydW5zLnYxLk92ZXJhbGxUb3BOUmVzcG9uc2UiABJaCg1PdmVyYWxsUmVjZW50EiIuc3BlZWRydW5zLnYxLk92ZXJhbGxSZWNlbnRSZXF1ZXN0GiMuc3BlZWRydW5zLnYxLk92ZXJhbGxSZWNlbnRSZXNwb25zZSIAEl0KDlNwZWVkcnVuQ3JlYXRlEiMuc3BlZWRydW5zLnYxLlNwZWVkcnVuQ3JlYXRlUmVxdWVzdBokLnNwZWVkcnVucy52MS5TcGVlZHJ1bkNyZWF0ZVJlc3BvbnNlIgASQgoFUXVlcnkSGi5zcGVlZHJ1bnMudjEuUXVlcnlSZXF1ZXN0Ghsuc3BlZWRydW5zLnYxLlF1ZXJ5UmVzcG9uc2UiAEK2AQoQY29tLnNwZWVkcnVucy52MUIOU3BlZWRydW5zUHJvdG9QAVpBZ2l0aHViLmNvbS9sZWlnaG1hY2RvbmFsZC9nYmFucy9pbnRlcm5hbC9zcGVlZHJ1bnMvdjE7c3BlZWRydW5zdjGiAgNTWFiqAgxTcGVlZHJ1bnMuVjHKAgxTcGVlZHJ1bnNcVjHiAhhTcGVlZHJ1bnNcVjFcR1BCTWV0YWRhdGHqAg1TcGVlZHJ1bnM6OlYxYghlZGl0aW9uc3DoBw", [file_google_protobuf_duration, file_google_protobuf_timestamp, file_maps_v1_maps]);
 
 /**
  * @generated from message speedruns.v1.SpeedrunCreateRequest
@@ -153,20 +153,38 @@ export const OverallTopNRequestSchema: GenMessage<OverallTopNRequest> = /*@__PUR
   messageDesc(file_speedruns_v1_speedruns, 7);
 
 /**
- * @generated from message speedruns.v1.Speedruns
+ * @generated from message speedruns.v1.SpeedrunGroup
  */
-export type Speedruns = Message<"speedruns.v1.Speedruns"> & {
+export type SpeedrunGroup = Message<"speedruns.v1.SpeedrunGroup"> & {
   /**
-   * @generated from field: repeated speedruns.v1.Speedrun speedruns = 1;
+   * @generated from field: maps.v1.Map map = 1;
+   */
+  map?: Map | undefined;
+
+  /**
+   * @generated from field: string category = 2;
+   */
+  category: string;
+
+  /**
+   * @generated from field: repeated speedruns.v1.Speedrun speedruns = 3;
    */
   speedruns: Speedrun[];
+
+  /**
+   * total_runs is every recorded run for the map and category, not just the
+   * returned top runs.
+   *
+   * @generated from field: int32 total_runs = 4;
+   */
+  totalRuns: number;
 };
 
 /**
- * Describes the message speedruns.v1.Speedruns.
- * Use `create(SpeedrunsSchema)` to create a new message.
+ * Describes the message speedruns.v1.SpeedrunGroup.
+ * Use `create(SpeedrunGroupSchema)` to create a new message.
  */
-export const SpeedrunsSchema: GenMessage<Speedruns> = /*@__PURE__*/
+export const SpeedrunGroupSchema: GenMessage<SpeedrunGroup> = /*@__PURE__*/
   messageDesc(file_speedruns_v1_speedruns, 8);
 
 /**
@@ -174,9 +192,9 @@ export const SpeedrunsSchema: GenMessage<Speedruns> = /*@__PURE__*/
  */
 export type OverallTopNResponse = Message<"speedruns.v1.OverallTopNResponse"> & {
   /**
-   * @generated from field: map<string, speedruns.v1.Speedruns> speedruns = 1;
+   * @generated from field: repeated speedruns.v1.SpeedrunGroup groups = 1;
    */
-  speedruns: { [key: string]: Speedruns };
+  groups: SpeedrunGroup[];
 };
 
 /**
@@ -271,6 +289,16 @@ export type Speedrun = Message<"speedruns.v1.Speedrun"> & {
    * @generated from field: repeated speedruns.v1.Participant participants = 13;
    */
   participants: Participant[];
+
+  /**
+   * @generated from field: string match_id = 14;
+   */
+  matchId: string;
+
+  /**
+   * @generated from field: string side = 15;
+   */
+  side: string;
 };
 
 /**
@@ -338,6 +366,16 @@ export type SpeedrunOverview = Message<"speedruns.v1.SpeedrunOverview"> & {
    * @generated from field: int32 total_players = 11;
    */
   totalPlayers: number;
+
+  /**
+   * @generated from field: string match_id = 12;
+   */
+  matchId: string;
+
+  /**
+   * @generated from field: string side = 13;
+   */
+  side: string;
 };
 
 /**
@@ -352,9 +390,9 @@ export const SpeedrunOverviewSchema: GenMessage<SpeedrunOverview> = /*@__PURE__*
  */
 export type MapSpeedrunsResponse = Message<"speedruns.v1.MapSpeedrunsResponse"> & {
   /**
-   * @generated from field: repeated speedruns.v1.SpeedrunOverview speedruns = 1;
+   * @generated from field: repeated speedruns.v1.Speedrun speedruns = 1;
    */
-  speedruns: SpeedrunOverview[];
+  speedruns: Speedrun[];
 };
 
 /**
@@ -392,6 +430,11 @@ export type Participant = Message<"speedruns.v1.Participant"> & {
    * @generated from field: string persona_name = 5;
    */
   personaName: string;
+
+  /**
+   * @generated from field: int32 points = 6;
+   */
+  points: number;
 };
 
 /**

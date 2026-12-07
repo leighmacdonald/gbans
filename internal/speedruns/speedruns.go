@@ -3,15 +3,21 @@ package speedruns
 import (
 	"context"
 	"errors"
+	"log/slog"
+	"strings"
+	"time"
 
 	"github.com/gofrs/uuid/v5"
 	"github.com/leighmacdonald/gbans/internal/asset"
+	"github.com/leighmacdonald/gbans/internal/database"
 	"github.com/leighmacdonald/gbans/internal/maps"
+	"github.com/leighmacdonald/gbans/pkg/demoparse"
 )
 
 var (
 	ErrInsufficientDetails = errors.New("insufficient details")
 	ErrValueOutOfRange     = errors.New("value out of range")
+	ErrInvalidCategory     = errors.New("speedrun category is required")
 )
 
 func NewSpeedruns(repo SpeedrunRepository, maps maps.Maps) Speedruns {
@@ -31,7 +37,7 @@ func (u *Speedruns) Recent(ctx context.Context, limit int32) ([]SpeedrunMapOverv
 	return u.repo.Recent(ctx, limit)
 }
 
-func (u *Speedruns) TopNOverall(ctx context.Context, count int32) (map[string][]Speedrun, error) {
+func (u *Speedruns) TopNOverall(ctx context.Context, count int32) ([]SpeedrunGroup, error) {
 	if count <= 0 || count > 1000 {
 		return nil, ErrValueOutOfRange
 	}
@@ -47,9 +53,9 @@ func (u *Speedruns) ByID(ctx context.Context, speedrunID int32) (Speedrun, error
 	return u.repo.ByID(ctx, speedrunID)
 }
 
-func (u *Speedruns) ByMap(ctx context.Context, mapName string) ([]SpeedrunMapOverview, error) {
+func (u *Speedruns) ByMap(ctx context.Context, mapName string) ([]Speedrun, error) {
 	if mapName == "" {
-		return []SpeedrunMapOverview{}, ErrValueOutOfRange
+		return []Speedrun{}, ErrValueOutOfRange
 	}
 
 	return u.repo.ByMap(ctx, mapName)
@@ -57,6 +63,12 @@ func (u *Speedruns) ByMap(ctx context.Context, mapName string) ([]SpeedrunMapOve
 
 func (u *Speedruns) Save(ctx context.Context, details Speedrun) (Speedrun, error) {
 	if len(details.PointCaptures) == 0 {
+		return details, ErrInsufficientDetails
+	}
+	if strings.TrimSpace(string(details.Category)) == "" {
+		return details, ErrInvalidCategory
+	}
+	if details.MatchID == uuid.Nil {
 		return details, ErrInsufficientDetails
 	}
 
@@ -83,6 +95,51 @@ func (u *Speedruns) Save(ctx context.Context, details Speedrun) (Speedrun, error
 	}
 
 	return details, nil
+}
+
+// RecordFromDemo derives and persists speedruns for an imported demo when the
+// server opted in and configured a category. Failures here never invalidate the
+// match import itself.
+func (u *Speedruns) RecordFromDemo(ctx context.Context, serverID int32, matchID uuid.UUID, demo *demoparse.Demo, startTime time.Time) error { //nolint:cyclop
+	settings, errSettings := u.repo.Settings(ctx, serverID)
+	if errSettings != nil {
+		if errors.Is(errSettings, database.ErrNoResult) {
+			return nil
+		}
+
+		return errSettings
+	}
+
+	if !settings.Enabled {
+		return nil
+	}
+	if settings.Category == "" {
+		slog.Warn("Skipping speedrun recording: no category configured for server",
+			slog.Int("server_id", int(serverID)), slog.String("match_id", matchID.String()))
+
+		return nil
+	}
+
+	runs := speedrunsFromDemo(demo, serverID, settings.Category, startTime)
+	if len(runs) == 0 {
+		return nil
+	}
+
+	for idx := range runs {
+		runs[idx].MatchID = matchID
+		if _, errSave := u.Save(ctx, runs[idx]); errSave != nil {
+			if errors.Is(errSave, ErrInsufficientDetails) {
+				continue
+			}
+
+			return errSave
+		}
+	}
+
+	slog.Info("Recorded speedruns from demo",
+		slog.String("match_id", matchID.String()), slog.Int("count", len(runs)))
+
+	return nil
 }
 
 func (u *Speedruns) Query(_ context.Context, _ SpeedrunQuery) ([]Speedrun, error) {

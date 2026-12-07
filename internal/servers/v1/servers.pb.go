@@ -733,8 +733,11 @@ type SafeServer struct {
 	Humans        *int32                 `protobuf:"varint,16,opt,name=humans" json:"humans,omitempty"`
 	Tags          []string               `protobuf:"bytes,17,rep,name=tags" json:"tags,omitempty"`
 	StatsBucketId *int32                 `protobuf:"varint,18,opt,name=stats_bucket_id,json=statsBucketId" json:"stats_bucket_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Speedrun recording is opt-in per server; the category snapshots the mode label.
+	EnableSpeedruns  *bool   `protobuf:"varint,19,opt,name=enable_speedruns,json=enableSpeedruns" json:"enable_speedruns,omitempty"`
+	SpeedrunCategory *string `protobuf:"bytes,20,opt,name=speedrun_category,json=speedrunCategory" json:"speedrun_category,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *SafeServer) Reset() {
@@ -893,6 +896,20 @@ func (x *SafeServer) GetStatsBucketId() int32 {
 	return 0
 }
 
+func (x *SafeServer) GetEnableSpeedruns() bool {
+	if x != nil && x.EnableSpeedruns != nil {
+		return *x.EnableSpeedruns
+	}
+	return false
+}
+
+func (x *SafeServer) GetSpeedrunCategory() string {
+	if x != nil && x.SpeedrunCategory != nil {
+		return *x.SpeedrunCategory
+	}
+	return ""
+}
+
 type Server struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Zero for create requests; assigned by the database on insert.
@@ -922,9 +939,13 @@ type Server struct {
 	Ip            *string `protobuf:"bytes,22,opt,name=ip" json:"ip,omitempty"`
 	StatsBucketId *int32  `protobuf:"varint,23,opt,name=stats_bucket_id,json=statsBucketId" json:"stats_bucket_id,omitempty"`
 	// Optional password for connecting to the server's SourceTV broadcast.
-	StvPassword   *string `protobuf:"bytes,24,opt,name=stv_password,json=stvPassword" json:"stv_password,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	StvPassword *string `protobuf:"bytes,24,opt,name=stv_password,json=stvPassword" json:"stv_password,omitempty"`
+	// Enables recording speedruns from imported demos on this server.
+	EnableSpeedruns *bool `protobuf:"varint,25,opt,name=enable_speedruns,json=enableSpeedruns" json:"enable_speedruns,omitempty"`
+	// Mode label stored on every recorded run (e.g. 24_40), required when enabled.
+	SpeedrunCategory *string `protobuf:"bytes,26,opt,name=speedrun_category,json=speedrunCategory" json:"speedrun_category,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Server) Reset() {
@@ -1121,6 +1142,20 @@ func (x *Server) GetStatsBucketId() int32 {
 func (x *Server) GetStvPassword() string {
 	if x != nil && x.StvPassword != nil {
 		return *x.StvPassword
+	}
+	return ""
+}
+
+func (x *Server) GetEnableSpeedruns() bool {
+	if x != nil && x.EnableSpeedruns != nil {
+		return *x.EnableSpeedruns
+	}
+	return false
+}
+
+func (x *Server) GetSpeedrunCategory() string {
+	if x != nil && x.SpeedrunCategory != nil {
+		return *x.SpeedrunCategory
 	}
 	return ""
 }
@@ -1626,7 +1661,7 @@ const file_servers_v1_servers_proto_rawDesc = "" +
 	"\bresponse\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\bresponse\";\n" +
 	"\x10ClearLogsRequest\x12'\n" +
 	"\tserver_id\x18\x01 \x01(\x05B\n" +
-	"\xbaH\a\xc8\x01\x01\x1a\x02 \x00R\bserverId\"\x8f\x05\n" +
+	"\xbaH\a\xc8\x01\x01\x1a\x02 \x00R\bserverId\"\xe7\x05\n" +
 	"\n" +
 	"SafeServer\x12'\n" +
 	"\tserver_id\x18\x01 \x01(\x05B\n" +
@@ -1658,7 +1693,9 @@ const file_servers_v1_servers_proto_rawDesc = "" +
 	"\x06humans\x18\x10 \x01(\x05B\n" +
 	"\xbaH\a\xc8\x01\x01\x1a\x02(\x00R\x06humans\x12\x1a\n" +
 	"\x04tags\x18\x11 \x03(\tB\x06\xbaH\x03\xc8\x01\x01R\x04tags\x12&\n" +
-	"\x0fstats_bucket_id\x18\x12 \x01(\x05R\rstatsBucketId\"\xcf\a\n" +
+	"\x0fstats_bucket_id\x18\x12 \x01(\x05R\rstatsBucketId\x12)\n" +
+	"\x10enable_speedruns\x18\x13 \x01(\bR\x0fenableSpeedruns\x12+\n" +
+	"\x11speedrun_category\x18\x14 \x01(\tR\x10speedrunCategory\"\xa7\b\n" +
 	"\x06Server\x12$\n" +
 	"\tserver_id\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\bserverId\x12)\n" +
 	"\n" +
@@ -1693,7 +1730,9 @@ const file_servers_v1_servers_proto_rawDesc = "" +
 	"\x15discord_seed_role_ids\x18\x15 \x03(\tR\x12discordSeedRoleIds\x12\x0e\n" +
 	"\x02ip\x18\x16 \x01(\tR\x02ip\x12&\n" +
 	"\x0fstats_bucket_id\x18\x17 \x01(\x05R\rstatsBucketId\x12!\n" +
-	"\fstv_password\x18\x18 \x01(\tR\vstvPassword\"\x81\x01\n" +
+	"\fstv_password\x18\x18 \x01(\tR\vstvPassword\x12)\n" +
+	"\x10enable_speedruns\x18\x19 \x01(\bR\x0fenableSpeedruns\x12+\n" +
+	"\x11speedrun_category\x18\x1a \x01(\tR\x10speedrunCategory\"\x81\x01\n" +
 	"\rStateResponse\x128\n" +
 	"\aservers\x18\x01 \x03(\v2\x16.servers.v1.SafeServerB\x06\xbaH\x03\xc8\x01\x01R\aservers\x126\n" +
 	"\blat_long\x18\x02 \x01(\v2\x13.network.v1.LatLongB\x06\xbaH\x03\xc8\x01\x01R\alatLong\"\x8e\x01\n" +

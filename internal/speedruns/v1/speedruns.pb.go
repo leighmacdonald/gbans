@@ -376,27 +376,32 @@ func (x *OverallTopNRequest) GetCount() int32 {
 	return 0
 }
 
-type Speedruns struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Speedruns     []*Speedrun            `protobuf:"bytes,1,rep,name=speedruns" json:"speedruns,omitempty"`
+type SpeedrunGroup struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Map       *v1.Map                `protobuf:"bytes,1,opt,name=map" json:"map,omitempty"`
+	Category  *string                `protobuf:"bytes,2,opt,name=category" json:"category,omitempty"`
+	Speedruns []*Speedrun            `protobuf:"bytes,3,rep,name=speedruns" json:"speedruns,omitempty"`
+	// total_runs is every recorded run for the map and category, not just the
+	// returned top runs.
+	TotalRuns     *int32 `protobuf:"varint,4,opt,name=total_runs,json=totalRuns" json:"total_runs,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *Speedruns) Reset() {
-	*x = Speedruns{}
+func (x *SpeedrunGroup) Reset() {
+	*x = SpeedrunGroup{}
 	mi := &file_speedruns_v1_speedruns_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *Speedruns) String() string {
+func (x *SpeedrunGroup) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*Speedruns) ProtoMessage() {}
+func (*SpeedrunGroup) ProtoMessage() {}
 
-func (x *Speedruns) ProtoReflect() protoreflect.Message {
+func (x *SpeedrunGroup) ProtoReflect() protoreflect.Message {
 	mi := &file_speedruns_v1_speedruns_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -408,21 +413,42 @@ func (x *Speedruns) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use Speedruns.ProtoReflect.Descriptor instead.
-func (*Speedruns) Descriptor() ([]byte, []int) {
+// Deprecated: Use SpeedrunGroup.ProtoReflect.Descriptor instead.
+func (*SpeedrunGroup) Descriptor() ([]byte, []int) {
 	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *Speedruns) GetSpeedruns() []*Speedrun {
+func (x *SpeedrunGroup) GetMap() *v1.Map {
+	if x != nil {
+		return x.Map
+	}
+	return nil
+}
+
+func (x *SpeedrunGroup) GetCategory() string {
+	if x != nil && x.Category != nil {
+		return *x.Category
+	}
+	return ""
+}
+
+func (x *SpeedrunGroup) GetSpeedruns() []*Speedrun {
 	if x != nil {
 		return x.Speedruns
 	}
 	return nil
 }
 
+func (x *SpeedrunGroup) GetTotalRuns() int32 {
+	if x != nil && x.TotalRuns != nil {
+		return *x.TotalRuns
+	}
+	return 0
+}
+
 type OverallTopNResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Speedruns     map[string]*Speedruns  `protobuf:"bytes,1,rep,name=speedruns" json:"speedruns,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Groups        []*SpeedrunGroup       `protobuf:"bytes,1,rep,name=groups" json:"groups,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -457,9 +483,9 @@ func (*OverallTopNResponse) Descriptor() ([]byte, []int) {
 	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *OverallTopNResponse) GetSpeedruns() map[string]*Speedruns {
+func (x *OverallTopNResponse) GetGroups() []*SpeedrunGroup {
 	if x != nil {
-		return x.Speedruns
+		return x.Groups
 	}
 	return nil
 }
@@ -523,6 +549,8 @@ type Speedrun struct {
 	TotalPlayers  *int32                 `protobuf:"varint,11,opt,name=total_players,json=totalPlayers" json:"total_players,omitempty"`
 	Captures      []*Capture             `protobuf:"bytes,12,rep,name=captures" json:"captures,omitempty"`
 	Participants  []*Participant         `protobuf:"bytes,13,rep,name=participants" json:"participants,omitempty"`
+	MatchId       *string                `protobuf:"bytes,14,opt,name=match_id,json=matchId" json:"match_id,omitempty"`
+	Side          *string                `protobuf:"bytes,15,opt,name=side" json:"side,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -648,6 +676,20 @@ func (x *Speedrun) GetParticipants() []*Participant {
 	return nil
 }
 
+func (x *Speedrun) GetMatchId() string {
+	if x != nil && x.MatchId != nil {
+		return *x.MatchId
+	}
+	return ""
+}
+
+func (x *Speedrun) GetSide() string {
+	if x != nil && x.Side != nil {
+		return *x.Side
+	}
+	return ""
+}
+
 type SpeedrunOverview struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SpeedrunId    *int32                 `protobuf:"varint,1,opt,name=speedrun_id,json=speedrunId" json:"speedrun_id,omitempty"`
@@ -661,6 +703,8 @@ type SpeedrunOverview struct {
 	CreatedOn     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_on,json=createdOn" json:"created_on,omitempty"`
 	Category      *string                `protobuf:"bytes,10,opt,name=category" json:"category,omitempty"`
 	TotalPlayers  *int32                 `protobuf:"varint,11,opt,name=total_players,json=totalPlayers" json:"total_players,omitempty"`
+	MatchId       *string                `protobuf:"bytes,12,opt,name=match_id,json=matchId" json:"match_id,omitempty"`
+	Side          *string                `protobuf:"bytes,13,opt,name=side" json:"side,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -772,9 +816,23 @@ func (x *SpeedrunOverview) GetTotalPlayers() int32 {
 	return 0
 }
 
+func (x *SpeedrunOverview) GetMatchId() string {
+	if x != nil && x.MatchId != nil {
+		return *x.MatchId
+	}
+	return ""
+}
+
+func (x *SpeedrunOverview) GetSide() string {
+	if x != nil && x.Side != nil {
+		return *x.Side
+	}
+	return ""
+}
+
 type MapSpeedrunsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Speedruns     []*SpeedrunOverview    `protobuf:"bytes,1,rep,name=speedruns" json:"speedruns,omitempty"`
+	Speedruns     []*Speedrun            `protobuf:"bytes,1,rep,name=speedruns" json:"speedruns,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -809,7 +867,7 @@ func (*MapSpeedrunsResponse) Descriptor() ([]byte, []int) {
 	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{13}
 }
 
-func (x *MapSpeedrunsResponse) GetSpeedruns() []*SpeedrunOverview {
+func (x *MapSpeedrunsResponse) GetSpeedruns() []*Speedrun {
 	if x != nil {
 		return x.Speedruns
 	}
@@ -823,6 +881,7 @@ type Participant struct {
 	Duration      *durationpb.Duration   `protobuf:"bytes,3,opt,name=duration" json:"duration,omitempty"`
 	AvatarHash    *string                `protobuf:"bytes,4,opt,name=avatar_hash,json=avatarHash" json:"avatar_hash,omitempty"`
 	PersonaName   *string                `protobuf:"bytes,5,opt,name=persona_name,json=personaName" json:"persona_name,omitempty"`
+	Points        *int32                 `protobuf:"varint,6,opt,name=points" json:"points,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -890,6 +949,13 @@ func (x *Participant) GetPersonaName() string {
 		return *x.PersonaName
 	}
 	return ""
+}
+
+func (x *Participant) GetPoints() int32 {
+	if x != nil && x.Points != nil {
+		return *x.Points
+	}
+	return 0
 }
 
 type Capture struct {
@@ -989,16 +1055,17 @@ const file_speedruns_v1_speedruns_proto_rawDesc = "" +
 	"\x15OverallRecentResponse\x12?\n" +
 	"\tspeedruns\x18\x01 \x03(\v2!.speedruns.v1.SpeedrunMapOverviewR\tspeedruns\"*\n" +
 	"\x12OverallTopNRequest\x12\x14\n" +
-	"\x05count\x18\x01 \x01(\x05R\x05count\"A\n" +
-	"\tSpeedruns\x124\n" +
-	"\tspeedruns\x18\x01 \x03(\v2\x16.speedruns.v1.SpeedrunR\tspeedruns\"\xbc\x01\n" +
-	"\x13OverallTopNResponse\x12N\n" +
-	"\tspeedruns\x18\x01 \x03(\v20.speedruns.v1.OverallTopNResponse.SpeedrunsEntryR\tspeedruns\x1aU\n" +
-	"\x0eSpeedrunsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12-\n" +
-	"\x05value\x18\x02 \x01(\v2\x17.speedruns.v1.SpeedrunsR\x05value:\x028\x01\"0\n" +
+	"\x05count\x18\x01 \x01(\x05R\x05count\"\xa0\x01\n" +
+	"\rSpeedrunGroup\x12\x1e\n" +
+	"\x03map\x18\x01 \x01(\v2\f.maps.v1.MapR\x03map\x12\x1a\n" +
+	"\bcategory\x18\x02 \x01(\tR\bcategory\x124\n" +
+	"\tspeedruns\x18\x03 \x03(\v2\x16.speedruns.v1.SpeedrunR\tspeedruns\x12\x1d\n" +
+	"\n" +
+	"total_runs\x18\x04 \x01(\x05R\ttotalRuns\"J\n" +
+	"\x13OverallTopNResponse\x123\n" +
+	"\x06groups\x18\x01 \x03(\v2\x1b.speedruns.v1.SpeedrunGroupR\x06groups\"0\n" +
 	"\x13MapSpeedrunsRequest\x12\x19\n" +
-	"\bmap_name\x18\x01 \x01(\tR\amapName\"\x84\x04\n" +
+	"\bmap_name\x18\x01 \x01(\tR\amapName\"\xb3\x04\n" +
 	"\bSpeedrun\x12\x1f\n" +
 	"\vspeedrun_id\x18\x01 \x01(\x05R\n" +
 	"speedrunId\x12\x1b\n" +
@@ -1015,7 +1082,9 @@ const file_speedruns_v1_speedruns_proto_rawDesc = "" +
 	" \x01(\tR\bcategory\x12#\n" +
 	"\rtotal_players\x18\v \x01(\x05R\ftotalPlayers\x121\n" +
 	"\bcaptures\x18\f \x03(\v2\x15.speedruns.v1.CaptureR\bcaptures\x12=\n" +
-	"\fparticipants\x18\r \x03(\v2\x19.speedruns.v1.ParticipantR\fparticipants\"\x9a\x03\n" +
+	"\fparticipants\x18\r \x03(\v2\x19.speedruns.v1.ParticipantR\fparticipants\x12\x19\n" +
+	"\bmatch_id\x18\x0e \x01(\tR\amatchId\x12\x12\n" +
+	"\x04side\x18\x0f \x01(\tR\x04side\"\xc9\x03\n" +
 	"\x10SpeedrunOverview\x12\x1f\n" +
 	"\vspeedrun_id\x18\x01 \x01(\x05R\n" +
 	"speedrunId\x12\x1b\n" +
@@ -1030,16 +1099,19 @@ const file_speedruns_v1_speedruns_proto_rawDesc = "" +
 	"created_on\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedOn\x12\x1a\n" +
 	"\bcategory\x18\n" +
 	" \x01(\tR\bcategory\x12#\n" +
-	"\rtotal_players\x18\v \x01(\x05R\ftotalPlayers\"T\n" +
-	"\x14MapSpeedrunsResponse\x12<\n" +
-	"\tspeedruns\x18\x01 \x03(\v2\x1e.speedruns.v1.SpeedrunOverviewR\tspeedruns\"\xc2\x01\n" +
+	"\rtotal_players\x18\v \x01(\x05R\ftotalPlayers\x12\x19\n" +
+	"\bmatch_id\x18\f \x01(\tR\amatchId\x12\x12\n" +
+	"\x04side\x18\r \x01(\tR\x04side\"L\n" +
+	"\x14MapSpeedrunsResponse\x124\n" +
+	"\tspeedruns\x18\x01 \x03(\v2\x16.speedruns.v1.SpeedrunR\tspeedruns\"\xda\x01\n" +
 	"\vParticipant\x12\x19\n" +
 	"\bround_id\x18\x01 \x01(\x05R\aroundId\x12\x1d\n" +
 	"\bsteam_id\x18\x02 \x01(\x03B\x020\x01R\asteamId\x125\n" +
 	"\bduration\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\bduration\x12\x1f\n" +
 	"\vavatar_hash\x18\x04 \x01(\tR\n" +
 	"avatarHash\x12!\n" +
-	"\fpersona_name\x18\x05 \x01(\tR\vpersonaName\"\xd0\x01\n" +
+	"\fpersona_name\x18\x05 \x01(\tR\vpersonaName\x12\x16\n" +
+	"\x06points\x18\x06 \x01(\x05R\x06points\"\xd0\x01\n" +
 	"\aCapture\x12\x1f\n" +
 	"\vspeedrun_id\x18\x01 \x01(\x05R\n" +
 	"speedrunId\x12\x19\n" +
@@ -1068,7 +1140,7 @@ func file_speedruns_v1_speedruns_proto_rawDescGZIP() []byte {
 	return file_speedruns_v1_speedruns_proto_rawDescData
 }
 
-var file_speedruns_v1_speedruns_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_speedruns_v1_speedruns_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_speedruns_v1_speedruns_proto_goTypes = []any{
 	(*SpeedrunCreateRequest)(nil),  // 0: speedruns.v1.SpeedrunCreateRequest
 	(*SpeedrunCreateResponse)(nil), // 1: speedruns.v1.SpeedrunCreateResponse
@@ -1078,7 +1150,7 @@ var file_speedruns_v1_speedruns_proto_goTypes = []any{
 	(*OverallRecentRequest)(nil),   // 5: speedruns.v1.OverallRecentRequest
 	(*OverallRecentResponse)(nil),  // 6: speedruns.v1.OverallRecentResponse
 	(*OverallTopNRequest)(nil),     // 7: speedruns.v1.OverallTopNRequest
-	(*Speedruns)(nil),              // 8: speedruns.v1.Speedruns
+	(*SpeedrunGroup)(nil),          // 8: speedruns.v1.SpeedrunGroup
 	(*OverallTopNResponse)(nil),    // 9: speedruns.v1.OverallTopNResponse
 	(*MapSpeedrunsRequest)(nil),    // 10: speedruns.v1.MapSpeedrunsRequest
 	(*Speedrun)(nil),               // 11: speedruns.v1.Speedrun
@@ -1086,10 +1158,9 @@ var file_speedruns_v1_speedruns_proto_goTypes = []any{
 	(*MapSpeedrunsResponse)(nil),   // 13: speedruns.v1.MapSpeedrunsResponse
 	(*Participant)(nil),            // 14: speedruns.v1.Participant
 	(*Capture)(nil),                // 15: speedruns.v1.Capture
-	nil,                            // 16: speedruns.v1.OverallTopNResponse.SpeedrunsEntry
-	(*v1.Map)(nil),                 // 17: maps.v1.Map
-	(*durationpb.Duration)(nil),    // 18: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),  // 19: google.protobuf.Timestamp
+	(*v1.Map)(nil),                 // 16: maps.v1.Map
+	(*durationpb.Duration)(nil),    // 17: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),  // 18: google.protobuf.Timestamp
 }
 var file_speedruns_v1_speedruns_proto_depIdxs = []int32{
 	11, // 0: speedruns.v1.SpeedrunCreateRequest.speedrun:type_name -> speedruns.v1.Speedrun
@@ -1097,21 +1168,21 @@ var file_speedruns_v1_speedruns_proto_depIdxs = []int32{
 	11, // 2: speedruns.v1.QueryResponse.speedrun:type_name -> speedruns.v1.Speedrun
 	12, // 3: speedruns.v1.SpeedrunMapOverview.speedruns:type_name -> speedruns.v1.SpeedrunOverview
 	4,  // 4: speedruns.v1.OverallRecentResponse.speedruns:type_name -> speedruns.v1.SpeedrunMapOverview
-	11, // 5: speedruns.v1.Speedruns.speedruns:type_name -> speedruns.v1.Speedrun
-	16, // 6: speedruns.v1.OverallTopNResponse.speedruns:type_name -> speedruns.v1.OverallTopNResponse.SpeedrunsEntry
-	17, // 7: speedruns.v1.Speedrun.map:type_name -> maps.v1.Map
-	18, // 8: speedruns.v1.Speedrun.duration:type_name -> google.protobuf.Duration
-	19, // 9: speedruns.v1.Speedrun.created_on:type_name -> google.protobuf.Timestamp
-	15, // 10: speedruns.v1.Speedrun.captures:type_name -> speedruns.v1.Capture
-	14, // 11: speedruns.v1.Speedrun.participants:type_name -> speedruns.v1.Participant
-	17, // 12: speedruns.v1.SpeedrunOverview.map:type_name -> maps.v1.Map
-	18, // 13: speedruns.v1.SpeedrunOverview.duration:type_name -> google.protobuf.Duration
-	19, // 14: speedruns.v1.SpeedrunOverview.created_on:type_name -> google.protobuf.Timestamp
-	12, // 15: speedruns.v1.MapSpeedrunsResponse.speedruns:type_name -> speedruns.v1.SpeedrunOverview
-	18, // 16: speedruns.v1.Participant.duration:type_name -> google.protobuf.Duration
-	14, // 17: speedruns.v1.Capture.players:type_name -> speedruns.v1.Participant
-	18, // 18: speedruns.v1.Capture.duration:type_name -> google.protobuf.Duration
-	8,  // 19: speedruns.v1.OverallTopNResponse.SpeedrunsEntry.value:type_name -> speedruns.v1.Speedruns
+	16, // 5: speedruns.v1.SpeedrunGroup.map:type_name -> maps.v1.Map
+	11, // 6: speedruns.v1.SpeedrunGroup.speedruns:type_name -> speedruns.v1.Speedrun
+	8,  // 7: speedruns.v1.OverallTopNResponse.groups:type_name -> speedruns.v1.SpeedrunGroup
+	16, // 8: speedruns.v1.Speedrun.map:type_name -> maps.v1.Map
+	17, // 9: speedruns.v1.Speedrun.duration:type_name -> google.protobuf.Duration
+	18, // 10: speedruns.v1.Speedrun.created_on:type_name -> google.protobuf.Timestamp
+	15, // 11: speedruns.v1.Speedrun.captures:type_name -> speedruns.v1.Capture
+	14, // 12: speedruns.v1.Speedrun.participants:type_name -> speedruns.v1.Participant
+	16, // 13: speedruns.v1.SpeedrunOverview.map:type_name -> maps.v1.Map
+	17, // 14: speedruns.v1.SpeedrunOverview.duration:type_name -> google.protobuf.Duration
+	18, // 15: speedruns.v1.SpeedrunOverview.created_on:type_name -> google.protobuf.Timestamp
+	11, // 16: speedruns.v1.MapSpeedrunsResponse.speedruns:type_name -> speedruns.v1.Speedrun
+	17, // 17: speedruns.v1.Participant.duration:type_name -> google.protobuf.Duration
+	14, // 18: speedruns.v1.Capture.players:type_name -> speedruns.v1.Participant
+	17, // 19: speedruns.v1.Capture.duration:type_name -> google.protobuf.Duration
 	10, // 20: speedruns.v1.SpeedrunsService.MapSpeedruns:input_type -> speedruns.v1.MapSpeedrunsRequest
 	7,  // 21: speedruns.v1.SpeedrunsService.OverallTopN:input_type -> speedruns.v1.OverallTopNRequest
 	5,  // 22: speedruns.v1.SpeedrunsService.OverallRecent:input_type -> speedruns.v1.OverallRecentRequest
@@ -1140,7 +1211,7 @@ func file_speedruns_v1_speedruns_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_speedruns_v1_speedruns_proto_rawDesc), len(file_speedruns_v1_speedruns_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   17,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

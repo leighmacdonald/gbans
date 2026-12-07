@@ -135,6 +135,13 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 				icon: <BarChartIcon sx={topColourOpts} />,
 			});
 		}
+		if (appInfo.speedrunsEnabled) {
+			items.push({
+				to: "/speedruns",
+				text: "Speedruns",
+				icon: <EmojiEventsIcon sx={topColourOpts} />,
+			});
+		}
 		if (appInfo.forumsEnabled) {
 			items.push({
 				to: "/forums",
@@ -170,6 +177,7 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 		appInfo.forumsEnabled,
 		appInfo.reportsEnabled,
 		appInfo.serversEnabled,
+		appInfo.speedrunsEnabled,
 		appInfo.statsEnabled,
 		appInfo.wikiEnabled,
 		profile.banId,

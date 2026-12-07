@@ -40,9 +40,9 @@ func (s Service) MapSpeedruns(ctx context.Context, req *v1.MapSpeedrunsRequest) 
 		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
 	}
 
-	resp := v1.MapSpeedrunsResponse{Speedruns: make([]*v1.SpeedrunOverview, len(runs))}
+	resp := v1.MapSpeedrunsResponse{Speedruns: make([]*v1.Speedrun, len(runs))}
 	for idx, run := range runs {
-		resp.Speedruns[idx] = toSpeedrunOverview(run)
+		resp.Speedruns[idx] = toSpeedrun(run)
 	}
 
 	return &resp, nil
@@ -58,11 +58,16 @@ func (s Service) OverallTopN(ctx context.Context, req *v1.OverallTopNRequest) (*
 		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
 	}
 
-	resp := v1.OverallTopNResponse{Speedruns: make(map[string]*v1.Speedruns)}
-	for name, runs := range top {
-		resp.Speedruns[name] = &v1.Speedruns{Speedruns: make([]*v1.Speedrun, len(runs))}
-		for idx, run := range runs {
-			resp.Speedruns[name].Speedruns[idx] = toSpeedrun(run)
+	resp := v1.OverallTopNResponse{Groups: make([]*v1.SpeedrunGroup, len(top))}
+	for idx, group := range top {
+		resp.Groups[idx] = &v1.SpeedrunGroup{
+			Map:       toMap(group.MapDetail),
+			Category:  new(string(group.Category)),
+			TotalRuns: new(group.TotalRuns),
+			Speedruns: make([]*v1.Speedrun, len(group.Speedruns)),
+		}
+		for runIdx, run := range group.Speedruns {
+			resp.Groups[idx].Speedruns[runIdx] = toSpeedrun(run)
 		}
 	}
 
@@ -80,9 +85,10 @@ func (s Service) OverallRecent(ctx context.Context, req *v1.OverallRecentRequest
 	}
 
 	resp := v1.OverallRecentResponse{Speedruns: make([]*v1.SpeedrunMapOverview, len(top))}
-	// for idx, run := range top {
-	//	 resp.Speedruns[idx] = toSpeedrunOverview(run)
-	// }
+	for idx, run := range top {
+		resp.Speedruns[idx] = &v1.SpeedrunMapOverview{Speedruns: []*v1.SpeedrunOverview{toSpeedrunOverview(run)}}
+	}
+
 	return &resp, nil
 }
 
@@ -122,6 +128,8 @@ func toSpeedrunOverview(speedrun SpeedrunMapOverview) *v1.SpeedrunOverview {
 		CreatedOn:    timestamppb.New(speedrun.CreatedOn),
 		Category:     new(string(speedrun.Category)),
 		TotalPlayers: &speedrun.TotalPlayers,
+		MatchId:      new(speedrun.MatchID.String()),
+		Side:         new(string(speedrun.Side)),
 	}
 }
 
@@ -149,7 +157,39 @@ func toSpeedrun(speedrun Speedrun) *v1.Speedrun {
 		CreatedOn:    timestamppb.New(speedrun.CreatedOn),
 		Category:     new(string(speedrun.Category)),
 		TotalPlayers: &speedrun.TotalPlayers,
+		MatchId:      new(speedrun.MatchID.String()),
+		Side:         new(string(speedrun.Side)),
+	}
+
+	for idx, participant := range speedrun.Players {
+		resp.Participants[idx] = toParticipant(participant)
+	}
+
+	for idx, capture := range speedrun.PointCaptures {
+		captureResp := &v1.Capture{
+			SpeedrunId: &capture.SpeedrunID,
+			RoundId:    &capture.RoundID,
+			Duration:   durationpb.New(capture.Duration),
+			PointName:  &capture.PointName,
+			Players:    make([]*v1.Participant, len(capture.Players)),
+		}
+		for playerIdx, participant := range capture.Players {
+			captureResp.Players[playerIdx] = toParticipant(participant)
+		}
+
+		resp.Captures[idx] = captureResp
 	}
 
 	return &resp
+}
+
+func toParticipant(participant SpeedrunParticipant) *v1.Participant {
+	return &v1.Participant{
+		RoundId:     &participant.RoundID,
+		SteamId:     new(participant.SteamID.Int64()),
+		Duration:    durationpb.New(participant.Duration),
+		AvatarHash:  &participant.AvatarHash,
+		PersonaName: &participant.PersonaName,
+		Points:      &participant.Points,
+	}
 }
