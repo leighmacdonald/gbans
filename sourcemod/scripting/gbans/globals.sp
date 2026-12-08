@@ -2,7 +2,7 @@
 #pragma tabsize 4
 #pragma newdecls required
 
-#define PLUGIN_VERSION "0.8.13"
+#define PLUGIN_VERSION "0.8.14"
 
 #define MAX_SCORES 256
 
