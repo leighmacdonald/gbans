@@ -28,6 +28,8 @@ func TestAddRoutesDeepLinks(t *testing.T) {
 	tests := []string{
 		"/", "/profile/76561197970669190", "/ban/4", "/report/1", "/wiki/page/sub",
 		"/match/5a3c5854-8165-404f-b3fa-cb7bbdc73504", "/matches", "/servers", "/admin/network/ipInfo",
+		"/leaders", "/leaders/overall", "/leaders/classes", "/leaders/weapons", "/speedruns",
+		"/speedruns/cp_altitude",
 	}
 
 	for _, path := range tests {

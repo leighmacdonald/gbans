@@ -14,9 +14,10 @@ var jsRoutes = []string{
 	"/admin/network", "/admin/network/cidrblocks", "/admin/network/ipInfo", "/admin/network/playersbyip",
 	"/admin/news", "/admin/people", "/admin/reports", "/admin/roles", "/admin/serverlogs",
 	"/admin/servers", "/admin/settings", "/admin/votes", "/ban/{ban_id}", "/changelog",
-	"/chatlogs", "/forums", "/forums/{forum_id}", "/forums/thread/{forum_thread_id}", "/login",
+	"/chatlogs", "/forums", "/forums/{forum_id}", "/forums/thread/{forum_thread_id}",
+	"/leaders", "/leaders/classes", "/leaders/overall", "/leaders/weapons", "/login",
 	"/login/success", "/logout", "/match/{match_id}", "/matches", "/matches/{steam_id}", "/mge",
 	"/mge/1v1", "/mge/2v2", "/maps", "/notifications", "/page-not-found", "/patreon", "/permission",
 	"/privacy-policy", "/profile/{steam_id}", "/report", "/report/{report_id}", "/servers",
-	"/settings", "/stats", "/stv", "/wiki", "/wiki/{slug...}",
+	"/settings", "/speedruns", "/speedruns/{map_name}", "/stats", "/stv", "/wiki", "/wiki/{slug...}",
 }

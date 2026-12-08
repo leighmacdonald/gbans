@@ -4,9 +4,9 @@ env_files = [".env"]
 cmd = "go generate && CGO_ENABLED=0 go build -gcflags=all=\"-N -l\" -o ./.tmp/main-gbans . "
 full_bin = "./.tmp/main-gbans"
 rerun = true
-include_dir = ["internal", "pkg", "proto"]
+include_dir = ["internal", "pkg", "proto", "frontend"]
 include_file = ["main.go"]
-exclude_regex = ["testdata", "frotend/rpc"]
+exclude_regex = ["testdata", "frotend/rpc", "frontend/dist", "frontend/node_modules", "frontend/src"]
 delay = 10000
 send_interrupt = false
 stop_on_error = true
