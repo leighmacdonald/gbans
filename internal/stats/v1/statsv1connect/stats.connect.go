@@ -86,6 +86,12 @@ const (
 	// StatsServiceWeaponLeadersProcedure is the fully-qualified name of the StatsService's
 	// WeaponLeaders RPC.
 	StatsServiceWeaponLeadersProcedure = "/stats.v1.StatsService/WeaponLeaders"
+	// StatsServiceAwardLeaderboardProcedure is the fully-qualified name of the StatsService's
+	// AwardLeaderboard RPC.
+	StatsServiceAwardLeaderboardProcedure = "/stats.v1.StatsService/AwardLeaderboard"
+	// StatsServicePlayerAwardsProcedure is the fully-qualified name of the StatsService's PlayerAwards
+	// RPC.
+	StatsServicePlayerAwardsProcedure = "/stats.v1.StatsService/PlayerAwards"
 )
 
 // StatsServiceClient is a client for the stats.v1.StatsService service.
@@ -151,6 +157,11 @@ type StatsServiceClient interface {
 	ClassLeaders(context.Context, *v1.ClassLeadersRequest) (*v1.ClassLeadersResponse, error)
 	// WeaponLeaders returns the top 3 players for each known weapon.
 	WeaponLeaders(context.Context, *v1.WeaponLeadersRequest) (*v1.WeaponLeadersResponse, error)
+	// AwardLeaderboard returns every player award with its top 3 placings for the
+	// most recently resolved period of the requested scope.
+	AwardLeaderboard(context.Context, *v1.AwardLeaderboardRequest) (*v1.AwardLeaderboardResponse, error)
+	// PlayerAwards returns the awards one player has won, best placings first.
+	PlayerAwards(context.Context, *v1.PlayerAwardsRequest) (*v1.PlayerAwardsResponse, error)
 }
 
 // NewStatsServiceClient constructs a client for the stats.v1.StatsService service. By default, it
@@ -278,6 +289,18 @@ func NewStatsServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(statsServiceMethods.ByName("WeaponLeaders")),
 			connect.WithClientOptions(opts...),
 		),
+		awardLeaderboard: connect.NewClient[v1.AwardLeaderboardRequest, v1.AwardLeaderboardResponse](
+			httpClient,
+			baseURL+StatsServiceAwardLeaderboardProcedure,
+			connect.WithSchema(statsServiceMethods.ByName("AwardLeaderboard")),
+			connect.WithClientOptions(opts...),
+		),
+		playerAwards: connect.NewClient[v1.PlayerAwardsRequest, v1.PlayerAwardsResponse](
+			httpClient,
+			baseURL+StatsServicePlayerAwardsProcedure,
+			connect.WithSchema(statsServiceMethods.ByName("PlayerAwards")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -302,6 +325,8 @@ type statsServiceClient struct {
 	overallLeaders       *connect.Client[v1.OverallLeadersRequest, v1.OverallLeadersResponse]
 	classLeaders         *connect.Client[v1.ClassLeadersRequest, v1.ClassLeadersResponse]
 	weaponLeaders        *connect.Client[v1.WeaponLeadersRequest, v1.WeaponLeadersResponse]
+	awardLeaderboard     *connect.Client[v1.AwardLeaderboardRequest, v1.AwardLeaderboardResponse]
+	playerAwards         *connect.Client[v1.PlayerAwardsRequest, v1.PlayerAwardsResponse]
 }
 
 // Match calls stats.v1.StatsService.Match.
@@ -475,6 +500,24 @@ func (c *statsServiceClient) WeaponLeaders(ctx context.Context, req *v1.WeaponLe
 	return nil, err
 }
 
+// AwardLeaderboard calls stats.v1.StatsService.AwardLeaderboard.
+func (c *statsServiceClient) AwardLeaderboard(ctx context.Context, req *v1.AwardLeaderboardRequest) (*v1.AwardLeaderboardResponse, error) {
+	response, err := c.awardLeaderboard.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// PlayerAwards calls stats.v1.StatsService.PlayerAwards.
+func (c *statsServiceClient) PlayerAwards(ctx context.Context, req *v1.PlayerAwardsRequest) (*v1.PlayerAwardsResponse, error) {
+	response, err := c.playerAwards.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // StatsServiceHandler is an implementation of the stats.v1.StatsService service.
 type StatsServiceHandler interface {
 	// Query a single match
@@ -538,6 +581,11 @@ type StatsServiceHandler interface {
 	ClassLeaders(context.Context, *v1.ClassLeadersRequest) (*v1.ClassLeadersResponse, error)
 	// WeaponLeaders returns the top 3 players for each known weapon.
 	WeaponLeaders(context.Context, *v1.WeaponLeadersRequest) (*v1.WeaponLeadersResponse, error)
+	// AwardLeaderboard returns every player award with its top 3 placings for the
+	// most recently resolved period of the requested scope.
+	AwardLeaderboard(context.Context, *v1.AwardLeaderboardRequest) (*v1.AwardLeaderboardResponse, error)
+	// PlayerAwards returns the awards one player has won, best placings first.
+	PlayerAwards(context.Context, *v1.PlayerAwardsRequest) (*v1.PlayerAwardsResponse, error)
 }
 
 // NewStatsServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -661,6 +709,18 @@ func NewStatsServiceHandler(svc StatsServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(statsServiceMethods.ByName("WeaponLeaders")),
 		connect.WithHandlerOptions(opts...),
 	)
+	statsServiceAwardLeaderboardHandler := connect.NewUnaryHandlerSimple(
+		StatsServiceAwardLeaderboardProcedure,
+		svc.AwardLeaderboard,
+		connect.WithSchema(statsServiceMethods.ByName("AwardLeaderboard")),
+		connect.WithHandlerOptions(opts...),
+	)
+	statsServicePlayerAwardsHandler := connect.NewUnaryHandlerSimple(
+		StatsServicePlayerAwardsProcedure,
+		svc.PlayerAwards,
+		connect.WithSchema(statsServiceMethods.ByName("PlayerAwards")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/stats.v1.StatsService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case StatsServiceMatchProcedure:
@@ -701,6 +761,10 @@ func NewStatsServiceHandler(svc StatsServiceHandler, opts ...connect.HandlerOpti
 			statsServiceClassLeadersHandler.ServeHTTP(w, r)
 		case StatsServiceWeaponLeadersProcedure:
 			statsServiceWeaponLeadersHandler.ServeHTTP(w, r)
+		case StatsServiceAwardLeaderboardProcedure:
+			statsServiceAwardLeaderboardHandler.ServeHTTP(w, r)
+		case StatsServicePlayerAwardsProcedure:
+			statsServicePlayerAwardsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -784,4 +848,12 @@ func (UnimplementedStatsServiceHandler) ClassLeaders(context.Context, *v1.ClassL
 
 func (UnimplementedStatsServiceHandler) WeaponLeaders(context.Context, *v1.WeaponLeadersRequest) (*v1.WeaponLeadersResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stats.v1.StatsService.WeaponLeaders is not implemented"))
+}
+
+func (UnimplementedStatsServiceHandler) AwardLeaderboard(context.Context, *v1.AwardLeaderboardRequest) (*v1.AwardLeaderboardResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stats.v1.StatsService.AwardLeaderboard is not implemented"))
+}
+
+func (UnimplementedStatsServiceHandler) PlayerAwards(context.Context, *v1.PlayerAwardsRequest) (*v1.PlayerAwardsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stats.v1.StatsService.PlayerAwards is not implemented"))
 }

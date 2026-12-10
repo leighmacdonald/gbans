@@ -248,7 +248,7 @@ func (d Demos) createFromAsset(ctx context.Context, asset *asset.Asset, serverID
 	// Reject demos that can never produce a match before persisting anything,
 	// so filtered uploads leave no orphan demo row behind.
 	if createStats {
-		if errValidate := stats.ValidateDemo(parsedDemo); errValidate != nil {
+		if errValidate := d.stats.ValidateDemoForServer(ctx, serverID, parsedDemo); errValidate != nil {
 			return nil, errValidate
 		}
 	}

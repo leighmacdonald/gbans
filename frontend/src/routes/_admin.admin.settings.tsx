@@ -667,6 +667,19 @@ function AdminSettings() {
 								/>
 							</Grid>
 							<Grid size={{ xs: 12 }}>
+								<SubHeading>
+									Enables player awards. Awards are resolved after the nightly stats refresh and shown
+									on profiles and the awards page. Turning this off keeps existing awards but hides
+									them.
+								</SubHeading>
+								<form.AppField
+									name={"general.awardsEnabled"}
+									children={(field) => {
+										return <field.CheckboxField label={"Enable player awards"} />;
+									}}
+								/>
+							</Grid>
+							<Grid size={{ xs: 12 }}>
 								<form.AppForm>
 									<ButtonGroup>
 										<form.ResetButton />

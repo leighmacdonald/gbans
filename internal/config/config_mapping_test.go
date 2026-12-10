@@ -27,7 +27,7 @@ func testDomainConfig() Config {
 			DefaultRoute: "/servers", NewsEnabled: true, ForumsEnabled: true, ContestsEnabled: true,
 			WikiEnabled: true, StatsEnabled: true, ServersEnabled: true, ReportsEnabled: true,
 			ChatlogsEnabled: true, DemosEnabled: true, PlayerqueueEnabled: true, SpeedrunsEnabled: true,
-			SentryDSN: "sentry-dsn", SentryDSNWeb: "sentry-dsn-web", MGEEnabled: true,
+			SentryDSN: "sentry-dsn", SentryDSNWeb: "sentry-dsn-web", MGEEnabled: true, AwardsEnabled: true,
 		},
 		Debug: &Debug{SkipOpenIDValidation: true, AddRCONLogAddress: "127.0.0.1:27015"},
 		Demo: &demo.Config{
@@ -103,6 +103,7 @@ func TestConfigMappingRoundTrip(t *testing.T) {
 	require.Equal(t, original.General.ChatlogsEnabled, mapped.General.ChatlogsEnabled)
 	require.Equal(t, original.General.DemosEnabled, mapped.General.DemosEnabled)
 	require.Equal(t, original.General.SpeedrunsEnabled, mapped.General.SpeedrunsEnabled)
+	require.Equal(t, original.General.AwardsEnabled, mapped.General.AwardsEnabled)
 	require.Equal(t, original.General.SentryDSN, mapped.General.SentryDSN)
 	require.Equal(t, original.General.SentryDSNWeb, mapped.General.SentryDSNWeb)
 	require.Equal(t, original.General.MGEEnabled, mapped.General.MGEEnabled)

@@ -217,6 +217,19 @@ func (r Repository) Matches(ctx context.Context, opts MatchesOpts) ([]Match, uin
 	return matches, count, nil
 }
 
+// ServerSpeedrunsEnabled reports whether speedruns are enabled on a server.
+// Speedrun servers run modes with very few players, so their demos are held to
+// a lower player floor at import time.
+func (r Repository) ServerSpeedrunsEnabled(ctx context.Context, serverID int32) (bool, error) {
+	var enabled bool
+	if errQuery := r.Database.QueryRow(ctx,
+		`SELECT speedruns_enabled FROM server WHERE server_id = $1`, serverID).Scan(&enabled); errQuery != nil {
+		return false, database.Err(errQuery)
+	}
+
+	return enabled, nil
+}
+
 func (r Repository) WeaponList(ctx context.Context) ([]string, error) {
 	const query = `SELECT variant FROM stats_weapons_view`
 

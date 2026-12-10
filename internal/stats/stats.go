@@ -23,7 +23,11 @@ import (
 
 const (
 	MinPlayers = 6
-	MinDuraion = 300
+	// MinSpeedrunPlayers is the player floor for servers with speedruns
+	// enabled. Those servers run modes such as ultiduo that never reach
+	// MinPlayers, and a demo with a single real player is still a valid run.
+	MinSpeedrunPlayers = 1
+	MinDuraion         = 300
 	// MinKills is the minimum number of kills a player must have to appear on
 	// any leaderboard other than healing. This keeps low-sample-size players
 	// off the boards.
@@ -60,6 +64,7 @@ type Stats struct {
 	matchLogChannelID string
 	matchNotifier     MatchNotifier
 	refreshSchedule   func() string
+	awardsEnabled     func() bool
 	healthRecorder    *func(error)
 }
 
@@ -102,6 +107,14 @@ func WithMatchPlayerNotifications(notifier MatchNotifier) Option {
 func WithRefreshSchedule(schedule func() string) Option {
 	return func(s *Stats) {
 		s.refreshSchedule = schedule
+	}
+}
+
+// WithAwardsEnabled makes the awards toggle dynamic. When the provider is
+// absent or returns false awards are neither resolved nor served.
+func WithAwardsEnabled(enabled func() bool) Option {
+	return func(s *Stats) {
+		s.awardsEnabled = enabled
 	}
 }
 
@@ -360,6 +373,10 @@ func (s Stats) StartRefreshHandler(ctx context.Context) error {
 	// Build them in the background so balancing has data immediately.
 	go s.bootstrapRatings(ctx)
 
+	// Likewise, a fresh deployment has no awards until the first nightly run,
+	// which would leave the awards page empty for up to a day.
+	go s.bootstrapAwards(ctx)
+
 	rescheduleTicker := time.NewTicker(30 * time.Second)
 	defer rescheduleTicker.Stop()
 
@@ -419,8 +436,45 @@ func (s Stats) bootstrapRatings(ctx context.Context) {
 	}
 }
 
+// bootstrapAwards runs the award pass once when no awards have ever been
+// granted. It backfills the recently closed windows rather than only the most
+// recent one, so a fresh deployment has something to show on every scope
+// instead of an awards page that is empty until the first nightly refresh.
+func (s Stats) bootstrapAwards(ctx context.Context) {
+	if !s.awardsEnabledValue() {
+		return
+	}
+
+	count, errCount := s.repo.AwardGrantCount(ctx)
+	if errCount != nil {
+		slog.Error("Failed to check award grants", slog.String("error", errCount.Error()))
+
+		return
+	}
+
+	if count > 0 {
+		return
+	}
+
+	slog.Info("No player awards found, backfilling them now")
+
+	if _, errAwards := s.resolvePeriods(ctx, backfillPeriods(time.Now())); errAwards != nil {
+		slog.Error("Failed to build player awards", slog.String("error", errAwards.Error()))
+	}
+}
+
 // refreshScheduleValue returns the configured cron expression, falling back to
 // the default when no provider is configured or the value is empty.
+// awardsEnabledValue reports whether awards are switched on. Awards default to
+// disabled so a deployment opts in explicitly.
+func (s Stats) awardsEnabledValue() bool {
+	if s.awardsEnabled == nil {
+		return false
+	}
+
+	return s.awardsEnabled()
+}
+
 func (s Stats) refreshScheduleValue() string {
 	if s.refreshSchedule == nil {
 		return DefaultRefreshSchedule
@@ -457,14 +511,31 @@ func StatViews() []string {
 	}
 }
 
+// UpdateDailyViews returns the nightly job body: refresh every stats view and
+// then hand out awards. Awards are chained here rather than given their own
+// cron entry so they never rank a stale view, and so an admin-triggered
+// RefreshStats RPC does not also run the much heavier award pass.
 func (s Stats) UpdateDailyViews(ctx context.Context) func() {
 	return func() {
 		errRefresh := s.RefreshViews(ctx)
 		if s.healthRecorder != nil && *s.healthRecorder != nil {
 			(*s.healthRecorder)(errRefresh)
 		}
+
 		if errRefresh != nil {
 			slog.Error("Failed to refresh views", slog.String("error", errRefresh.Error()))
+
+			// Awards are ranked off the views, so a failed refresh leaves them
+			// showing a stale period. Skip rather than grant from old data.
+			return
+		}
+
+		if !s.awardsEnabledValue() {
+			return
+		}
+
+		if _, errAwards := s.ResolveAwards(ctx, time.Now()); errAwards != nil {
+			slog.Error("Failed to resolve player awards", slog.String("error", errAwards.Error()))
 		}
 	}
 }
@@ -647,14 +718,41 @@ func ValidPlayerCount(demo *demoparse.Demo) int {
 	return len(seen)
 }
 
+// ValidateDemoForServer applies the demo filters using the server's own
+// settings. Servers with speedruns enabled accept demos below the regular
+// player floor because their game modes run with far fewer players.
+func (s Stats) ValidateDemoForServer(ctx context.Context, serverID int32, demo *demoparse.Demo) error {
+	minPlayers, errMinPlayers := s.minPlayersForServer(ctx, serverID)
+	if errMinPlayers != nil {
+		return errMinPlayers
+	}
+
+	return ValidateDemo(demo, minPlayers)
+}
+
+// minPlayersForServer returns the player floor for a server: speedrun servers
+// only need a single real player, everything else needs MinPlayers.
+func (s Stats) minPlayersForServer(ctx context.Context, serverID int32) (int, error) {
+	speedrunsEnabled, errSpeedruns := s.repo.ServerSpeedrunsEnabled(ctx, serverID)
+	if errSpeedruns != nil {
+		return 0, errSpeedruns
+	}
+
+	if speedrunsEnabled {
+		return MinSpeedrunPlayers, nil
+	}
+
+	return MinPlayers, nil
+}
+
 // ValidateDemo rejects demos that should never produce a match: fewer than
-// MinPlayers distinct real players, or a header duration longer than
+// minPlayers distinct real players, or a header duration longer than
 // MaxMatchDuration. It performs no database access so demo ingestion can call
 // it before persisting anything.
-func ValidateDemo(demo *demoparse.Demo) error {
-	if numPlayers := ValidPlayerCount(demo); numPlayers < MinPlayers {
+func ValidateDemo(demo *demoparse.Demo, minPlayers int) error {
+	if numPlayers := ValidPlayerCount(demo); numPlayers < minPlayers {
 		return fmt.Errorf("%w: %w: got %d players, need at least %d",
-			ErrMatchFiltered, ErrNotEnoughPlayers, numPlayers, MinPlayers)
+			ErrMatchFiltered, ErrNotEnoughPlayers, numPlayers, minPlayers)
 	}
 
 	if duration := time.Duration(demo.Duration * float64(time.Second)); duration > MaxMatchDuration {
@@ -698,7 +796,12 @@ func (s Stats) Import(ctx context.Context, serverID int32, demoID int32, demo *d
 		return nil, fmt.Errorf("%w not enough rounds", ErrInvalidState)
 	}
 
-	if err := ValidateDemo(demo); err != nil {
+	minPlayers, errMinPlayers := s.minPlayersForServer(ctx, serverID)
+	if errMinPlayers != nil {
+		return nil, errMinPlayers
+	}
+
+	if err := ValidateDemo(demo, minPlayers); err != nil {
 		return nil, err
 	}
 

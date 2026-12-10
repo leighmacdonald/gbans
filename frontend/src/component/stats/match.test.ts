@@ -183,7 +183,7 @@ test("event feed lists every stored event with summaries and rounds", () => {
 	expect(view.events[0].eventType).toBe("building_built");
 	expect(view.events[0].summary).toBe("shnowshner built a level 3 sentry");
 	expect(view.events[1].eventType).toBe("kill");
-	expect(view.events[1].summary).toBe("shnowshner killed victim with scattergun");
+	expect(view.events[1].summary).toBe("shnowshner killed victim with Scattergun");
 	expect(view.events[2].summary).toBe("Setup finished");
 	// The fixture round has no tick window, so events keep a zero round and
 	// ticks measured from the start of the match.

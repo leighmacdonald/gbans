@@ -12,7 +12,7 @@ import { useLeadersBucket } from "../hooks/useLeadersBucket.ts";
 import { useLeadersFilterCtx } from "../hooks/useLeadersFilterCtx.ts";
 import { Variant } from "../rpc/stats/v1/stats_pb.ts";
 import { weaponLeaders } from "../rpc/stats/v1/stats-StatsService_connectquery.ts";
-import { toTitleCase } from "../util/strings.ts";
+import { friendlyWeaponName } from "../util/weapons.ts";
 
 const validateSearch = z.object({
 	statsBucketId: z.number().optional(),
@@ -43,7 +43,11 @@ function WeaponLeadersPage() {
 		if (needle === "") {
 			return all;
 		}
-		return all.filter((entry) => entry.variant.toLowerCase().includes(needle));
+		return all.filter(
+			(entry) =>
+				entry.variant.toLowerCase().includes(needle) ||
+				friendlyWeaponName(entry.variant).toLowerCase().includes(needle),
+		);
 	}, [data, filter]);
 
 	return (
@@ -60,7 +64,7 @@ function WeaponLeadersPage() {
 					{entries.map((entry) => (
 						<Grid key={entry.variant} size={{ xs: 12, sm: 6, md: 4 }}>
 							<LeaderboardCard
-								title={toTitleCase(entry.variant)}
+								title={friendlyWeaponName(entry.variant)}
 								iconUrl={`/weapons/${entry.variant}.png`}
 								statsLink={{
 									variant: Variant.WEAPONS,

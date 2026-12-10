@@ -60,6 +60,7 @@ import { logErr } from "../util/errors.ts";
 import { ensureFeatureEnabled } from "../util/features.ts";
 import { enumValues } from "../util/lists.ts";
 import { humanCount, toTitleCase } from "../util/strings.ts";
+import { friendlyWeaponName } from "../util/weapons.ts";
 
 const defaultValues = { ...makeSchemaDefaults({ defaultColumn: "rank" }) };
 const validateSearch = z
@@ -328,7 +329,7 @@ function StatsComponent() {
 				break;
 		}
 		if ((search.variant === Variant.WEAPONS || search.variant === Variant.CLASSES) && search.variantKey) {
-			return `${base} · ${toTitleCase(search.variantKey)}`;
+			return `${base} · ${friendlyWeaponName(search.variantKey)}`;
 		}
 		return base;
 	}, [search.variant, search.variantKey]);
@@ -1105,7 +1106,7 @@ function StatsComponent() {
 													onChange={(_, value) => {
 														field.handleChange(value ?? "");
 													}}
-													getOptionLabel={(option) => toTitleCase(option)}
+													getOptionLabel={(option) => friendlyWeaponName(option)}
 													renderInput={(params) => (
 														<MuiTextField
 															{...params}

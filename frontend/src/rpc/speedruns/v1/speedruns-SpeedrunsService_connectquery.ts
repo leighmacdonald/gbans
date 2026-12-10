@@ -28,3 +28,8 @@ export const speedrunCreate = SpeedrunsService.method.speedrunCreate;
  * @generated from rpc speedruns.v1.SpeedrunsService.Query
  */
 export const query = SpeedrunsService.method.query;
+
+/**
+ * @generated from rpc speedruns.v1.SpeedrunsService.PlayerPlacements
+ */
+export const playerPlacements = SpeedrunsService.method.playerPlacements;

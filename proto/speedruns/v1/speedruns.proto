@@ -2,6 +2,7 @@ edition = "2023";
 
 package speedruns.v1;
 
+import "buf/validate/validate.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "maps/v1/maps.proto";
@@ -12,6 +13,7 @@ service SpeedrunsService {
   rpc OverallRecent(OverallRecentRequest) returns (OverallRecentResponse) {}
   rpc SpeedrunCreate(SpeedrunCreateRequest) returns (SpeedrunCreateResponse) {}
   rpc Query(QueryRequest) returns (QueryResponse) {}
+  rpc PlayerPlacements(PlayerPlacementsRequest) returns (PlayerPlacementsResponse) {}
 }
 
 message SpeedrunCreateRequest {
@@ -28,6 +30,31 @@ message QueryRequest {
 
 message QueryResponse {
   Speedrun speedrun = 1;
+}
+
+message PlayerPlacementsRequest {
+  int64 steam_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).int64 = {gte: 76561197960265729}
+  ];
+  // limit caps the number of returned placements. Defaults to 12.
+  uint32 limit = 2 [(buf.validate.field).uint32.lte = 50];
+}
+
+// SpeedrunPlacement is a top three finish by the player, using their own best
+// run on the map and category.
+message SpeedrunPlacement {
+  int32 speedrun_id = 1;
+  int32 rank = 2;
+  maps.v1.Map map = 3;
+  string category = 4;
+  google.protobuf.Duration duration = 5;
+  google.protobuf.Timestamp created_on = 6;
+  int32 player_count = 7;
+}
+
+message PlayerPlacementsResponse {
+  repeated SpeedrunPlacement placements = 1;
 }
 
 message SpeedrunMapOverview {

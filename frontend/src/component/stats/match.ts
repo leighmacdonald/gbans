@@ -11,6 +11,7 @@ import {
 } from "../../rpc/stats/v1/stats_pb";
 import { classList } from "../../tf2";
 import { emptyOrNullString } from "../../util/types";
+import { friendlyWeaponName } from "../../util/weapons";
 
 export type MatchRow = {
 	player: PersonDisplay;
@@ -595,7 +596,7 @@ const summarizeEvent = (
 	const cpName = detailString(details, "cp_name") || "the point";
 	switch (eventType) {
 		case "kill":
-			return `${actorName || "World"} killed ${targetName}${weapon ? ` with ${weapon}` : ""}`;
+			return `${actorName || "World"} killed ${targetName}${weapon ? ` with ${friendlyWeaponName(weapon)}` : ""}`;
 		case "capture_started":
 			return `${names(details.cappers) || actorName || "Someone"} started capturing ${cpName}`;
 		case "capture":
@@ -607,7 +608,7 @@ const summarizeEvent = (
 		case "building_built":
 			return `${actorName || "Someone"} built a level ${detailNumber(details, "level")} ${building || "building"}`;
 		case "building_destroyed":
-			return `${actorName || "Someone"} destroyed ${targetName ? `${targetName}'s ` : ""}${building || "building"}${weapon ? ` with ${weapon}` : ""}`;
+			return `${actorName || "Someone"} destroyed ${targetName ? `${targetName}'s ` : ""}${building || "building"}${weapon ? ` with ${friendlyWeaponName(weapon)}` : ""}`;
 		case "building_upgraded":
 			return `${actorName || "Someone"} upgraded ${building || "a building"}`;
 		case "building_carried":

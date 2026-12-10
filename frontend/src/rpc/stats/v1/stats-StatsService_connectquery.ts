@@ -158,3 +158,18 @@ export const classLeaders = StatsService.method.classLeaders;
  * @generated from rpc stats.v1.StatsService.WeaponLeaders
  */
 export const weaponLeaders = StatsService.method.weaponLeaders;
+
+/**
+ * AwardLeaderboard returns every player award with its top 3 placings for the
+ * most recently resolved period of the requested scope.
+ *
+ * @generated from rpc stats.v1.StatsService.AwardLeaderboard
+ */
+export const awardLeaderboard = StatsService.method.awardLeaderboard;
+
+/**
+ * PlayerAwards returns the awards one player has won, best placings first.
+ *
+ * @generated from rpc stats.v1.StatsService.PlayerAwards
+ */
+export const playerAwards = StatsService.method.playerAwards;

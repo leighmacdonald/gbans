@@ -7,6 +7,7 @@
 package speedrunsv1
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/leighmacdonald/gbans/internal/maps/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -200,6 +201,197 @@ func (x *QueryResponse) GetSpeedrun() *Speedrun {
 	return nil
 }
 
+type PlayerPlacementsRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	SteamId *int64                 `protobuf:"varint,1,opt,name=steam_id,json=steamId" json:"steam_id,omitempty"`
+	// limit caps the number of returned placements. Defaults to 12.
+	Limit         *uint32 `protobuf:"varint,2,opt,name=limit" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlayerPlacementsRequest) Reset() {
+	*x = PlayerPlacementsRequest{}
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlayerPlacementsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlayerPlacementsRequest) ProtoMessage() {}
+
+func (x *PlayerPlacementsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlayerPlacementsRequest.ProtoReflect.Descriptor instead.
+func (*PlayerPlacementsRequest) Descriptor() ([]byte, []int) {
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *PlayerPlacementsRequest) GetSteamId() int64 {
+	if x != nil && x.SteamId != nil {
+		return *x.SteamId
+	}
+	return 0
+}
+
+func (x *PlayerPlacementsRequest) GetLimit() uint32 {
+	if x != nil && x.Limit != nil {
+		return *x.Limit
+	}
+	return 0
+}
+
+// SpeedrunPlacement is a top three finish by the player, using their own best
+// run on the map and category.
+type SpeedrunPlacement struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SpeedrunId    *int32                 `protobuf:"varint,1,opt,name=speedrun_id,json=speedrunId" json:"speedrun_id,omitempty"`
+	Rank          *int32                 `protobuf:"varint,2,opt,name=rank" json:"rank,omitempty"`
+	Map           *v1.Map                `protobuf:"bytes,3,opt,name=map" json:"map,omitempty"`
+	Category      *string                `protobuf:"bytes,4,opt,name=category" json:"category,omitempty"`
+	Duration      *durationpb.Duration   `protobuf:"bytes,5,opt,name=duration" json:"duration,omitempty"`
+	CreatedOn     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_on,json=createdOn" json:"created_on,omitempty"`
+	PlayerCount   *int32                 `protobuf:"varint,7,opt,name=player_count,json=playerCount" json:"player_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SpeedrunPlacement) Reset() {
+	*x = SpeedrunPlacement{}
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SpeedrunPlacement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SpeedrunPlacement) ProtoMessage() {}
+
+func (x *SpeedrunPlacement) ProtoReflect() protoreflect.Message {
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SpeedrunPlacement.ProtoReflect.Descriptor instead.
+func (*SpeedrunPlacement) Descriptor() ([]byte, []int) {
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SpeedrunPlacement) GetSpeedrunId() int32 {
+	if x != nil && x.SpeedrunId != nil {
+		return *x.SpeedrunId
+	}
+	return 0
+}
+
+func (x *SpeedrunPlacement) GetRank() int32 {
+	if x != nil && x.Rank != nil {
+		return *x.Rank
+	}
+	return 0
+}
+
+func (x *SpeedrunPlacement) GetMap() *v1.Map {
+	if x != nil {
+		return x.Map
+	}
+	return nil
+}
+
+func (x *SpeedrunPlacement) GetCategory() string {
+	if x != nil && x.Category != nil {
+		return *x.Category
+	}
+	return ""
+}
+
+func (x *SpeedrunPlacement) GetDuration() *durationpb.Duration {
+	if x != nil {
+		return x.Duration
+	}
+	return nil
+}
+
+func (x *SpeedrunPlacement) GetCreatedOn() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedOn
+	}
+	return nil
+}
+
+func (x *SpeedrunPlacement) GetPlayerCount() int32 {
+	if x != nil && x.PlayerCount != nil {
+		return *x.PlayerCount
+	}
+	return 0
+}
+
+type PlayerPlacementsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Placements    []*SpeedrunPlacement   `protobuf:"bytes,1,rep,name=placements" json:"placements,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlayerPlacementsResponse) Reset() {
+	*x = PlayerPlacementsResponse{}
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlayerPlacementsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlayerPlacementsResponse) ProtoMessage() {}
+
+func (x *PlayerPlacementsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlayerPlacementsResponse.ProtoReflect.Descriptor instead.
+func (*PlayerPlacementsResponse) Descriptor() ([]byte, []int) {
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *PlayerPlacementsResponse) GetPlacements() []*SpeedrunPlacement {
+	if x != nil {
+		return x.Placements
+	}
+	return nil
+}
+
 type SpeedrunMapOverview struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Speedruns     []*SpeedrunOverview    `protobuf:"bytes,1,rep,name=speedruns" json:"speedruns,omitempty"`
@@ -209,7 +401,7 @@ type SpeedrunMapOverview struct {
 
 func (x *SpeedrunMapOverview) Reset() {
 	*x = SpeedrunMapOverview{}
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[4]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -221,7 +413,7 @@ func (x *SpeedrunMapOverview) String() string {
 func (*SpeedrunMapOverview) ProtoMessage() {}
 
 func (x *SpeedrunMapOverview) ProtoReflect() protoreflect.Message {
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[4]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -234,7 +426,7 @@ func (x *SpeedrunMapOverview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpeedrunMapOverview.ProtoReflect.Descriptor instead.
 func (*SpeedrunMapOverview) Descriptor() ([]byte, []int) {
-	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{4}
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *SpeedrunMapOverview) GetSpeedruns() []*SpeedrunOverview {
@@ -253,7 +445,7 @@ type OverallRecentRequest struct {
 
 func (x *OverallRecentRequest) Reset() {
 	*x = OverallRecentRequest{}
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[5]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -265,7 +457,7 @@ func (x *OverallRecentRequest) String() string {
 func (*OverallRecentRequest) ProtoMessage() {}
 
 func (x *OverallRecentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[5]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -278,7 +470,7 @@ func (x *OverallRecentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OverallRecentRequest.ProtoReflect.Descriptor instead.
 func (*OverallRecentRequest) Descriptor() ([]byte, []int) {
-	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{5}
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *OverallRecentRequest) GetCount() int32 {
@@ -297,7 +489,7 @@ type OverallRecentResponse struct {
 
 func (x *OverallRecentResponse) Reset() {
 	*x = OverallRecentResponse{}
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[6]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -309,7 +501,7 @@ func (x *OverallRecentResponse) String() string {
 func (*OverallRecentResponse) ProtoMessage() {}
 
 func (x *OverallRecentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[6]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -322,7 +514,7 @@ func (x *OverallRecentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OverallRecentResponse.ProtoReflect.Descriptor instead.
 func (*OverallRecentResponse) Descriptor() ([]byte, []int) {
-	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{6}
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *OverallRecentResponse) GetSpeedruns() []*SpeedrunMapOverview {
@@ -341,7 +533,7 @@ type OverallTopNRequest struct {
 
 func (x *OverallTopNRequest) Reset() {
 	*x = OverallTopNRequest{}
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[7]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -353,7 +545,7 @@ func (x *OverallTopNRequest) String() string {
 func (*OverallTopNRequest) ProtoMessage() {}
 
 func (x *OverallTopNRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[7]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -366,7 +558,7 @@ func (x *OverallTopNRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OverallTopNRequest.ProtoReflect.Descriptor instead.
 func (*OverallTopNRequest) Descriptor() ([]byte, []int) {
-	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{7}
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *OverallTopNRequest) GetCount() int32 {
@@ -390,7 +582,7 @@ type SpeedrunGroup struct {
 
 func (x *SpeedrunGroup) Reset() {
 	*x = SpeedrunGroup{}
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[8]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -402,7 +594,7 @@ func (x *SpeedrunGroup) String() string {
 func (*SpeedrunGroup) ProtoMessage() {}
 
 func (x *SpeedrunGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[8]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -415,7 +607,7 @@ func (x *SpeedrunGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpeedrunGroup.ProtoReflect.Descriptor instead.
 func (*SpeedrunGroup) Descriptor() ([]byte, []int) {
-	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{8}
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SpeedrunGroup) GetMap() *v1.Map {
@@ -455,7 +647,7 @@ type OverallTopNResponse struct {
 
 func (x *OverallTopNResponse) Reset() {
 	*x = OverallTopNResponse{}
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[9]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -467,7 +659,7 @@ func (x *OverallTopNResponse) String() string {
 func (*OverallTopNResponse) ProtoMessage() {}
 
 func (x *OverallTopNResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[9]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -480,7 +672,7 @@ func (x *OverallTopNResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OverallTopNResponse.ProtoReflect.Descriptor instead.
 func (*OverallTopNResponse) Descriptor() ([]byte, []int) {
-	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{9}
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *OverallTopNResponse) GetGroups() []*SpeedrunGroup {
@@ -499,7 +691,7 @@ type MapSpeedrunsRequest struct {
 
 func (x *MapSpeedrunsRequest) Reset() {
 	*x = MapSpeedrunsRequest{}
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[10]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -511,7 +703,7 @@ func (x *MapSpeedrunsRequest) String() string {
 func (*MapSpeedrunsRequest) ProtoMessage() {}
 
 func (x *MapSpeedrunsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[10]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -524,7 +716,7 @@ func (x *MapSpeedrunsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MapSpeedrunsRequest.ProtoReflect.Descriptor instead.
 func (*MapSpeedrunsRequest) Descriptor() ([]byte, []int) {
-	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{10}
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *MapSpeedrunsRequest) GetMapName() string {
@@ -557,7 +749,7 @@ type Speedrun struct {
 
 func (x *Speedrun) Reset() {
 	*x = Speedrun{}
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[11]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -569,7 +761,7 @@ func (x *Speedrun) String() string {
 func (*Speedrun) ProtoMessage() {}
 
 func (x *Speedrun) ProtoReflect() protoreflect.Message {
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[11]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -582,7 +774,7 @@ func (x *Speedrun) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Speedrun.ProtoReflect.Descriptor instead.
 func (*Speedrun) Descriptor() ([]byte, []int) {
-	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{11}
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *Speedrun) GetSpeedrunId() int32 {
@@ -711,7 +903,7 @@ type SpeedrunOverview struct {
 
 func (x *SpeedrunOverview) Reset() {
 	*x = SpeedrunOverview{}
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[12]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -723,7 +915,7 @@ func (x *SpeedrunOverview) String() string {
 func (*SpeedrunOverview) ProtoMessage() {}
 
 func (x *SpeedrunOverview) ProtoReflect() protoreflect.Message {
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[12]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -736,7 +928,7 @@ func (x *SpeedrunOverview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpeedrunOverview.ProtoReflect.Descriptor instead.
 func (*SpeedrunOverview) Descriptor() ([]byte, []int) {
-	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{12}
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SpeedrunOverview) GetSpeedrunId() int32 {
@@ -839,7 +1031,7 @@ type MapSpeedrunsResponse struct {
 
 func (x *MapSpeedrunsResponse) Reset() {
 	*x = MapSpeedrunsResponse{}
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[13]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -851,7 +1043,7 @@ func (x *MapSpeedrunsResponse) String() string {
 func (*MapSpeedrunsResponse) ProtoMessage() {}
 
 func (x *MapSpeedrunsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[13]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -864,7 +1056,7 @@ func (x *MapSpeedrunsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MapSpeedrunsResponse.ProtoReflect.Descriptor instead.
 func (*MapSpeedrunsResponse) Descriptor() ([]byte, []int) {
-	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{13}
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *MapSpeedrunsResponse) GetSpeedruns() []*Speedrun {
@@ -888,7 +1080,7 @@ type Participant struct {
 
 func (x *Participant) Reset() {
 	*x = Participant{}
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[14]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -900,7 +1092,7 @@ func (x *Participant) String() string {
 func (*Participant) ProtoMessage() {}
 
 func (x *Participant) ProtoReflect() protoreflect.Message {
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[14]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -913,7 +1105,7 @@ func (x *Participant) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Participant.ProtoReflect.Descriptor instead.
 func (*Participant) Descriptor() ([]byte, []int) {
-	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{14}
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *Participant) GetRoundId() int32 {
@@ -971,7 +1163,7 @@ type Capture struct {
 
 func (x *Capture) Reset() {
 	*x = Capture{}
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[15]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -983,7 +1175,7 @@ func (x *Capture) String() string {
 func (*Capture) ProtoMessage() {}
 
 func (x *Capture) ProtoReflect() protoreflect.Message {
-	mi := &file_speedruns_v1_speedruns_proto_msgTypes[15]
+	mi := &file_speedruns_v1_speedruns_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -996,7 +1188,7 @@ func (x *Capture) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Capture.ProtoReflect.Descriptor instead.
 func (*Capture) Descriptor() ([]byte, []int) {
-	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{15}
+	return file_speedruns_v1_speedruns_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *Capture) GetSpeedrunId() int32 {
@@ -1038,7 +1230,7 @@ var File_speedruns_v1_speedruns_proto protoreflect.FileDescriptor
 
 const file_speedruns_v1_speedruns_proto_rawDesc = "" +
 	"\n" +
-	"\x1cspeedruns/v1/speedruns.proto\x12\fspeedruns.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x12maps/v1/maps.proto\"K\n" +
+	"\x1cspeedruns/v1/speedruns.proto\x12\fspeedruns.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x12maps/v1/maps.proto\"K\n" +
 	"\x15SpeedrunCreateRequest\x122\n" +
 	"\bspeedrun\x18\x01 \x01(\v2\x16.speedruns.v1.SpeedrunR\bspeedrun\"L\n" +
 	"\x16SpeedrunCreateResponse\x122\n" +
@@ -1047,7 +1239,25 @@ const file_speedruns_v1_speedruns_proto_rawDesc = "" +
 	"\vspeedrun_id\x18\x01 \x01(\x05R\n" +
 	"speedrunId\"C\n" +
 	"\rQueryResponse\x122\n" +
-	"\bspeedrun\x18\x01 \x01(\v2\x16.speedruns.v1.SpeedrunR\bspeedrun\"S\n" +
+	"\bspeedrun\x18\x01 \x01(\v2\x16.speedruns.v1.SpeedrunR\bspeedrun\"i\n" +
+	"\x17PlayerPlacementsRequest\x12/\n" +
+	"\bsteam_id\x18\x01 \x01(\x03B\x14\xbaH\x0f\xc8\x01\x01\"\n" +
+	"(\x81\x80\x80\x80\x90\x80\x80\x88\x010\x01R\asteamId\x12\x1d\n" +
+	"\x05limit\x18\x02 \x01(\rB\a\xbaH\x04*\x02\x182R\x05limit\"\x99\x02\n" +
+	"\x11SpeedrunPlacement\x12\x1f\n" +
+	"\vspeedrun_id\x18\x01 \x01(\x05R\n" +
+	"speedrunId\x12\x12\n" +
+	"\x04rank\x18\x02 \x01(\x05R\x04rank\x12\x1e\n" +
+	"\x03map\x18\x03 \x01(\v2\f.maps.v1.MapR\x03map\x12\x1a\n" +
+	"\bcategory\x18\x04 \x01(\tR\bcategory\x125\n" +
+	"\bduration\x18\x05 \x01(\v2\x19.google.protobuf.DurationR\bduration\x129\n" +
+	"\n" +
+	"created_on\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedOn\x12!\n" +
+	"\fplayer_count\x18\a \x01(\x05R\vplayerCount\"[\n" +
+	"\x18PlayerPlacementsResponse\x12?\n" +
+	"\n" +
+	"placements\x18\x01 \x03(\v2\x1f.speedruns.v1.SpeedrunPlacementR\n" +
+	"placements\"S\n" +
 	"\x13SpeedrunMapOverview\x12<\n" +
 	"\tspeedruns\x18\x01 \x03(\v2\x1e.speedruns.v1.SpeedrunOverviewR\tspeedruns\",\n" +
 	"\x14OverallRecentRequest\x12\x14\n" +
@@ -1119,13 +1329,14 @@ const file_speedruns_v1_speedruns_proto_rawDesc = "" +
 	"\aplayers\x18\x03 \x03(\v2\x19.speedruns.v1.ParticipantR\aplayers\x125\n" +
 	"\bduration\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\bduration\x12\x1d\n" +
 	"\n" +
-	"point_name\x18\x05 \x01(\tR\tpointName2\xc0\x03\n" +
+	"point_name\x18\x05 \x01(\tR\tpointName2\xa5\x04\n" +
 	"\x10SpeedrunsService\x12W\n" +
 	"\fMapSpeedruns\x12!.speedruns.v1.MapSpeedrunsRequest\x1a\".speedruns.v1.MapSpeedrunsResponse\"\x00\x12T\n" +
 	"\vOverallTopN\x12 .speedruns.v1.OverallTopNRequest\x1a!.speedruns.v1.OverallTopNResponse\"\x00\x12Z\n" +
 	"\rOverallRecent\x12\".speedruns.v1.OverallRecentRequest\x1a#.speedruns.v1.OverallRecentResponse\"\x00\x12]\n" +
 	"\x0eSpeedrunCreate\x12#.speedruns.v1.SpeedrunCreateRequest\x1a$.speedruns.v1.SpeedrunCreateResponse\"\x00\x12B\n" +
-	"\x05Query\x12\x1a.speedruns.v1.QueryRequest\x1a\x1b.speedruns.v1.QueryResponse\"\x00B\xb6\x01\n" +
+	"\x05Query\x12\x1a.speedruns.v1.QueryRequest\x1a\x1b.speedruns.v1.QueryResponse\"\x00\x12c\n" +
+	"\x10PlayerPlacements\x12%.speedruns.v1.PlayerPlacementsRequest\x1a&.speedruns.v1.PlayerPlacementsResponse\"\x00B\xb6\x01\n" +
 	"\x10com.speedruns.v1B\x0eSpeedrunsProtoP\x01ZAgithub.com/leighmacdonald/gbans/internal/speedruns/v1;speedrunsv1\xa2\x02\x03SXX\xaa\x02\fSpeedruns.V1\xca\x02\fSpeedruns\\V1\xe2\x02\x18Speedruns\\V1\\GPBMetadata\xea\x02\rSpeedruns::V1b\beditionsp\xe8\a"
 
 var (
@@ -1140,64 +1351,73 @@ func file_speedruns_v1_speedruns_proto_rawDescGZIP() []byte {
 	return file_speedruns_v1_speedruns_proto_rawDescData
 }
 
-var file_speedruns_v1_speedruns_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_speedruns_v1_speedruns_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_speedruns_v1_speedruns_proto_goTypes = []any{
-	(*SpeedrunCreateRequest)(nil),  // 0: speedruns.v1.SpeedrunCreateRequest
-	(*SpeedrunCreateResponse)(nil), // 1: speedruns.v1.SpeedrunCreateResponse
-	(*QueryRequest)(nil),           // 2: speedruns.v1.QueryRequest
-	(*QueryResponse)(nil),          // 3: speedruns.v1.QueryResponse
-	(*SpeedrunMapOverview)(nil),    // 4: speedruns.v1.SpeedrunMapOverview
-	(*OverallRecentRequest)(nil),   // 5: speedruns.v1.OverallRecentRequest
-	(*OverallRecentResponse)(nil),  // 6: speedruns.v1.OverallRecentResponse
-	(*OverallTopNRequest)(nil),     // 7: speedruns.v1.OverallTopNRequest
-	(*SpeedrunGroup)(nil),          // 8: speedruns.v1.SpeedrunGroup
-	(*OverallTopNResponse)(nil),    // 9: speedruns.v1.OverallTopNResponse
-	(*MapSpeedrunsRequest)(nil),    // 10: speedruns.v1.MapSpeedrunsRequest
-	(*Speedrun)(nil),               // 11: speedruns.v1.Speedrun
-	(*SpeedrunOverview)(nil),       // 12: speedruns.v1.SpeedrunOverview
-	(*MapSpeedrunsResponse)(nil),   // 13: speedruns.v1.MapSpeedrunsResponse
-	(*Participant)(nil),            // 14: speedruns.v1.Participant
-	(*Capture)(nil),                // 15: speedruns.v1.Capture
-	(*v1.Map)(nil),                 // 16: maps.v1.Map
-	(*durationpb.Duration)(nil),    // 17: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),  // 18: google.protobuf.Timestamp
+	(*SpeedrunCreateRequest)(nil),    // 0: speedruns.v1.SpeedrunCreateRequest
+	(*SpeedrunCreateResponse)(nil),   // 1: speedruns.v1.SpeedrunCreateResponse
+	(*QueryRequest)(nil),             // 2: speedruns.v1.QueryRequest
+	(*QueryResponse)(nil),            // 3: speedruns.v1.QueryResponse
+	(*PlayerPlacementsRequest)(nil),  // 4: speedruns.v1.PlayerPlacementsRequest
+	(*SpeedrunPlacement)(nil),        // 5: speedruns.v1.SpeedrunPlacement
+	(*PlayerPlacementsResponse)(nil), // 6: speedruns.v1.PlayerPlacementsResponse
+	(*SpeedrunMapOverview)(nil),      // 7: speedruns.v1.SpeedrunMapOverview
+	(*OverallRecentRequest)(nil),     // 8: speedruns.v1.OverallRecentRequest
+	(*OverallRecentResponse)(nil),    // 9: speedruns.v1.OverallRecentResponse
+	(*OverallTopNRequest)(nil),       // 10: speedruns.v1.OverallTopNRequest
+	(*SpeedrunGroup)(nil),            // 11: speedruns.v1.SpeedrunGroup
+	(*OverallTopNResponse)(nil),      // 12: speedruns.v1.OverallTopNResponse
+	(*MapSpeedrunsRequest)(nil),      // 13: speedruns.v1.MapSpeedrunsRequest
+	(*Speedrun)(nil),                 // 14: speedruns.v1.Speedrun
+	(*SpeedrunOverview)(nil),         // 15: speedruns.v1.SpeedrunOverview
+	(*MapSpeedrunsResponse)(nil),     // 16: speedruns.v1.MapSpeedrunsResponse
+	(*Participant)(nil),              // 17: speedruns.v1.Participant
+	(*Capture)(nil),                  // 18: speedruns.v1.Capture
+	(*v1.Map)(nil),                   // 19: maps.v1.Map
+	(*durationpb.Duration)(nil),      // 20: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),    // 21: google.protobuf.Timestamp
 }
 var file_speedruns_v1_speedruns_proto_depIdxs = []int32{
-	11, // 0: speedruns.v1.SpeedrunCreateRequest.speedrun:type_name -> speedruns.v1.Speedrun
-	11, // 1: speedruns.v1.SpeedrunCreateResponse.speedrun:type_name -> speedruns.v1.Speedrun
-	11, // 2: speedruns.v1.QueryResponse.speedrun:type_name -> speedruns.v1.Speedrun
-	12, // 3: speedruns.v1.SpeedrunMapOverview.speedruns:type_name -> speedruns.v1.SpeedrunOverview
-	4,  // 4: speedruns.v1.OverallRecentResponse.speedruns:type_name -> speedruns.v1.SpeedrunMapOverview
-	16, // 5: speedruns.v1.SpeedrunGroup.map:type_name -> maps.v1.Map
-	11, // 6: speedruns.v1.SpeedrunGroup.speedruns:type_name -> speedruns.v1.Speedrun
-	8,  // 7: speedruns.v1.OverallTopNResponse.groups:type_name -> speedruns.v1.SpeedrunGroup
-	16, // 8: speedruns.v1.Speedrun.map:type_name -> maps.v1.Map
-	17, // 9: speedruns.v1.Speedrun.duration:type_name -> google.protobuf.Duration
-	18, // 10: speedruns.v1.Speedrun.created_on:type_name -> google.protobuf.Timestamp
-	15, // 11: speedruns.v1.Speedrun.captures:type_name -> speedruns.v1.Capture
-	14, // 12: speedruns.v1.Speedrun.participants:type_name -> speedruns.v1.Participant
-	16, // 13: speedruns.v1.SpeedrunOverview.map:type_name -> maps.v1.Map
-	17, // 14: speedruns.v1.SpeedrunOverview.duration:type_name -> google.protobuf.Duration
-	18, // 15: speedruns.v1.SpeedrunOverview.created_on:type_name -> google.protobuf.Timestamp
-	11, // 16: speedruns.v1.MapSpeedrunsResponse.speedruns:type_name -> speedruns.v1.Speedrun
-	17, // 17: speedruns.v1.Participant.duration:type_name -> google.protobuf.Duration
-	14, // 18: speedruns.v1.Capture.players:type_name -> speedruns.v1.Participant
-	17, // 19: speedruns.v1.Capture.duration:type_name -> google.protobuf.Duration
-	10, // 20: speedruns.v1.SpeedrunsService.MapSpeedruns:input_type -> speedruns.v1.MapSpeedrunsRequest
-	7,  // 21: speedruns.v1.SpeedrunsService.OverallTopN:input_type -> speedruns.v1.OverallTopNRequest
-	5,  // 22: speedruns.v1.SpeedrunsService.OverallRecent:input_type -> speedruns.v1.OverallRecentRequest
-	0,  // 23: speedruns.v1.SpeedrunsService.SpeedrunCreate:input_type -> speedruns.v1.SpeedrunCreateRequest
-	2,  // 24: speedruns.v1.SpeedrunsService.Query:input_type -> speedruns.v1.QueryRequest
-	13, // 25: speedruns.v1.SpeedrunsService.MapSpeedruns:output_type -> speedruns.v1.MapSpeedrunsResponse
-	9,  // 26: speedruns.v1.SpeedrunsService.OverallTopN:output_type -> speedruns.v1.OverallTopNResponse
-	6,  // 27: speedruns.v1.SpeedrunsService.OverallRecent:output_type -> speedruns.v1.OverallRecentResponse
-	1,  // 28: speedruns.v1.SpeedrunsService.SpeedrunCreate:output_type -> speedruns.v1.SpeedrunCreateResponse
-	3,  // 29: speedruns.v1.SpeedrunsService.Query:output_type -> speedruns.v1.QueryResponse
-	25, // [25:30] is the sub-list for method output_type
-	20, // [20:25] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	14, // 0: speedruns.v1.SpeedrunCreateRequest.speedrun:type_name -> speedruns.v1.Speedrun
+	14, // 1: speedruns.v1.SpeedrunCreateResponse.speedrun:type_name -> speedruns.v1.Speedrun
+	14, // 2: speedruns.v1.QueryResponse.speedrun:type_name -> speedruns.v1.Speedrun
+	19, // 3: speedruns.v1.SpeedrunPlacement.map:type_name -> maps.v1.Map
+	20, // 4: speedruns.v1.SpeedrunPlacement.duration:type_name -> google.protobuf.Duration
+	21, // 5: speedruns.v1.SpeedrunPlacement.created_on:type_name -> google.protobuf.Timestamp
+	5,  // 6: speedruns.v1.PlayerPlacementsResponse.placements:type_name -> speedruns.v1.SpeedrunPlacement
+	15, // 7: speedruns.v1.SpeedrunMapOverview.speedruns:type_name -> speedruns.v1.SpeedrunOverview
+	7,  // 8: speedruns.v1.OverallRecentResponse.speedruns:type_name -> speedruns.v1.SpeedrunMapOverview
+	19, // 9: speedruns.v1.SpeedrunGroup.map:type_name -> maps.v1.Map
+	14, // 10: speedruns.v1.SpeedrunGroup.speedruns:type_name -> speedruns.v1.Speedrun
+	11, // 11: speedruns.v1.OverallTopNResponse.groups:type_name -> speedruns.v1.SpeedrunGroup
+	19, // 12: speedruns.v1.Speedrun.map:type_name -> maps.v1.Map
+	20, // 13: speedruns.v1.Speedrun.duration:type_name -> google.protobuf.Duration
+	21, // 14: speedruns.v1.Speedrun.created_on:type_name -> google.protobuf.Timestamp
+	18, // 15: speedruns.v1.Speedrun.captures:type_name -> speedruns.v1.Capture
+	17, // 16: speedruns.v1.Speedrun.participants:type_name -> speedruns.v1.Participant
+	19, // 17: speedruns.v1.SpeedrunOverview.map:type_name -> maps.v1.Map
+	20, // 18: speedruns.v1.SpeedrunOverview.duration:type_name -> google.protobuf.Duration
+	21, // 19: speedruns.v1.SpeedrunOverview.created_on:type_name -> google.protobuf.Timestamp
+	14, // 20: speedruns.v1.MapSpeedrunsResponse.speedruns:type_name -> speedruns.v1.Speedrun
+	20, // 21: speedruns.v1.Participant.duration:type_name -> google.protobuf.Duration
+	17, // 22: speedruns.v1.Capture.players:type_name -> speedruns.v1.Participant
+	20, // 23: speedruns.v1.Capture.duration:type_name -> google.protobuf.Duration
+	13, // 24: speedruns.v1.SpeedrunsService.MapSpeedruns:input_type -> speedruns.v1.MapSpeedrunsRequest
+	10, // 25: speedruns.v1.SpeedrunsService.OverallTopN:input_type -> speedruns.v1.OverallTopNRequest
+	8,  // 26: speedruns.v1.SpeedrunsService.OverallRecent:input_type -> speedruns.v1.OverallRecentRequest
+	0,  // 27: speedruns.v1.SpeedrunsService.SpeedrunCreate:input_type -> speedruns.v1.SpeedrunCreateRequest
+	2,  // 28: speedruns.v1.SpeedrunsService.Query:input_type -> speedruns.v1.QueryRequest
+	4,  // 29: speedruns.v1.SpeedrunsService.PlayerPlacements:input_type -> speedruns.v1.PlayerPlacementsRequest
+	16, // 30: speedruns.v1.SpeedrunsService.MapSpeedruns:output_type -> speedruns.v1.MapSpeedrunsResponse
+	12, // 31: speedruns.v1.SpeedrunsService.OverallTopN:output_type -> speedruns.v1.OverallTopNResponse
+	9,  // 32: speedruns.v1.SpeedrunsService.OverallRecent:output_type -> speedruns.v1.OverallRecentResponse
+	1,  // 33: speedruns.v1.SpeedrunsService.SpeedrunCreate:output_type -> speedruns.v1.SpeedrunCreateResponse
+	3,  // 34: speedruns.v1.SpeedrunsService.Query:output_type -> speedruns.v1.QueryResponse
+	6,  // 35: speedruns.v1.SpeedrunsService.PlayerPlacements:output_type -> speedruns.v1.PlayerPlacementsResponse
+	30, // [30:36] is the sub-list for method output_type
+	24, // [24:30] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_speedruns_v1_speedruns_proto_init() }
@@ -1211,7 +1431,7 @@ func file_speedruns_v1_speedruns_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_speedruns_v1_speedruns_proto_rawDesc), len(file_speedruns_v1_speedruns_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   16,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -80,6 +80,88 @@ service StatsService {
   rpc ClassLeaders(ClassLeadersRequest) returns (ClassLeadersResponse) {}
   // WeaponLeaders returns the top 3 players for each known weapon.
   rpc WeaponLeaders(WeaponLeadersRequest) returns (WeaponLeadersResponse) {}
+  // AwardLeaderboard returns every player award with its top 3 placings for the
+  // most recently resolved period of the requested scope.
+  rpc AwardLeaderboard(AwardLeaderboardRequest) returns (AwardLeaderboardResponse) {}
+  // PlayerAwards returns the awards one player has won, best placings first.
+  rpc PlayerAwards(PlayerAwardsRequest) returns (PlayerAwardsResponse) {}
+}
+
+// AwardScope is the window an award leaderboard covers.
+enum AwardScope {
+  AWARD_SCOPE_UNSPECIFIED = 0;
+  AWARD_SCOPE_DAILY = 1;
+  AWARD_SCOPE_WEEKLY = 2;
+  AWARD_SCOPE_MONTHLY = 3;
+  AWARD_SCOPE_YEARLY = 4;
+  AWARD_SCOPE_ALLTIME = 5;
+}
+
+message AwardLeaderboardRequest {
+  uint32 stats_bucket_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).uint32.gt = 0
+  ];
+  // scope selects the award window. Defaults to all-time when unspecified.
+  AwardScope scope = 2 [(buf.validate.field).enum.defined_only = true];
+}
+
+message AwardWinner {
+  // rank is the placing within the award: 1 is the winner.
+  uint32 rank = 1;
+  person.v1.PersonDisplay player = 2;
+  uint64 count = 3;
+}
+
+message AwardLeaderboardEntry {
+  string award_key = 1;
+  string category = 2;
+  string title = 3;
+  // verb describes what the count means, for example "kills".
+  string verb = 4;
+  repeated AwardWinner winners = 5;
+  // variant is the weapon code for per-weapon awards, empty otherwise.
+  string variant = 6;
+}
+
+message PlayerAwardsRequest {
+  int64 steam_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).int64 = {gte: 76561197960265729}
+  ];
+  // limit caps the number of returned awards. Defaults to 25.
+  uint32 limit = 2 [(buf.validate.field).uint32.lte = 100];
+}
+
+message PlayerAward {
+  string award_key = 1;
+  string category = 2;
+  string title = 3;
+  // verb describes what the count means, for example "kills".
+  string verb = 4;
+  AwardScope scope = 5;
+  // period_start is the start of the awarded window.
+  google.protobuf.Timestamp period_start = 6;
+  // rank is the placing within the award: 1 is the winner.
+  uint32 rank = 7;
+  uint64 count = 8;
+  // variant is the weapon code for per-weapon awards, empty otherwise.
+  string variant = 9;
+  // wins is how many periods of the scope the award was won in. Repeated daily
+  // wins are grouped into one entry with this count.
+  uint32 wins = 10;
+}
+
+message PlayerAwardsResponse {
+  repeated PlayerAward awards = 1;
+}
+
+message AwardLeaderboardResponse {
+  repeated AwardLeaderboardEntry awards = 1;
+  // period_start is the window the awards were resolved for. Unset when the
+  // scope has never been resolved for this stats bucket.
+  google.protobuf.Timestamp period_start = 2;
+  AwardScope scope = 3;
 }
 
 message MatchesWithPlayerRequest {

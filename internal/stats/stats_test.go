@@ -1196,17 +1196,17 @@ func TestDemoIsComplete(t *testing.T) {
 }
 
 func TestValidateDemo(t *testing.T) {
-	require.NoError(t, stats.ValidateDemo(validTestDemo(3600, 6)))
-	require.NoError(t, stats.ValidateDemo(validTestDemo(7200, 6)))
+	require.NoError(t, stats.ValidateDemo(validTestDemo(3600, 6), stats.MinPlayers))
+	require.NoError(t, stats.ValidateDemo(validTestDemo(7200, 6), stats.MinPlayers))
 	require.Equal(t, 6, stats.ValidPlayerCount(validTestDemo(3600, 6)))
 
 	tooFew := validTestDemo(3600, 5)
-	require.ErrorIs(t, stats.ValidateDemo(tooFew), stats.ErrMatchFiltered)
-	require.ErrorIs(t, stats.ValidateDemo(tooFew), stats.ErrNotEnoughPlayers)
+	require.ErrorIs(t, stats.ValidateDemo(tooFew, stats.MinPlayers), stats.ErrMatchFiltered)
+	require.ErrorIs(t, stats.ValidateDemo(tooFew, stats.MinPlayers), stats.ErrNotEnoughPlayers)
 
 	tooLong := validTestDemo(7201, 6)
-	require.ErrorIs(t, stats.ValidateDemo(tooLong), stats.ErrMatchFiltered)
-	require.ErrorIs(t, stats.ValidateDemo(tooLong), stats.ErrMatchTooLong)
+	require.ErrorIs(t, stats.ValidateDemo(tooLong, stats.MinPlayers), stats.ErrMatchFiltered)
+	require.ErrorIs(t, stats.ValidateDemo(tooLong, stats.MinPlayers), stats.ErrMatchTooLong)
 
 	fake := validTestDemo(3600, 5)
 	fake.Rounds[0].Players = append(fake.Rounds[0].Players,
@@ -1216,7 +1216,13 @@ func TestValidateDemo(t *testing.T) {
 		demoparse.PlayerSummary{Name: "Fake", SteamID: "[U:1:90000997]", Team: "red", IsFakePlayer: true},
 	)
 	require.Equal(t, 5, stats.ValidPlayerCount(fake))
-	require.ErrorIs(t, stats.ValidateDemo(fake), stats.ErrNotEnoughPlayers)
+	require.ErrorIs(t, stats.ValidateDemo(fake, stats.MinPlayers), stats.ErrNotEnoughPlayers)
+
+	// Speedrun servers run modes such as ultiduo, so they only need one real
+	// player. The duration cap still applies.
+	require.NoError(t, stats.ValidateDemo(validTestDemo(3600, 2), stats.MinSpeedrunPlayers))
+	require.NoError(t, stats.ValidateDemo(fake, stats.MinSpeedrunPlayers))
+	require.ErrorIs(t, stats.ValidateDemo(validTestDemo(7201, 2), stats.MinSpeedrunPlayers), stats.ErrMatchTooLong)
 }
 
 func TestImportRejectsFilteredDemos(t *testing.T) {
@@ -1251,6 +1257,60 @@ func TestImportRejectsFilteredDemos(t *testing.T) {
 	require.NoError(t, testFixture.Database.QueryRow(ctx,
 		`SELECT count(*) FROM match`).Scan(&count))
 	require.Equal(t, 0, count)
+}
+
+// TestImportSpeedrunPlayerCount verifies servers with speedruns enabled are
+// not held to the regular player floor, which modes like ultiduo never reach.
+func TestImportSpeedrunPlayerCount(t *testing.T) {
+	t.Parallel()
+	testFixture := tests.NewFixture()
+	defer testFixture.Close()
+
+	ctx := t.Context()
+	server := testFixture.CreateTestServer(ctx)
+
+	require.NoError(t, testFixture.Database.Exec(ctx,
+		`UPDATE server SET speedruns_enabled = true WHERE server_id = $1`, server.ServerID))
+
+	fillerIDs, fillerPlayers := fillerTestPlayers(4, 1000, 5000)
+
+	persons := make(map[steamid.SteamID]string, len(fillerIDs))
+	for i, id := range fillerIDs {
+		persons[id] = fmt.Sprintf("Filler%d", i)
+	}
+	insertTestPersons(ctx, t, testFixture.Database, persons)
+
+	newDemoID := func() int32 {
+		var demoID int32
+		require.NoError(t, testFixture.Database.QueryRow(ctx,
+			`INSERT INTO demo (server_id, title, map_name, created_on) VALUES ($1, $2, $3, $4) RETURNING demo_id`,
+			server.ServerID, "speedrun.dem", "cp_process_final", time.Now()).Scan(&demoID))
+
+		return demoID
+	}
+
+	repo := stats.NewRepository(testFixture.Database)
+	statSvc := stats.New(repo, maps.New(maps.NewRepository(testFixture.Database)))
+
+	fourPlayers := &demoparse.Demo{
+		Filename: "speedrun.dem", DemoType: demoparse.HL2Demo,
+		Server: "test", Map: "cp_process_final", Game: "tf",
+		Duration: 600, Ticks: 40000, Frames: 39900, Signon: 1000,
+		Rounds: []demoparse.RoundSummary{
+			{Winner: "red", Time: 300, Players: fillerPlayers},
+		},
+	}
+
+	matchID, errImport := statSvc.Import(ctx, server.ServerID, newDemoID(), fourPlayers, time.Now())
+	require.NoError(t, errImport)
+	require.NotNil(t, matchID)
+
+	// The same demo on a regular server is still rejected.
+	require.NoError(t, testFixture.Database.Exec(ctx,
+		`UPDATE server SET speedruns_enabled = false WHERE server_id = $1`, server.ServerID))
+
+	_, errRegular := statSvc.Import(ctx, server.ServerID, newDemoID(), fourPlayers, time.Now())
+	require.ErrorIs(t, errRegular, stats.ErrNotEnoughPlayers)
 }
 
 type stubPermissionResolver struct{}

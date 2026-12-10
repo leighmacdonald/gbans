@@ -35,6 +35,8 @@ import { ContainerWithHeader } from "../component/ContainerWithHeader.tsx";
 import { LoadingPlaceholder } from "../component/LoadingPlaceholder.tsx";
 import { PersonCell } from "../component/PersonCell.tsx";
 import { SteamIDList } from "../component/SteamIDList.tsx";
+import { PlayerSpeedrunsCard } from "../component/speedruns/PlayerSpeedrunsCard.tsx";
+import { PlayerAwardsCard } from "../component/stats/PlayerAwardsCard.tsx";
 import { TextLink } from "../component/TextLink.tsx";
 import { useAuth } from "../hooks/useAuth.ts";
 import { get as getBan } from "../rpc/ban/v1/ban-BanService_connectquery.ts";
@@ -243,6 +245,7 @@ function ProfilePage() {
 	const { appInfo } = Route.useRouteContext();
 	const { hasPermission } = useAuth();
 	const canReadBans = hasPermission(Permission.BAN_READ);
+	const canReadSpeedruns = hasPermission(Permission.SPEEDRUN_READ);
 	const { data } = useQuery(profile, { steamId });
 
 	const friendIds = useMemo(() => {
@@ -314,11 +317,35 @@ function ProfilePage() {
 						)}
 					</ContainerWithHeader>
 					{statsVisible && <RecentMatches steamId={String(player.steamId)} />}
+					{statsVisible && appInfo.awardsEnabled && <PlayerAwardsCard steamId={String(player.steamId)} />}
+					{appInfo.speedrunsEnabled && canReadSpeedruns && (
+						<PlayerSpeedrunsCard steamId={String(player.steamId)} />
+					)}
+				</Stack>
+			</Grid>
+			<Grid size={{ xs: 12, md: 4 }}>
+				<Stack spacing={3}>
+					<ContainerWithHeader title={"Account Standing"} iconLeft={<VerifiedUserIcon />}>
+						<List disablePadding>
+							<LocalBanRow banId={banId} siteName={appInfo.siteName} />
+							<StandingRow
+								clean={vacBans === 0}
+								title={"VAC Bans"}
+								detail={vacBans === 0 ? "Clean record" : `${vacBans} recorded`}
+							/>
+							<StandingRow
+								clean={gameBans === 0}
+								title={"Game Bans"}
+								detail={gameBans === 0 ? "Clean record" : `${gameBans} recorded`}
+							/>
+						</List>
+					</ContainerWithHeader>
+					<SteamIDList steamId={player.steamId} />
 					<ContainerWithHeader title={"External Links"} iconLeft={<LinkIcon />} padding={2}>
 						<Grid container spacing={1}>
 							{createExternalLinks(String(player.steamId)).map((l) => {
 								return (
-									<Grid size={{ xs: 6, sm: 4 }} key={l.url}>
+									<Grid size={{ xs: 6 }} key={l.url}>
 										<Button
 											fullWidth
 											variant={"outlined"}
@@ -356,26 +383,6 @@ function ProfilePage() {
 							})}
 						</Grid>
 					</ContainerWithHeader>
-				</Stack>
-			</Grid>
-			<Grid size={{ xs: 12, md: 4 }}>
-				<Stack spacing={3}>
-					<ContainerWithHeader title={"Account Standing"} iconLeft={<VerifiedUserIcon />}>
-						<List disablePadding>
-							<LocalBanRow banId={banId} siteName={appInfo.siteName} />
-							<StandingRow
-								clean={vacBans === 0}
-								title={"VAC Bans"}
-								detail={vacBans === 0 ? "Clean record" : `${vacBans} recorded`}
-							/>
-							<StandingRow
-								clean={gameBans === 0}
-								title={"Game Bans"}
-								detail={gameBans === 0 ? "Clean record" : `${gameBans} recorded`}
-							/>
-						</List>
-					</ContainerWithHeader>
-					<SteamIDList steamId={player.steamId} />
 					<FriendsCard steamIds={friendIds} />
 				</Stack>
 			</Grid>

@@ -220,6 +220,7 @@ func (r *Service) Info(_ context.Context, _ *emptypb.Empty) (*configv1.InfoRespo
 		SpeedrunsEnabled: &conf.General.SpeedrunsEnabled,
 		MgeEnabled:       &conf.General.MGEEnabled,
 		AnonmodEnabled:   &conf.General.AnonmodEnabled,
+		AwardsEnabled:    &conf.General.AwardsEnabled,
 	}
 
 	return &resp, nil
@@ -299,6 +300,7 @@ func configFromUpdate(inCfg *configv1.Config, current Config) Config {
 			SentryDSN:          inGeneral.GetSentryDsn(),
 			SentryDSNWeb:       inGeneral.GetSentryDsnWeb(),
 			AnonmodEnabled:     inGeneral.GetAnonmodEnabled(),
+			AwardsEnabled:      inGeneral.GetAwardsEnabled(),
 		},
 		Debug: &Debug{
 			SkipOpenIDValidation: inDebug.GetSkipOpenIdValidation(),
@@ -435,6 +437,7 @@ func toConfig(conf Config) *configv1.Config {
 			DemosEnabled:     &conf.General.DemosEnabled,
 			SpeedrunsEnabled: &conf.General.SpeedrunsEnabled,
 			MgeEnabled:       &conf.General.MGEEnabled,
+			AwardsEnabled:    &conf.General.AwardsEnabled,
 			SentryDsn:        &conf.General.SentryDSN,
 			SentryDsnWeb:     &conf.General.SentryDSNWeb,
 			AnonmodEnabled:   &conf.General.AnonmodEnabled,

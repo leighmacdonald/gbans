@@ -8,6 +8,12 @@ off by default and opt-in **per server** in **Admin → Servers**:
   such as `24_40` for One Thousand Uncles. The label is stored as a snapshot on
   each recorded run, so later configuration changes do not rewrite history.
 
+Servers with speedruns enabled also drop the six player minimum that normally
+gates match creation. Those servers run modes like ultiduo that never reach six
+players, and a demo with a single real player still produces a valid run. Every
+other server keeps the usual floor, and the maximum demo duration still applies
+everywhere.
+
 ## How a run is recorded
 
 During import the parsed demo is inspected for rounds that satisfy all of the
@@ -40,3 +46,18 @@ map, split by mode. Both views are read through the
 
 The page is only visible when **Speedruns Enabled** is checked in the general
 site settings and the visitor has `PERMISSION_SPEEDRUN_READ`.
+
+## Profile placements
+
+Player profiles carry a **Speedruns** card listing every map where the player
+holds a top three time, following the same layout as the awards card: one
+section per placing — 1st, then 2nd, then 3rd — with the winning tiles
+highlighted. Each tile shows the map (linked to its leaderboard), the mode, the
+run time, the date it was set, and how many players were in the game.
+
+A placement uses the player's own fastest run on the map and mode, so a player
+who holds the top three times on a map shows one placement rather than three.
+Ranks are always computed against every recorded run, and only the top three
+are returned, so a fourth place never appears. The card reads the player's
+placements through `SpeedrunsService.PlayerPlacements` and is hidden when
+speedruns are disabled or the visitor lacks `PERMISSION_SPEEDRUN_READ`.
