@@ -150,6 +150,37 @@ export const filterValueDefault = <T>(id: keyof T, defaultValue?: unknown, s?: M
 export const sortValueDefault = (sorting: MRT_SortingState, id: string, desc: boolean = true) =>
 	sorting?.find((sort) => sort) ?? { id, desc };
 
+/**
+ * Converts string date values in a column filter into Date objects.
+ *
+ * Filter values are persisted in the URL as ISO strings, but the date pickers
+ * need Date objects to render the selected range instead of appearing empty.
+ * Filter ids may be omitted to convert every array filter value.
+ */
+export const toDateColumnFilters = (
+	columnFilters: MRT_ColumnFiltersState | undefined,
+	ids: string[] = [],
+): MRT_ColumnFiltersState => {
+	return (columnFilters ?? []).map((filter) => {
+		if ((ids.length > 0 && !ids.includes(filter.id)) || !Array.isArray(filter.value)) {
+			return filter;
+		}
+
+		return {
+			...filter,
+			value: filter.value.map((value) => {
+				if (value instanceof Date || value === null || value === undefined || value === "") {
+					return value;
+				}
+
+				const date = new Date(String(value));
+
+				return Number.isNaN(date.getTime()) ? value : date;
+			}),
+		};
+	});
+};
+
 export const filterValueDate = <T>(id: keyof T, s?: MRT_ColumnFiltersState): Date | string => {
 	try {
 		const found = s?.find((filter) => filter.id === id)?.value;

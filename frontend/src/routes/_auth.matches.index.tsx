@@ -28,6 +28,7 @@ import {
 	makeSchemaState,
 	type OnChangeFn,
 	setColumnFilter,
+	toDateColumnFilters,
 } from "../component/table/options.ts";
 import { SortableTable } from "../component/table/SortableTable.tsx";
 import { renderTableError } from "../error.tsx";
@@ -70,10 +71,11 @@ function MatchesIndexPage() {
 		return bucketList?.buckets.find((bucket) => bucket.isDefault)?.statsBucketId;
 	}, [bucketList]);
 	const effectiveColumnFilters = useMemo<MRT_ColumnFiltersState>(() => {
-		const filters = search.columnFilters ?? [];
+		const filters = toDateColumnFilters(search.columnFilters, ["startTime"]);
 		if (defaultBucketId == null || filters.some((f) => f.id === "statsBucketName")) {
 			return filters;
 		}
+
 		return [...filters, { id: "statsBucketName", value: defaultBucketId }];
 	}, [search.columnFilters, defaultBucketId]);
 
