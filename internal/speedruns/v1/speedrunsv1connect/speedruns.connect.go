@@ -47,6 +47,9 @@ const (
 	SpeedrunsServiceSpeedrunCreateProcedure = "/speedruns.v1.SpeedrunsService/SpeedrunCreate"
 	// SpeedrunsServiceQueryProcedure is the fully-qualified name of the SpeedrunsService's Query RPC.
 	SpeedrunsServiceQueryProcedure = "/speedruns.v1.SpeedrunsService/Query"
+	// SpeedrunsServicePlayerPlacementsProcedure is the fully-qualified name of the SpeedrunsService's
+	// PlayerPlacements RPC.
+	SpeedrunsServicePlayerPlacementsProcedure = "/speedruns.v1.SpeedrunsService/PlayerPlacements"
 )
 
 // SpeedrunsServiceClient is a client for the speedruns.v1.SpeedrunsService service.
@@ -56,6 +59,7 @@ type SpeedrunsServiceClient interface {
 	OverallRecent(context.Context, *v1.OverallRecentRequest) (*v1.OverallRecentResponse, error)
 	SpeedrunCreate(context.Context, *v1.SpeedrunCreateRequest) (*v1.SpeedrunCreateResponse, error)
 	Query(context.Context, *v1.QueryRequest) (*v1.QueryResponse, error)
+	PlayerPlacements(context.Context, *v1.PlayerPlacementsRequest) (*v1.PlayerPlacementsResponse, error)
 }
 
 // NewSpeedrunsServiceClient constructs a client for the speedruns.v1.SpeedrunsService service. By
@@ -99,16 +103,23 @@ func NewSpeedrunsServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(speedrunsServiceMethods.ByName("Query")),
 			connect.WithClientOptions(opts...),
 		),
+		playerPlacements: connect.NewClient[v1.PlayerPlacementsRequest, v1.PlayerPlacementsResponse](
+			httpClient,
+			baseURL+SpeedrunsServicePlayerPlacementsProcedure,
+			connect.WithSchema(speedrunsServiceMethods.ByName("PlayerPlacements")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // speedrunsServiceClient implements SpeedrunsServiceClient.
 type speedrunsServiceClient struct {
-	mapSpeedruns   *connect.Client[v1.MapSpeedrunsRequest, v1.MapSpeedrunsResponse]
-	overallTopN    *connect.Client[v1.OverallTopNRequest, v1.OverallTopNResponse]
-	overallRecent  *connect.Client[v1.OverallRecentRequest, v1.OverallRecentResponse]
-	speedrunCreate *connect.Client[v1.SpeedrunCreateRequest, v1.SpeedrunCreateResponse]
-	query          *connect.Client[v1.QueryRequest, v1.QueryResponse]
+	mapSpeedruns     *connect.Client[v1.MapSpeedrunsRequest, v1.MapSpeedrunsResponse]
+	overallTopN      *connect.Client[v1.OverallTopNRequest, v1.OverallTopNResponse]
+	overallRecent    *connect.Client[v1.OverallRecentRequest, v1.OverallRecentResponse]
+	speedrunCreate   *connect.Client[v1.SpeedrunCreateRequest, v1.SpeedrunCreateResponse]
+	query            *connect.Client[v1.QueryRequest, v1.QueryResponse]
+	playerPlacements *connect.Client[v1.PlayerPlacementsRequest, v1.PlayerPlacementsResponse]
 }
 
 // MapSpeedruns calls speedruns.v1.SpeedrunsService.MapSpeedruns.
@@ -156,6 +167,15 @@ func (c *speedrunsServiceClient) Query(ctx context.Context, req *v1.QueryRequest
 	return nil, err
 }
 
+// PlayerPlacements calls speedruns.v1.SpeedrunsService.PlayerPlacements.
+func (c *speedrunsServiceClient) PlayerPlacements(ctx context.Context, req *v1.PlayerPlacementsRequest) (*v1.PlayerPlacementsResponse, error) {
+	response, err := c.playerPlacements.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // SpeedrunsServiceHandler is an implementation of the speedruns.v1.SpeedrunsService service.
 type SpeedrunsServiceHandler interface {
 	MapSpeedruns(context.Context, *v1.MapSpeedrunsRequest) (*v1.MapSpeedrunsResponse, error)
@@ -163,6 +183,7 @@ type SpeedrunsServiceHandler interface {
 	OverallRecent(context.Context, *v1.OverallRecentRequest) (*v1.OverallRecentResponse, error)
 	SpeedrunCreate(context.Context, *v1.SpeedrunCreateRequest) (*v1.SpeedrunCreateResponse, error)
 	Query(context.Context, *v1.QueryRequest) (*v1.QueryResponse, error)
+	PlayerPlacements(context.Context, *v1.PlayerPlacementsRequest) (*v1.PlayerPlacementsResponse, error)
 }
 
 // NewSpeedrunsServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -202,6 +223,12 @@ func NewSpeedrunsServiceHandler(svc SpeedrunsServiceHandler, opts ...connect.Han
 		connect.WithSchema(speedrunsServiceMethods.ByName("Query")),
 		connect.WithHandlerOptions(opts...),
 	)
+	speedrunsServicePlayerPlacementsHandler := connect.NewUnaryHandlerSimple(
+		SpeedrunsServicePlayerPlacementsProcedure,
+		svc.PlayerPlacements,
+		connect.WithSchema(speedrunsServiceMethods.ByName("PlayerPlacements")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/speedruns.v1.SpeedrunsService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case SpeedrunsServiceMapSpeedrunsProcedure:
@@ -214,6 +241,8 @@ func NewSpeedrunsServiceHandler(svc SpeedrunsServiceHandler, opts ...connect.Han
 			speedrunsServiceSpeedrunCreateHandler.ServeHTTP(w, r)
 		case SpeedrunsServiceQueryProcedure:
 			speedrunsServiceQueryHandler.ServeHTTP(w, r)
+		case SpeedrunsServicePlayerPlacementsProcedure:
+			speedrunsServicePlayerPlacementsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -241,4 +270,8 @@ func (UnimplementedSpeedrunsServiceHandler) SpeedrunCreate(context.Context, *v1.
 
 func (UnimplementedSpeedrunsServiceHandler) Query(context.Context, *v1.QueryRequest) (*v1.QueryResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("speedruns.v1.SpeedrunsService.Query is not implemented"))
+}
+
+func (UnimplementedSpeedrunsServiceHandler) PlayerPlacements(context.Context, *v1.PlayerPlacementsRequest) (*v1.PlayerPlacementsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("speedruns.v1.SpeedrunsService.PlayerPlacements is not implemented"))
 }

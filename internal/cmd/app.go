@@ -206,6 +206,7 @@ func (g *GBans) Init(ctx context.Context) error {
 		stats.WithMatchLogNotifications(g.notifications, conf.Discord.PublicMatchLogChannelID),
 		stats.WithMatchPlayerNotifications(stats.NewMatchPlayerNotifier(g.servers, g.persons)),
 		stats.WithRefreshSchedule(g.config.StatsRefreshSchedule),
+		stats.WithAwardsEnabled(g.config.AwardsEnabled),
 		stats.WithRatingCalculator(ratingCalc),
 		stats.WithTeamBalancer(teamBalancer))
 

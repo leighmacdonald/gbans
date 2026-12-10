@@ -210,6 +210,7 @@ type General struct {
 	DemosEnabled       bool
 	PlayerqueueEnabled bool
 	SpeedrunsEnabled   bool
+	AwardsEnabled      bool
 	AnonmodEnabled     bool
 	SentryDSN          string
 	SentryDSNWeb       string
@@ -352,6 +353,16 @@ func (c *Configuration) AnonmodEnabled() bool {
 	defer conf.General.RUnlock()
 
 	return conf.General.AnonmodEnabled
+}
+
+// AwardsEnabled reports whether player awards are currently enabled.
+func (c *Configuration) AwardsEnabled() bool {
+	conf := c.Config()
+
+	conf.General.RLock()
+	defer conf.General.RUnlock()
+
+	return conf.General.AwardsEnabled
 }
 
 func (c *Configuration) reload(ctx context.Context) error {

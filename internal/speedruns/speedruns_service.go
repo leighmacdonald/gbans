@@ -12,6 +12,7 @@ import (
 	"github.com/leighmacdonald/gbans/internal/rpc"
 	v1 "github.com/leighmacdonald/gbans/internal/speedruns/v1"
 	"github.com/leighmacdonald/gbans/internal/speedruns/v1/speedrunsv1connect"
+	"github.com/leighmacdonald/steamid/v4/steamid"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -30,6 +31,7 @@ func NewService(speedruns Speedruns, roleAuth *rpc.RoleAuth, authMiddleware *rpc
 	authMiddleware.UserRoute(speedrunsv1connect.SpeedrunsServiceOverallRecentProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_SPEEDRUN_READ))
 	authMiddleware.UserRoute(speedrunsv1connect.SpeedrunsServiceSpeedrunCreateProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_SPEEDRUN_WRITE))
 	authMiddleware.UserRoute(speedrunsv1connect.SpeedrunsServiceQueryProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_SPEEDRUN_READ))
+	authMiddleware.UserRoute(speedrunsv1connect.SpeedrunsServicePlayerPlacementsProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_SPEEDRUN_READ))
 
 	return rpc.Service{Pattern: pattern, Handler: handler}
 }
@@ -100,6 +102,33 @@ func (s Service) SpeedrunCreate(_ context.Context, _ *v1.SpeedrunCreateRequest) 
 	// }
 
 	return &v1.SpeedrunCreateResponse{Speedrun: nil}, nil
+}
+
+func (s Service) PlayerPlacements(ctx context.Context, req *v1.PlayerPlacementsRequest) (*v1.PlayerPlacementsResponse, error) {
+	placements, errPlacements := s.speedruns.PlayerPlacements(ctx, steamid.New(req.GetSteamId()),
+		int(req.GetLimit()))
+	if errPlacements != nil {
+		if errors.Is(errPlacements, ErrValueOutOfRange) {
+			return nil, connect.NewError(connect.CodeInvalidArgument, rpc.ErrBadRequest)
+		}
+
+		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
+	}
+
+	resp := v1.PlayerPlacementsResponse{Placements: make([]*v1.SpeedrunPlacement, len(placements))}
+	for idx, placement := range placements {
+		resp.Placements[idx] = &v1.SpeedrunPlacement{
+			SpeedrunId:  &placement.SpeedrunID,
+			Rank:        &placement.Rank,
+			Map:         toMap(placement.MapDetail),
+			Category:    new(string(placement.Category)),
+			Duration:    durationpb.New(placement.Duration),
+			CreatedOn:   timestamppb.New(placement.CreatedOn),
+			PlayerCount: &placement.PlayerCount,
+		}
+	}
+
+	return &resp, nil
 }
 
 func (s Service) Query(ctx context.Context, req *v1.QueryRequest) (*v1.QueryResponse, error) {

@@ -142,3 +142,83 @@ expression (minute, hour, day of month, month, day of week), evaluated in the se
 
 Changes take effect within about 30 seconds of saving; no restart is required. On a fresh installation the player
 ratings are built once in the background at startup instead of waiting for the first scheduled run.
+
+## Player awards
+
+Awards are behind a global switch: **Enable player awards** in **Admin → Settings → General**. It is off by default, so
+a deployment opts in. While it is off the nightly refresh skips the award pass, `StatsService.AwardLeaderboard` and
+`StatsService.PlayerAwards` return empty results, the `/awards` route redirects, the Awards menu entry disappears and
+profile pages hide the awards card. Existing grants are kept, so turning it back on restores the same award history
+without waiting for a new pass.
+
+Every stats refresh is followed by an award pass that hands out the best performances of the period. Awards are
+resolved from the same summary views the leaderboards use, so they never disagree with what the stats pages show,
+and a failed view refresh skips the award pass rather than awarding against stale data.
+
+Awards are handed out at five scopes: `daily`, `weekly`, `monthly`, `yearly` and `alltime`. A nightly run always
+resolves the daily and all-time windows, and resolves the weekly, monthly and yearly windows only when the previous
+day closed them (Monday, the first of the month, and January 1st respectively).
+
+Awards are resolved per stats bucket, so a player's `1ku` and `casual` performances are awarded independently.
+Periods are UTC days, weeks, months and years so they line up with the view buckets regardless of the host or
+database time zone.
+
+**Eligibility.** A player must have completed a minimum number of matches inside the awarded window before they can
+win anything, which keeps a single lucky round off the boards. The minimum grows with the scope: 2 matches daily, 5
+weekly, 10 monthly, 15 yearly and 25 all-time. These are currently code constants in `internal/stats/awards.go`.
+
+**Results are immutable.** Each period stores one grant per award, bucket and player. Re-running a pass for a period
+that already has grants inserts nothing, so a retried cron job or a manual re-run cannot rewrite award history.
+
+**Ties** are broken deterministically: the award metric descending, then points descending where the view has them,
+then steam id ascending. Exactly one player wins an award; there are no shared awards.
+
+### The catalog
+
+The catalog lives in code (`internal/stats/awards.go`) and is synced into the `award_definition` table on every run,
+so adding an award is a code change and never a migration. It covers the awards from HLStatsX:CE that gbans can
+actually support — kills, deaths, points, damage, headshots, backstabs, airshots, dominations, revenges, suicides,
+healing, uber and kritz charges, dropped ubers, extinguishes, teleports, health packs, buildings built and destroyed,
+reflects, defenses, captures and blocks.
+
+Per-weapon awards are generated from the known weapon list: one "Top Weapon" award per weapon variant, resolved from
+the variant views. Awards that exist in HLStatsX:CE but cannot be computed here are the ones that depend on data
+gbans does not record: ping (Best Latency), team kills (dropped at parse time), chalkboard MVP counts, and the
+CS:S objectives.
+
+The full catalog, including the HLStatsX:CE reference tables this was derived from, is documented in
+[`awards.md`](https://github.com/leighmacdonald/gbans/blob/master/awards.md) at the repository root.
+
+### The awards page
+
+`/awards` (requires `stats_read`) shows every award grouped by category with its top three placings. First place is
+rendered larger and highlighted, second and third sit underneath. A scope toggle switches between daily, weekly,
+monthly, yearly and all-time, and the same stats group picker as the leaderboards filters by bucket.
+
+The page reads the most recently resolved period for the selected scope and group, so it is empty until a period has
+been awarded. Award windows are UTC days, weeks, months and years: the daily board always covers the previous day, and
+the header label is rendered in UTC for that reason.
+
+A brand new installation has no awards at all, so the app runs the award pass once in the background at startup when
+the `award_grant` table is empty, exactly like the initial player rating build. That first run backfills every daily,
+weekly, monthly and yearly window that closed in the last 14 days plus all-time, so the page is not empty until the
+next nightly run. Windows that are still in progress are skipped, because a stored award is final.
+
+Player profiles show the awards a player has won in an **Awards** card, split into one section per award window:
+all-time first, then yearly, monthly, weekly and daily. Each heading count sums every win in that window, so a daily
+streak of nine adds nine rather than one. Inside a section the 1st places come first and stay highlighted, followed by
+runner-up placings. The card sits next to the profile's speedrun placements card.
+
+Wins are grouped per award, scope and placing, so a run of daily wins is a single tile showing the number of wins and
+the most recent time it was won instead of one tile per day. All-time awards have no date. Best placings come first, all-time wins outrank narrower windows of the same
+placing, and the card is hidden when the player has hidden their stats. It is backed by
+`StatsService.PlayerAwards`, which reads at most 25 grants by default.
+
+### Storage
+
+Two tables back the feature:
+
+- `award_definition` — the synced catalog: key, category, title, verb, ranking metric, tiebreak column and weapon
+  variant.
+- `award_grant` — one immutable row per award, scope, period, bucket and winner, with the winning count and the time
+  it was resolved. Unique on `(award_key, scope, period_start, stats_bucket_id)`.

@@ -47,6 +47,7 @@ message InfoResponse {
   bool mge_enabled = 24 [(buf.validate.field).required = true];
   string banner_image = 25 [(buf.validate.field).required = true];
   bool anonmod_enabled = 26 [(buf.validate.field).required = true];
+  bool awards_enabled = 27 [(buf.validate.field).required = true];
 }
 
 message GetResponse {
@@ -101,6 +102,7 @@ message General {
   string sentry_dsn_web = 21 [(buf.validate.field).required = true];
   string banner_image = 22 [(buf.validate.field).required = true];
   bool anonmod_enabled = 23 [(buf.validate.field).required = true];
+  bool awards_enabled = 24 [(buf.validate.field).required = true];
 }
 
 message Debug {

@@ -62,6 +62,8 @@ func NewService(stats Stats, servers *servers.Servers, openGraph *opengraph.Repo
 	authMiddleware.UserRoute(statsv1connect.StatsServiceOverallLeadersProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_STATS_READ))
 	authMiddleware.UserRoute(statsv1connect.StatsServiceClassLeadersProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_STATS_READ))
 	authMiddleware.UserRoute(statsv1connect.StatsServiceWeaponLeadersProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_STATS_READ))
+	authMiddleware.UserRoute(statsv1connect.StatsServiceAwardLeaderboardProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_STATS_READ))
+	authMiddleware.UserRoute(statsv1connect.StatsServicePlayerAwardsProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_STATS_READ))
 
 	return rpc.Service{Pattern: pattern, Handler: handler}
 }
@@ -236,6 +238,114 @@ func toLeaderboardEntries(boards []VariantLeaderboard) []*v1.LeaderboardEntry {
 	}
 
 	return entries
+}
+
+func (s Service) AwardLeaderboard(ctx context.Context, request *v1.AwardLeaderboardRequest) (*v1.AwardLeaderboardResponse, error) {
+	scope := awardScopeFromProto(request.GetScope())
+
+	awards, periodStart, errAwards := s.stats.AwardLeaderboard(ctx, int32(request.GetStatsBucketId()), scope) //nolint:gosec // validated to be > 0.
+	if errAwards != nil {
+		slog.Error("Failed to load award leaderboard", slog.String("error", errAwards.Error()))
+
+		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
+	}
+
+	resp := &v1.AwardLeaderboardResponse{
+		Awards: make([]*v1.AwardLeaderboardEntry, len(awards)),
+		Scope:  new(request.GetScope()),
+	}
+
+	if !periodStart.IsZero() {
+		resp.PeriodStart = timestamppb.New(periodStart)
+	}
+
+	for idx, award := range awards {
+		entry := &v1.AwardLeaderboardEntry{
+			AwardKey: new(award.Key),
+			Category: new(award.Category),
+			Title:    new(award.Title),
+			Verb:     new(award.Verb),
+			Variant:  new(award.Variant),
+			Winners:  make([]*v1.AwardWinner, len(award.Winners)),
+		}
+
+		for winnerIdx, winner := range award.Winners {
+			entry.Winners[winnerIdx] = &v1.AwardWinner{
+				Rank:   new(uint32(winner.Rank)), //nolint:gosec // rank is 1..3.
+				Player: displayPlayer(steamid.New(winner.SteamID), winner.Name, winner.AvatarHash),
+				Count:  new(uint64(winner.Count)), //nolint:gosec // counts are non-negative.
+			}
+		}
+
+		resp.Awards[idx] = entry
+	}
+
+	return resp, nil
+}
+
+func (s Service) PlayerAwards(ctx context.Context, request *v1.PlayerAwardsRequest) (*v1.PlayerAwardsResponse, error) {
+	awards, errAwards := s.stats.PlayerAwards(ctx, request.GetSteamId(), uint64(request.GetLimit()))
+	if errAwards != nil {
+		slog.Error("Failed to load player awards", slog.String("error", errAwards.Error()))
+
+		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
+	}
+
+	resp := &v1.PlayerAwardsResponse{Awards: make([]*v1.PlayerAward, len(awards))}
+
+	for idx, award := range awards {
+		resp.Awards[idx] = &v1.PlayerAward{
+			AwardKey:    new(award.Key),
+			Category:    new(award.Category),
+			Title:       new(award.Title),
+			Verb:        new(award.Verb),
+			Variant:     new(award.Variant),
+			Scope:       new(awardScopeToProto(award.Scope)),
+			PeriodStart: timestamppb.New(award.PeriodStart),
+			Rank:        new(uint32(award.Rank)),  //nolint:gosec // rank is 1..3.
+			Count:       new(uint64(award.Count)), //nolint:gosec // counts are non-negative.
+			Wins:        new(uint32(award.Wins)),  //nolint:gosec // wins is a small row count.
+		}
+	}
+
+	return resp, nil
+}
+
+// awardScopeToProto maps the internal scope onto the RPC enum.
+func awardScopeToProto(scope AwardScope) v1.AwardScope {
+	switch scope {
+	case AwardScopeDaily:
+		return v1.AwardScope_AWARD_SCOPE_DAILY
+	case AwardScopeWeekly:
+		return v1.AwardScope_AWARD_SCOPE_WEEKLY
+	case AwardScopeMonthly:
+		return v1.AwardScope_AWARD_SCOPE_MONTHLY
+	case AwardScopeYearly:
+		return v1.AwardScope_AWARD_SCOPE_YEARLY
+	case AwardScopeAllTime:
+		return v1.AwardScope_AWARD_SCOPE_ALLTIME //nolint:misspell // generated enum name.
+	default:
+		return v1.AwardScope_AWARD_SCOPE_UNSPECIFIED
+	}
+}
+
+// awardScopeFromProto maps the RPC scope onto the internal scope, defaulting to
+// all-time so a client that omits the field still gets a populated board.
+func awardScopeFromProto(scope v1.AwardScope) AwardScope {
+	switch scope {
+	case v1.AwardScope_AWARD_SCOPE_DAILY:
+		return AwardScopeDaily
+	case v1.AwardScope_AWARD_SCOPE_WEEKLY:
+		return AwardScopeWeekly
+	case v1.AwardScope_AWARD_SCOPE_MONTHLY:
+		return AwardScopeMonthly
+	case v1.AwardScope_AWARD_SCOPE_YEARLY:
+		return AwardScopeYearly
+	case v1.AwardScope_AWARD_SCOPE_ALLTIME: //nolint:misspell // generated enum name.
+		fallthrough
+	default:
+		return AwardScopeAllTime
+	}
 }
 
 func (s Service) Buckets(ctx context.Context, _ *emptypb.Empty) (*v1.BucketsResponse, error) {

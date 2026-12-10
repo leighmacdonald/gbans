@@ -13,6 +13,7 @@ import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as GuestRouteImport } from './routes/_guest'
 import { Route as ModRouteImport } from './routes/_mod'
+import { Route as AuthAwardsRouteImport } from './routes/_auth.awards'
 import { Route as AuthChatlogsRouteImport } from './routes/_auth.chatlogs'
 import { Route as AuthForumsRouteImport } from './routes/_auth.forums'
 import { Route as AuthLeadersRouteImport } from './routes/_auth.leaders'
@@ -91,6 +92,11 @@ const GuestRoute = GuestRouteImport.update({
 const ModRoute = ModRouteImport.update({
   id: '/_mod',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthAwardsRoute = AuthAwardsRouteImport.update({
+  id: '/awards',
+  path: '/awards',
+  getParentRoute: () => AuthRoute,
 } as any)
 const AuthChatlogsRoute = AuthChatlogsRouteImport.update({
   id: '/chatlogs',
@@ -408,6 +414,7 @@ const ModAdminNetworkPlayersbyipRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof GuestIndexRoute
+  '/awards': typeof AuthAwardsRoute
   '/chatlogs': typeof AuthChatlogsRoute
   '/forums': typeof AuthForumsRouteWithChildren
   '/leaders': typeof AuthLeadersRouteWithChildren
@@ -472,6 +479,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof GuestIndexRoute
+  '/awards': typeof AuthAwardsRoute
   '/chatlogs': typeof AuthChatlogsRoute
   '/logout': typeof AuthLogoutRoute
   '/maps': typeof AuthMapsRoute
@@ -533,6 +541,7 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/_guest': typeof GuestRouteWithChildren
   '/_mod': typeof ModRouteWithChildren
+  '/_auth/awards': typeof AuthAwardsRoute
   '/_auth/chatlogs': typeof AuthChatlogsRoute
   '/_auth/forums': typeof AuthForumsRouteWithChildren
   '/_auth/leaders': typeof AuthLeadersRouteWithChildren
@@ -600,6 +609,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/awards'
     | '/chatlogs'
     | '/forums'
     | '/leaders'
@@ -664,6 +674,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/awards'
     | '/chatlogs'
     | '/logout'
     | '/maps'
@@ -724,6 +735,7 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_guest'
     | '/_mod'
+    | '/_auth/awards'
     | '/_auth/chatlogs'
     | '/_auth/forums'
     | '/_auth/leaders'
@@ -824,6 +836,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof ModRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_auth/awards': {
+      id: '/_auth/awards'
+      path: '/awards'
+      fullPath: '/awards'
+      preLoaderRoute: typeof AuthAwardsRouteImport
+      parentRoute: typeof AuthRoute
     }
     '/_auth/chatlogs': {
       id: '/_auth/chatlogs'
@@ -1357,6 +1376,7 @@ const AuthSpeedrunsRouteWithChildren = AuthSpeedrunsRoute._addFileChildren(
 )
 
 interface AuthRouteChildren {
+  AuthAwardsRoute: typeof AuthAwardsRoute
   AuthChatlogsRoute: typeof AuthChatlogsRoute
   AuthForumsRoute: typeof AuthForumsRouteWithChildren
   AuthLeadersRoute: typeof AuthLeadersRouteWithChildren
@@ -1376,6 +1396,7 @@ interface AuthRouteChildren {
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthAwardsRoute: AuthAwardsRoute,
   AuthChatlogsRoute: AuthChatlogsRoute,
   AuthForumsRoute: AuthForumsRouteWithChildren,
   AuthLeadersRoute: AuthLeadersRouteWithChildren,

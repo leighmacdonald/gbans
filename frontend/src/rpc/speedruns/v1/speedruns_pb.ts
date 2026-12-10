@@ -4,6 +4,7 @@
 
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import { file_buf_validate_validate } from "../../buf/validate/validate_pb";
 import type { Duration, Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_duration, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Map } from "../../maps/v1/maps_pb";
@@ -14,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file speedruns/v1/speedruns.proto.
  */
 export const file_speedruns_v1_speedruns: GenFile = /*@__PURE__*/
-  fileDesc("ChxzcGVlZHJ1bnMvdjEvc3BlZWRydW5zLnByb3RvEgxzcGVlZHJ1bnMudjEiQQoVU3BlZWRydW5DcmVhdGVSZXF1ZXN0EigKCHNwZWVkcnVuGAEgASgLMhYuc3BlZWRydW5zLnYxLlNwZWVkcnVuIkIKFlNwZWVkcnVuQ3JlYXRlUmVzcG9uc2USKAoIc3BlZWRydW4YASABKAsyFi5zcGVlZHJ1bnMudjEuU3BlZWRydW4iIwoMUXVlcnlSZXF1ZXN0EhMKC3NwZWVkcnVuX2lkGAEgASgFIjkKDVF1ZXJ5UmVzcG9uc2USKAoIc3BlZWRydW4YASABKAsyFi5zcGVlZHJ1bnMudjEuU3BlZWRydW4iSAoTU3BlZWRydW5NYXBPdmVydmlldxIxCglzcGVlZHJ1bnMYASADKAsyHi5zcGVlZHJ1bnMudjEuU3BlZWRydW5PdmVydmlldyIlChRPdmVyYWxsUmVjZW50UmVxdWVzdBINCgVjb3VudBgBIAEoBSJNChVPdmVyYWxsUmVjZW50UmVzcG9uc2USNAoJc3BlZWRydW5zGAEgAygLMiEuc3BlZWRydW5zLnYxLlNwZWVkcnVuTWFwT3ZlcnZpZXciIwoST3ZlcmFsbFRvcE5SZXF1ZXN0Eg0KBWNvdW50GAEgASgFInsKDVNwZWVkcnVuR3JvdXASGQoDbWFwGAEgASgLMgwubWFwcy52MS5NYXASEAoIY2F0ZWdvcnkYAiABKAkSKQoJc3BlZWRydW5zGAMgAygLMhYuc3BlZWRydW5zLnYxLlNwZWVkcnVuEhIKCnRvdGFsX3J1bnMYBCABKAUiQgoTT3ZlcmFsbFRvcE5SZXNwb25zZRIrCgZncm91cHMYASADKAsyGy5zcGVlZHJ1bnMudjEuU3BlZWRydW5Hcm91cCInChNNYXBTcGVlZHJ1bnNSZXF1ZXN0EhAKCG1hcF9uYW1lGAEgASgJIpoDCghTcGVlZHJ1bhITCgtzcGVlZHJ1bl9pZBgBIAEoBRIRCglzZXJ2ZXJfaWQYAiABKAUSDAoEcmFuaxgDIAEoBRIUCgxpbml0aWFsX3JhbmsYBCABKAUSGQoDbWFwGAUgASgLMgwubWFwcy52MS5NYXASKwoIZHVyYXRpb24YBiABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SFAoMcGxheWVyX2NvdW50GAcgASgFEhEKCWJvdF9jb3VudBgIIAEoBRIuCgpjcmVhdGVkX29uGAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghjYXRlZ29yeRgKIAEoCRIVCg10b3RhbF9wbGF5ZXJzGAsgASgFEicKCGNhcHR1cmVzGAwgAygLMhUuc3BlZWRydW5zLnYxLkNhcHR1cmUSLwoMcGFydGljaXBhbnRzGA0gAygLMhkuc3BlZWRydW5zLnYxLlBhcnRpY2lwYW50EhAKCG1hdGNoX2lkGA4gASgJEgwKBHNpZGUYDyABKAkiyAIKEFNwZWVkcnVuT3ZlcnZpZXcSEwoLc3BlZWRydW5faWQYASABKAUSEQoJc2VydmVyX2lkGAIgASgFEgwKBHJhbmsYAyABKAUSFAoMaW5pdGlhbF9yYW5rGAQgASgFEhkKA21hcBgFIAEoCzIMLm1hcHMudjEuTWFwEisKCGR1cmF0aW9uGAYgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEhQKDHBsYXllcl9jb3VudBgHIAEoBRIRCglib3RfY291bnQYCCABKAUSLgoKY3JlYXRlZF9vbhgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEAoIY2F0ZWdvcnkYCiABKAkSFQoNdG90YWxfcGxheWVycxgLIAEoBRIQCghtYXRjaF9pZBgMIAEoCRIMCgRzaWRlGA0gASgJIkEKFE1hcFNwZWVkcnVuc1Jlc3BvbnNlEikKCXNwZWVkcnVucxgBIAMoCzIWLnNwZWVkcnVucy52MS5TcGVlZHJ1biKdAQoLUGFydGljaXBhbnQSEAoIcm91bmRfaWQYASABKAUSFAoIc3RlYW1faWQYAiABKANCAjABEisKCGR1cmF0aW9uGAMgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEhMKC2F2YXRhcl9oYXNoGAQgASgJEhQKDHBlcnNvbmFfbmFtZRgFIAEoCRIOCgZwb2ludHMYBiABKAUinQEKB0NhcHR1cmUSEwoLc3BlZWRydW5faWQYASABKAUSEAoIcm91bmRfaWQYAiABKAUSKgoHcGxheWVycxgDIAMoCzIZLnNwZWVkcnVucy52MS5QYXJ0aWNpcGFudBIrCghkdXJhdGlvbhgEIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhISCgpwb2ludF9uYW1lGAUgASgJMsADChBTcGVlZHJ1bnNTZXJ2aWNlElcKDE1hcFNwZWVkcnVucxIhLnNwZWVkcnVucy52MS5NYXBTcGVlZHJ1bnNSZXF1ZXN0GiIuc3BlZWRydW5zLnYxLk1hcFNwZWVkcnVuc1Jlc3BvbnNlIgASVAoLT3ZlcmFsbFRvcE4SIC5zcGVlZHJ1bnMudjEuT3ZlcmFsbFRvcE5SZXF1ZXN0GiEuc3BlZWRydW5zLnYxLk92ZXJhbGxUb3BOUmVzcG9uc2UiABJaCg1PdmVyYWxsUmVjZW50EiIuc3BlZWRydW5zLnYxLk92ZXJhbGxSZWNlbnRSZXF1ZXN0GiMuc3BlZWRydW5zLnYxLk92ZXJhbGxSZWNlbnRSZXNwb25zZSIAEl0KDlNwZWVkcnVuQ3JlYXRlEiMuc3BlZWRydW5zLnYxLlNwZWVkcnVuQ3JlYXRlUmVxdWVzdBokLnNwZWVkcnVucy52MS5TcGVlZHJ1bkNyZWF0ZVJlc3BvbnNlIgASQgoFUXVlcnkSGi5zcGVlZHJ1bnMudjEuUXVlcnlSZXF1ZXN0Ghsuc3BlZWRydW5zLnYxLlF1ZXJ5UmVzcG9uc2UiAEK2AQoQY29tLnNwZWVkcnVucy52MUIOU3BlZWRydW5zUHJvdG9QAVpBZ2l0aHViLmNvbS9sZWlnaG1hY2RvbmFsZC9nYmFucy9pbnRlcm5hbC9zcGVlZHJ1bnMvdjE7c3BlZWRydW5zdjGiAgNTWFiqAgxTcGVlZHJ1bnMuVjHKAgxTcGVlZHJ1bnNcVjHiAhhTcGVlZHJ1bnNcVjFcR1BCTWV0YWRhdGHqAg1TcGVlZHJ1bnM6OlYxYghlZGl0aW9uc3DoBw", [file_google_protobuf_duration, file_google_protobuf_timestamp, file_maps_v1_maps]);
+  fileDesc("ChxzcGVlZHJ1bnMvdjEvc3BlZWRydW5zLnByb3RvEgxzcGVlZHJ1bnMudjEiQQoVU3BlZWRydW5DcmVhdGVSZXF1ZXN0EigKCHNwZWVkcnVuGAEgASgLMhYuc3BlZWRydW5zLnYxLlNwZWVkcnVuIkIKFlNwZWVkcnVuQ3JlYXRlUmVzcG9uc2USKAoIc3BlZWRydW4YASABKAsyFi5zcGVlZHJ1bnMudjEuU3BlZWRydW4iIwoMUXVlcnlSZXF1ZXN0EhMKC3NwZWVkcnVuX2lkGAEgASgFIjkKDVF1ZXJ5UmVzcG9uc2USKAoIc3BlZWRydW4YASABKAsyFi5zcGVlZHJ1bnMudjEuU3BlZWRydW4iWQoXUGxheWVyUGxhY2VtZW50c1JlcXVlc3QSJgoIc3RlYW1faWQYASABKANCFDABukgPyAEBIgoogYCAgJCAgIgBEhYKBWxpbWl0GAIgASgNQge6SAQqAhgyItYBChFTcGVlZHJ1blBsYWNlbWVudBITCgtzcGVlZHJ1bl9pZBgBIAEoBRIMCgRyYW5rGAIgASgFEhkKA21hcBgDIAEoCzIMLm1hcHMudjEuTWFwEhAKCGNhdGVnb3J5GAQgASgJEisKCGR1cmF0aW9uGAUgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEi4KCmNyZWF0ZWRfb24YBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhQKDHBsYXllcl9jb3VudBgHIAEoBSJPChhQbGF5ZXJQbGFjZW1lbnRzUmVzcG9uc2USMwoKcGxhY2VtZW50cxgBIAMoCzIfLnNwZWVkcnVucy52MS5TcGVlZHJ1blBsYWNlbWVudCJIChNTcGVlZHJ1bk1hcE92ZXJ2aWV3EjEKCXNwZWVkcnVucxgBIAMoCzIeLnNwZWVkcnVucy52MS5TcGVlZHJ1bk92ZXJ2aWV3IiUKFE92ZXJhbGxSZWNlbnRSZXF1ZXN0Eg0KBWNvdW50GAEgASgFIk0KFU92ZXJhbGxSZWNlbnRSZXNwb25zZRI0CglzcGVlZHJ1bnMYASADKAsyIS5zcGVlZHJ1bnMudjEuU3BlZWRydW5NYXBPdmVydmlldyIjChJPdmVyYWxsVG9wTlJlcXVlc3QSDQoFY291bnQYASABKAUiewoNU3BlZWRydW5Hcm91cBIZCgNtYXAYASABKAsyDC5tYXBzLnYxLk1hcBIQCghjYXRlZ29yeRgCIAEoCRIpCglzcGVlZHJ1bnMYAyADKAsyFi5zcGVlZHJ1bnMudjEuU3BlZWRydW4SEgoKdG90YWxfcnVucxgEIAEoBSJCChNPdmVyYWxsVG9wTlJlc3BvbnNlEisKBmdyb3VwcxgBIAMoCzIbLnNwZWVkcnVucy52MS5TcGVlZHJ1bkdyb3VwIicKE01hcFNwZWVkcnVuc1JlcXVlc3QSEAoIbWFwX25hbWUYASABKAkimgMKCFNwZWVkcnVuEhMKC3NwZWVkcnVuX2lkGAEgASgFEhEKCXNlcnZlcl9pZBgCIAEoBRIMCgRyYW5rGAMgASgFEhQKDGluaXRpYWxfcmFuaxgEIAEoBRIZCgNtYXAYBSABKAsyDC5tYXBzLnYxLk1hcBIrCghkdXJhdGlvbhgGIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhIUCgxwbGF5ZXJfY291bnQYByABKAUSEQoJYm90X2NvdW50GAggASgFEi4KCmNyZWF0ZWRfb24YCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCGNhdGVnb3J5GAogASgJEhUKDXRvdGFsX3BsYXllcnMYCyABKAUSJwoIY2FwdHVyZXMYDCADKAsyFS5zcGVlZHJ1bnMudjEuQ2FwdHVyZRIvCgxwYXJ0aWNpcGFudHMYDSADKAsyGS5zcGVlZHJ1bnMudjEuUGFydGljaXBhbnQSEAoIbWF0Y2hfaWQYDiABKAkSDAoEc2lkZRgPIAEoCSLIAgoQU3BlZWRydW5PdmVydmlldxITCgtzcGVlZHJ1bl9pZBgBIAEoBRIRCglzZXJ2ZXJfaWQYAiABKAUSDAoEcmFuaxgDIAEoBRIUCgxpbml0aWFsX3JhbmsYBCABKAUSGQoDbWFwGAUgASgLMgwubWFwcy52MS5NYXASKwoIZHVyYXRpb24YBiABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SFAoMcGxheWVyX2NvdW50GAcgASgFEhEKCWJvdF9jb3VudBgIIAEoBRIuCgpjcmVhdGVkX29uGAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCghjYXRlZ29yeRgKIAEoCRIVCg10b3RhbF9wbGF5ZXJzGAsgASgFEhAKCG1hdGNoX2lkGAwgASgJEgwKBHNpZGUYDSABKAkiQQoUTWFwU3BlZWRydW5zUmVzcG9uc2USKQoJc3BlZWRydW5zGAEgAygLMhYuc3BlZWRydW5zLnYxLlNwZWVkcnVuIp0BCgtQYXJ0aWNpcGFudBIQCghyb3VuZF9pZBgBIAEoBRIUCghzdGVhbV9pZBgCIAEoA0ICMAESKwoIZHVyYXRpb24YAyABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEwoLYXZhdGFyX2hhc2gYBCABKAkSFAoMcGVyc29uYV9uYW1lGAUgASgJEg4KBnBvaW50cxgGIAEoBSKdAQoHQ2FwdHVyZRITCgtzcGVlZHJ1bl9pZBgBIAEoBRIQCghyb3VuZF9pZBgCIAEoBRIqCgdwbGF5ZXJzGAMgAygLMhkuc3BlZWRydW5zLnYxLlBhcnRpY2lwYW50EisKCGR1cmF0aW9uGAQgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEhIKCnBvaW50X25hbWUYBSABKAkypQQKEFNwZWVkcnVuc1NlcnZpY2USVwoMTWFwU3BlZWRydW5zEiEuc3BlZWRydW5zLnYxLk1hcFNwZWVkcnVuc1JlcXVlc3QaIi5zcGVlZHJ1bnMudjEuTWFwU3BlZWRydW5zUmVzcG9uc2UiABJUCgtPdmVyYWxsVG9wThIgLnNwZWVkcnVucy52MS5PdmVyYWxsVG9wTlJlcXVlc3QaIS5zcGVlZHJ1bnMudjEuT3ZlcmFsbFRvcE5SZXNwb25zZSIAEloKDU92ZXJhbGxSZWNlbnQSIi5zcGVlZHJ1bnMudjEuT3ZlcmFsbFJlY2VudFJlcXVlc3QaIy5zcGVlZHJ1bnMudjEuT3ZlcmFsbFJlY2VudFJlc3BvbnNlIgASXQoOU3BlZWRydW5DcmVhdGUSIy5zcGVlZHJ1bnMudjEuU3BlZWRydW5DcmVhdGVSZXF1ZXN0GiQuc3BlZWRydW5zLnYxLlNwZWVkcnVuQ3JlYXRlUmVzcG9uc2UiABJCCgVRdWVyeRIaLnNwZWVkcnVucy52MS5RdWVyeVJlcXVlc3QaGy5zcGVlZHJ1bnMudjEuUXVlcnlSZXNwb25zZSIAEmMKEFBsYXllclBsYWNlbWVudHMSJS5zcGVlZHJ1bnMudjEuUGxheWVyUGxhY2VtZW50c1JlcXVlc3QaJi5zcGVlZHJ1bnMudjEuUGxheWVyUGxhY2VtZW50c1Jlc3BvbnNlIgBCtgEKEGNvbS5zcGVlZHJ1bnMudjFCDlNwZWVkcnVuc1Byb3RvUAFaQWdpdGh1Yi5jb20vbGVpZ2htYWNkb25hbGQvZ2JhbnMvaW50ZXJuYWwvc3BlZWRydW5zL3YxO3NwZWVkcnVuc3YxogIDU1hYqgIMU3BlZWRydW5zLlYxygIMU3BlZWRydW5zXFYx4gIYU3BlZWRydW5zXFYxXEdQQk1ldGFkYXRh6gINU3BlZWRydW5zOjpWMWIIZWRpdGlvbnNw6Ac", [file_buf_validate_validate, file_google_protobuf_duration, file_google_protobuf_timestamp, file_maps_v1_maps]);
 
 /**
  * @generated from message speedruns.v1.SpeedrunCreateRequest
@@ -85,6 +86,97 @@ export const QueryResponseSchema: GenMessage<QueryResponse> = /*@__PURE__*/
   messageDesc(file_speedruns_v1_speedruns, 3);
 
 /**
+ * @generated from message speedruns.v1.PlayerPlacementsRequest
+ */
+export type PlayerPlacementsRequest = Message<"speedruns.v1.PlayerPlacementsRequest"> & {
+  /**
+   * @generated from field: int64 steam_id = 1 [jstype = JS_STRING];
+   */
+  steamId: string;
+
+  /**
+   * limit caps the number of returned placements. Defaults to 12.
+   *
+   * @generated from field: uint32 limit = 2;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message speedruns.v1.PlayerPlacementsRequest.
+ * Use `create(PlayerPlacementsRequestSchema)` to create a new message.
+ */
+export const PlayerPlacementsRequestSchema: GenMessage<PlayerPlacementsRequest> = /*@__PURE__*/
+  messageDesc(file_speedruns_v1_speedruns, 4);
+
+/**
+ * SpeedrunPlacement is a top three finish by the player, using their own best
+ * run on the map and category.
+ *
+ * @generated from message speedruns.v1.SpeedrunPlacement
+ */
+export type SpeedrunPlacement = Message<"speedruns.v1.SpeedrunPlacement"> & {
+  /**
+   * @generated from field: int32 speedrun_id = 1;
+   */
+  speedrunId: number;
+
+  /**
+   * @generated from field: int32 rank = 2;
+   */
+  rank: number;
+
+  /**
+   * @generated from field: maps.v1.Map map = 3;
+   */
+  map?: Map | undefined;
+
+  /**
+   * @generated from field: string category = 4;
+   */
+  category: string;
+
+  /**
+   * @generated from field: google.protobuf.Duration duration = 5;
+   */
+  duration?: Duration | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_on = 6;
+   */
+  createdOn?: Timestamp | undefined;
+
+  /**
+   * @generated from field: int32 player_count = 7;
+   */
+  playerCount: number;
+};
+
+/**
+ * Describes the message speedruns.v1.SpeedrunPlacement.
+ * Use `create(SpeedrunPlacementSchema)` to create a new message.
+ */
+export const SpeedrunPlacementSchema: GenMessage<SpeedrunPlacement> = /*@__PURE__*/
+  messageDesc(file_speedruns_v1_speedruns, 5);
+
+/**
+ * @generated from message speedruns.v1.PlayerPlacementsResponse
+ */
+export type PlayerPlacementsResponse = Message<"speedruns.v1.PlayerPlacementsResponse"> & {
+  /**
+   * @generated from field: repeated speedruns.v1.SpeedrunPlacement placements = 1;
+   */
+  placements: SpeedrunPlacement[];
+};
+
+/**
+ * Describes the message speedruns.v1.PlayerPlacementsResponse.
+ * Use `create(PlayerPlacementsResponseSchema)` to create a new message.
+ */
+export const PlayerPlacementsResponseSchema: GenMessage<PlayerPlacementsResponse> = /*@__PURE__*/
+  messageDesc(file_speedruns_v1_speedruns, 6);
+
+/**
  * @generated from message speedruns.v1.SpeedrunMapOverview
  */
 export type SpeedrunMapOverview = Message<"speedruns.v1.SpeedrunMapOverview"> & {
@@ -99,7 +191,7 @@ export type SpeedrunMapOverview = Message<"speedruns.v1.SpeedrunMapOverview"> & 
  * Use `create(SpeedrunMapOverviewSchema)` to create a new message.
  */
 export const SpeedrunMapOverviewSchema: GenMessage<SpeedrunMapOverview> = /*@__PURE__*/
-  messageDesc(file_speedruns_v1_speedruns, 4);
+  messageDesc(file_speedruns_v1_speedruns, 7);
 
 /**
  * @generated from message speedruns.v1.OverallRecentRequest
@@ -116,7 +208,7 @@ export type OverallRecentRequest = Message<"speedruns.v1.OverallRecentRequest"> 
  * Use `create(OverallRecentRequestSchema)` to create a new message.
  */
 export const OverallRecentRequestSchema: GenMessage<OverallRecentRequest> = /*@__PURE__*/
-  messageDesc(file_speedruns_v1_speedruns, 5);
+  messageDesc(file_speedruns_v1_speedruns, 8);
 
 /**
  * @generated from message speedruns.v1.OverallRecentResponse
@@ -133,7 +225,7 @@ export type OverallRecentResponse = Message<"speedruns.v1.OverallRecentResponse"
  * Use `create(OverallRecentResponseSchema)` to create a new message.
  */
 export const OverallRecentResponseSchema: GenMessage<OverallRecentResponse> = /*@__PURE__*/
-  messageDesc(file_speedruns_v1_speedruns, 6);
+  messageDesc(file_speedruns_v1_speedruns, 9);
 
 /**
  * @generated from message speedruns.v1.OverallTopNRequest
@@ -150,7 +242,7 @@ export type OverallTopNRequest = Message<"speedruns.v1.OverallTopNRequest"> & {
  * Use `create(OverallTopNRequestSchema)` to create a new message.
  */
 export const OverallTopNRequestSchema: GenMessage<OverallTopNRequest> = /*@__PURE__*/
-  messageDesc(file_speedruns_v1_speedruns, 7);
+  messageDesc(file_speedruns_v1_speedruns, 10);
 
 /**
  * @generated from message speedruns.v1.SpeedrunGroup
@@ -185,7 +277,7 @@ export type SpeedrunGroup = Message<"speedruns.v1.SpeedrunGroup"> & {
  * Use `create(SpeedrunGroupSchema)` to create a new message.
  */
 export const SpeedrunGroupSchema: GenMessage<SpeedrunGroup> = /*@__PURE__*/
-  messageDesc(file_speedruns_v1_speedruns, 8);
+  messageDesc(file_speedruns_v1_speedruns, 11);
 
 /**
  * @generated from message speedruns.v1.OverallTopNResponse
@@ -202,7 +294,7 @@ export type OverallTopNResponse = Message<"speedruns.v1.OverallTopNResponse"> & 
  * Use `create(OverallTopNResponseSchema)` to create a new message.
  */
 export const OverallTopNResponseSchema: GenMessage<OverallTopNResponse> = /*@__PURE__*/
-  messageDesc(file_speedruns_v1_speedruns, 9);
+  messageDesc(file_speedruns_v1_speedruns, 12);
 
 /**
  * @generated from message speedruns.v1.MapSpeedrunsRequest
@@ -219,7 +311,7 @@ export type MapSpeedrunsRequest = Message<"speedruns.v1.MapSpeedrunsRequest"> & 
  * Use `create(MapSpeedrunsRequestSchema)` to create a new message.
  */
 export const MapSpeedrunsRequestSchema: GenMessage<MapSpeedrunsRequest> = /*@__PURE__*/
-  messageDesc(file_speedruns_v1_speedruns, 10);
+  messageDesc(file_speedruns_v1_speedruns, 13);
 
 /**
  * @generated from message speedruns.v1.Speedrun
@@ -306,7 +398,7 @@ export type Speedrun = Message<"speedruns.v1.Speedrun"> & {
  * Use `create(SpeedrunSchema)` to create a new message.
  */
 export const SpeedrunSchema: GenMessage<Speedrun> = /*@__PURE__*/
-  messageDesc(file_speedruns_v1_speedruns, 11);
+  messageDesc(file_speedruns_v1_speedruns, 14);
 
 /**
  * @generated from message speedruns.v1.SpeedrunOverview
@@ -383,7 +475,7 @@ export type SpeedrunOverview = Message<"speedruns.v1.SpeedrunOverview"> & {
  * Use `create(SpeedrunOverviewSchema)` to create a new message.
  */
 export const SpeedrunOverviewSchema: GenMessage<SpeedrunOverview> = /*@__PURE__*/
-  messageDesc(file_speedruns_v1_speedruns, 12);
+  messageDesc(file_speedruns_v1_speedruns, 15);
 
 /**
  * @generated from message speedruns.v1.MapSpeedrunsResponse
@@ -400,7 +492,7 @@ export type MapSpeedrunsResponse = Message<"speedruns.v1.MapSpeedrunsResponse"> 
  * Use `create(MapSpeedrunsResponseSchema)` to create a new message.
  */
 export const MapSpeedrunsResponseSchema: GenMessage<MapSpeedrunsResponse> = /*@__PURE__*/
-  messageDesc(file_speedruns_v1_speedruns, 13);
+  messageDesc(file_speedruns_v1_speedruns, 16);
 
 /**
  * @generated from message speedruns.v1.Participant
@@ -442,7 +534,7 @@ export type Participant = Message<"speedruns.v1.Participant"> & {
  * Use `create(ParticipantSchema)` to create a new message.
  */
 export const ParticipantSchema: GenMessage<Participant> = /*@__PURE__*/
-  messageDesc(file_speedruns_v1_speedruns, 14);
+  messageDesc(file_speedruns_v1_speedruns, 17);
 
 /**
  * @generated from message speedruns.v1.Capture
@@ -479,7 +571,7 @@ export type Capture = Message<"speedruns.v1.Capture"> & {
  * Use `create(CaptureSchema)` to create a new message.
  */
 export const CaptureSchema: GenMessage<Capture> = /*@__PURE__*/
-  messageDesc(file_speedruns_v1_speedruns, 15);
+  messageDesc(file_speedruns_v1_speedruns, 18);
 
 /**
  * @generated from service speedruns.v1.SpeedrunsService
@@ -524,6 +616,14 @@ export const SpeedrunsService: GenService<{
     methodKind: "unary";
     input: typeof QueryRequestSchema;
     output: typeof QueryResponseSchema;
+  },
+  /**
+   * @generated from rpc speedruns.v1.SpeedrunsService.PlayerPlacements
+   */
+  playerPlacements: {
+    methodKind: "unary";
+    input: typeof PlayerPlacementsRequestSchema;
+    output: typeof PlayerPlacementsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_speedruns_v1_speedruns, 0);

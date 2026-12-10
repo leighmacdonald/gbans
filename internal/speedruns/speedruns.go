@@ -12,6 +12,14 @@ import (
 	"github.com/leighmacdonald/gbans/internal/database"
 	"github.com/leighmacdonald/gbans/internal/maps"
 	"github.com/leighmacdonald/gbans/pkg/demoparse"
+	"github.com/leighmacdonald/steamid/v4/steamid"
+)
+
+const (
+	// DefaultPlacements is the number of podium finishes loaded for a profile.
+	DefaultPlacements = 12
+	// MaxPlacements bounds the placement count a caller may request.
+	MaxPlacements = 50
 )
 
 var (
@@ -59,6 +67,15 @@ func (u *Speedruns) ByMap(ctx context.Context, mapName string) ([]Speedrun, erro
 	}
 
 	return u.repo.ByMap(ctx, mapName)
+}
+
+// PlayerPlacements returns the player's podium finishes, ordered best first.
+func (u *Speedruns) PlayerPlacements(ctx context.Context, steamID steamid.SteamID, limit int) ([]SpeedrunPlacement, error) {
+	if limit <= 0 || limit > MaxPlacements {
+		limit = DefaultPlacements
+	}
+
+	return u.repo.PlayerPlacements(ctx, steamID, limit)
 }
 
 func (u *Speedruns) Save(ctx context.Context, details Speedrun) (Speedrun, error) {

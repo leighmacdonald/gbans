@@ -97,6 +97,18 @@ type SpeedrunGroup struct {
 	TotalRuns int32
 }
 
+// SpeedrunPlacement is a top three finish for a player on a single map and
+// category, using their own fastest run rather than every qualifying run.
+type SpeedrunPlacement struct {
+	SpeedrunID  int32
+	Rank        int32
+	MapDetail   maps.Map
+	Duration    time.Duration
+	PlayerCount int32
+	CreatedOn   time.Time
+	Category    SpeedrunCategory
+}
+
 type SpeedrunMapOverview struct {
 	SpeedrunID   int32
 	MatchID      uuid.UUID
@@ -675,4 +687,54 @@ func (r *SpeedrunRepository) getRunners(ctx context.Context, speedrunID int32) (
 	}
 
 	return participants, nil
+}
+
+// PlayerPlacements loads the player's top three finishes. Ranks are computed
+// from every run on the map and category, but only the player's own best run is
+// considered so a player holding the top three times is one placement.
+func (r *SpeedrunRepository) PlayerPlacements(ctx context.Context, steamID steamid.SteamID, limit int) ([]SpeedrunPlacement, error) {
+	//nolint:unqueryvet
+	const query = `
+		WITH ranked AS (
+			SELECT s.speedrun_id, s.map_id, s.category, s.duration, s.player_count, s.created_on,
+				rank() OVER (PARTITION BY s.map_id, s.category ORDER BY s.duration) AS rank
+			FROM speedrun s
+		), best AS (
+			SELECT ranked.*,
+				row_number() OVER (PARTITION BY ranked.map_id, ranked.category ORDER BY ranked.duration) AS personal
+			FROM ranked
+			INNER JOIN speedrun_runners rr ON rr.speedrun_id = ranked.speedrun_id AND rr.steam_id = $1
+		)
+		SELECT best.speedrun_id, best.rank, best.category, best.duration, best.player_count, best.created_on,
+			m.map_id, m.map_name, m.created_on, m.updated_on
+		FROM best
+		LEFT JOIN map m ON m.map_id = best.map_id
+		WHERE best.personal = 1 AND best.rank <= 3
+		ORDER BY best.rank, best.created_on DESC
+		LIMIT $2`
+
+	rows, errRows := r.Database.Query(ctx, query, steamID.Int64(), limit)
+	if errRows != nil {
+		return nil, database.Err(errRows)
+	}
+	defer rows.Close()
+
+	placements := make([]SpeedrunPlacement, 0)
+
+	for rows.Next() {
+		var placement SpeedrunPlacement
+		if errScan := rows.Scan(&placement.SpeedrunID, &placement.Rank, &placement.Category, &placement.Duration,
+			&placement.PlayerCount, &placement.CreatedOn, &placement.MapDetail.MapID, &placement.MapDetail.MapName,
+			&placement.MapDetail.CreatedOn, &placement.MapDetail.UpdatedOn); errScan != nil {
+			return nil, database.Err(errScan)
+		}
+
+		placements = append(placements, placement)
+	}
+
+	if errRows := rows.Err(); errRows != nil {
+		return nil, database.Err(errRows)
+	}
+
+	return placements, nil
 }

@@ -32,6 +32,7 @@ import SupportIcon from "@mui/icons-material/Support";
 import TimelineIcon from "@mui/icons-material/Timeline";
 import WifiFindIcon from "@mui/icons-material/WifiFind";
 import WifiOffIcon from "@mui/icons-material/WifiOff";
+import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
 import AppBar from "@mui/material/AppBar";
 import Avatar from "@mui/material/Avatar";
 import Badge from "@mui/material/Badge";
@@ -163,6 +164,16 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 					text: "Leaders",
 					icon: <EmojiEventsIcon color={"primary"} sx={colourOpts} />,
 				},
+				// The awards page is only routable while the global toggle is on.
+				...(appInfo.awardsEnabled
+					? [
+							{
+								to: "/awards",
+								text: "Awards",
+								icon: <WorkspacePremiumIcon color={"primary"} sx={colourOpts} />,
+							},
+						]
+					: []),
 				{
 					to: "/maps",
 					text: "Map Stats",
@@ -229,6 +240,7 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 		}
 		return items;
 	}, [
+		appInfo.awardsEnabled,
 		appInfo.forumsEnabled,
 		appInfo.mgeEnabled,
 		appInfo.reportsEnabled,
