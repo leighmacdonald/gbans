@@ -197,7 +197,7 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 			if (appInfo.speedrunsEnabled && hasPermission(Permission.SPEEDRUN_READ)) {
 				statsChildren.push({
 					to: "/speedruns",
-					text: "Speedruns",
+					text: "1KU Speedruns",
 					icon: <SpeedIcon color={"primary"} sx={colourOpts} />,
 				});
 			}

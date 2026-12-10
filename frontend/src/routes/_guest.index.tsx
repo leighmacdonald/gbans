@@ -225,7 +225,7 @@ function Index() {
 								variant={"contained"}
 								to={`/speedruns`}
 							>
-								Speedruns
+								1KU Speedruns
 							</ButtonLink>
 						)}
 						{appInfo.statsEnabled && (

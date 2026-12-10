@@ -226,10 +226,10 @@ function AdminServers() {
 			}),
 			columnHelper.accessor("enableSpeedruns", {
 				meta: {
-					tooltip: "Speedrun Recording Enabled",
+					tooltip: "1KU speedrun recording enabled",
 				},
 				filterVariant: "checkbox",
-				header: "Speedruns",
+				header: "1KU",
 				size: 50,
 				grow: false,
 				Cell: ({ cell }) => <BoolCell enabled={cell.getValue() as boolean} />,

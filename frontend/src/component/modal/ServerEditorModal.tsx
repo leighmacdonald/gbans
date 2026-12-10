@@ -291,7 +291,7 @@ export const ServerEditorModal = NiceModal.create(({ server }: { server?: Server
 								<form.AppField
 									name={"enableSpeedruns"}
 									children={(field) => {
-										return <field.CheckboxField label={"Speedruns Enabled"} />;
+										return <field.CheckboxField label={"1KU Speedruns Enabled"} />;
 									}}
 								/>
 							</Grid>
@@ -300,7 +300,10 @@ export const ServerEditorModal = NiceModal.create(({ server }: { server?: Server
 									name={"speedrunCategory"}
 									children={(field) => {
 										return (
-											<field.TextField label={"Speedrun Category"} helperText={"e.g. 24_40"} />
+											<field.TextField
+												label={"1KU Speedrun Category"}
+												helperText={"e.g. 24_40"}
+											/>
 										);
 									}}
 								/>

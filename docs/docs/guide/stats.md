@@ -207,7 +207,7 @@ next nightly run. Windows that are still in progress are skipped, because a stor
 Player profiles show the awards a player has won in an **Awards** card, split into one section per award window:
 all-time first, then yearly, monthly, weekly and daily. Each heading count sums every win in that window, so a daily
 streak of nine adds nine rather than one. Inside a section the 1st places come first and stay highlighted, followed by
-runner-up placings. The card sits next to the profile's speedrun placements card.
+runner-up placings. The card sits next to the profile's 1000 Uncles Speedruns card.
 
 Wins are grouped per award, scope and placing, so a run of daily wins is a single tile showing the number of wins and
 the most recent time it was won instead of one tile per day. All-time awards have no date. Best placings come first, all-time wins outrank narrower windows of the same

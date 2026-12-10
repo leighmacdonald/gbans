@@ -11,7 +11,10 @@ export const Route = createFileRoute("/_auth/speedruns")({
 		}
 	},
 	head: ({ match }) => ({
-		meta: match.context.meta({ title: "Top Speedruns", description: "Fastest recorded runs per map and mode." }),
+		meta: match.context.meta({
+			title: "1000 Uncles Speedruns",
+			description: "Fastest recorded runs per map and mode.",
+		}),
 	}),
 });
 

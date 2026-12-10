@@ -20,8 +20,8 @@ export const Route = createFileRoute("/_auth/speedruns/$mapName")({
 	component: MapSpeedrunsPage,
 	head: ({ match }) => ({
 		meta: match.context.meta({
-			title: `${match.params.mapName} Speedruns`,
-			description: `All recorded speedruns for ${match.params.mapName}.`,
+			title: `${match.params.mapName} · 1000 Uncles Speedruns`,
+			description: `All recorded 1000 Uncles speedruns for ${match.params.mapName}.`,
 		}),
 	}),
 });
