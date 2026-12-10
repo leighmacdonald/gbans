@@ -31,6 +31,7 @@ import {
 	makeSchemaState,
 	type OnChangeFn,
 	setColumnFilter,
+	toDateColumnFilters,
 } from "../component/table/options.ts";
 import { SortableTable } from "../component/table/SortableTable.tsx";
 import { renderTableError } from "../error.tsx";
@@ -41,12 +42,26 @@ import { matchesWithPlayer } from "../rpc/stats/v1/stats-StatsService_connectque
 import { blu, red } from "../theme.ts";
 import { stringToColour } from "../util/colours.ts";
 import { serverSelectOptions } from "../util/servers.ts";
+import { toTitleCase } from "../util/strings.ts";
 import { renderTimestamp } from "../util/time.ts";
 
-const validateSearch = makeSchemaState("createdOn");
+const validateSearch = makeSchemaState("startTime");
 const columnHelper = createMRTColumnHelper<PlayerMatchHistory>();
 const defaultOptions = createDefaultTableOptions<PlayerMatchHistory>();
-const defaultValues = makeSchemaDefaults({ defaultColumn: "createdOn" });
+const defaultValues = makeSchemaDefaults({ defaultColumn: "startTime" });
+
+// filter values round-trip through the URL as strings, while the date picker
+// produces Date objects, so coerce both when comparing against a timestamp.
+const toMillis = (value: unknown): number | undefined => {
+	if (value === null || value === undefined || value === "") {
+		return undefined;
+	}
+
+	const date = value instanceof Date ? value : new Date(String(value));
+	const ms = date.getTime();
+
+	return Number.isNaN(ms) ? undefined : ms;
+};
 
 export const Route = createFileRoute("/_auth/matches/$steamId")({
 	component: ProfileMatchesPage,
@@ -133,20 +148,69 @@ function ProfileMatchesPage() {
 		[search, navigate, steamId],
 	);
 
+	const bucketOptions = useMemo(
+		() =>
+			Array.from(new Set(matches.map((match) => match.bucketName).filter(Boolean)))
+				.toSorted((a, b) => a.localeCompare(b))
+				.map((name) => ({ label: toTitleCase(name), value: name })),
+		[matches],
+	);
+
+	const mapOptions = useMemo(
+		() =>
+			Array.from(new Set(matches.map((match) => match.mapName).filter(Boolean)))
+				.toSorted((a, b) => a.localeCompare(b))
+				.map((name) => ({ label: name, value: name })),
+		[matches],
+	);
+
+	const columnFilters = useMemo<MRT_ColumnFiltersState>(
+		() => toDateColumnFilters(search.columnFilters, ["startTime"]),
+		[search.columnFilters],
+	);
+
 	const columns = useMemo(
 		() => [
 			columnHelper.accessor("bucketName", {
 				grow: false,
 				header: "Bucket",
-				// Cell: ({ cell }) => (
-				// 	<TextLink to={`/ban/$banId`} params={{ banId: String(cell.getValue()) }}>
-				// 		{`#${cell.getValue()}`}
-				// 	</TextLink>
-				// ),
+				filterVariant: "select",
+				filterSelectOptions: bucketOptions,
+				Cell: ({ cell }) => (
+					<TextLink
+						to={"/matches/$steamId"}
+						params={{ steamId }}
+						search={setColumnFilter(search, "bucketName", cell.getValue())}
+						sx={{ color: stringToColour(cell.getValue() ?? "") }}
+					>
+						{toTitleCase(cell.getValue() ?? "")}
+					</TextLink>
+				),
 			}),
 			columnHelper.accessor("startTime", {
 				header: "Created On",
 				grow: false,
+				filterVariant: "datetime-range",
+				filterFn: (row, columnId, filterValue) => {
+					const [start, end] = (filterValue ?? []) as [unknown, unknown];
+					const startMs = toMillis(start);
+					const endMs = toMillis(end);
+
+					if (startMs === undefined && endMs === undefined) {
+						return true;
+					}
+
+					const valueMs = timestampDate(row.getValue(columnId) as Timestamp).getTime();
+					if (Number.isNaN(valueMs)) {
+						return false;
+					}
+
+					if (startMs !== undefined && valueMs < startMs) {
+						return false;
+					}
+
+					return !(endMs !== undefined && valueMs > endMs);
+				},
 				Cell: ({ cell }) => (
 					<Tooltip
 						title={formatDistanceToNowStrict(timestampDate(cell.getValue() as Timestamp), {
@@ -186,6 +250,18 @@ function ProfileMatchesPage() {
 				enableSorting: false,
 				grow: true,
 				header: "Map",
+				filterVariant: "select",
+				filterSelectOptions: mapOptions,
+				Cell: ({ cell }) => (
+					<TextLink
+						to={"/matches/$steamId"}
+						params={{ steamId }}
+						search={setColumnFilter(search, "mapName", cell.getValue())}
+						sx={{ color: stringToColour(cell.getValue() ?? "") }}
+					>
+						{cell.getValue()}
+					</TextLink>
+				),
 			}),
 
 			columnHelper.accessor("scoreRed", {
@@ -216,7 +292,7 @@ function ProfileMatchesPage() {
 				},
 			}),
 		],
-		[search, steamId, serverList],
+		[search, steamId, serverList, bucketOptions, mapOptions],
 	);
 
 	const table = useMaterialReactTable({
@@ -232,7 +308,7 @@ function ProfileMatchesPage() {
 		state: {
 			isLoading,
 			showAlertBanner: isError,
-			columnFilters: search.columnFilters,
+			columnFilters,
 			sorting: search.sorting,
 			pagination: search.pagination,
 		},
