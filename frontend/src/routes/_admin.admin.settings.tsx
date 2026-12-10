@@ -658,11 +658,11 @@ function AdminSettings() {
 							</Grid>
 
 							<Grid size={{ xs: 12 }}>
-								<SubHeading>Enables the 1000 uncles speedruns tracking support.</SubHeading>
+								<SubHeading>Enables the 1000 Uncles Speedruns tracking support.</SubHeading>
 								<form.AppField
 									name={"general.speedrunsEnabled"}
 									children={(field) => {
-										return <field.CheckboxField label={"Enable Speedruns support"} />;
+										return <field.CheckboxField label={"Enable 1000 Uncles Speedruns support"} />;
 									}}
 								/>
 							</Grid>

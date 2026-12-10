@@ -20,7 +20,10 @@ import { overallTopN } from "../rpc/speedruns/v1/speedruns-SpeedrunsService_conn
 export const Route = createFileRoute("/_auth/speedruns/")({
 	component: SpeedrunsOverviewPage,
 	head: ({ match }) => ({
-		meta: match.context.meta({ title: "Top Speedruns", description: "Fastest recorded runs per map and mode." }),
+		meta: match.context.meta({
+			title: "1000 Uncles Speedruns",
+			description: "Fastest recorded runs per map and mode.",
+		}),
 	}),
 });
 
@@ -60,18 +63,18 @@ function SpeedrunsOverviewPage() {
 					<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
 						<EmojiEventsIcon />
 						<Typography variant="h4" sx={{ fontWeight: 700, color: "inherit" }}>
-							Top Speedruns
+							1000 Uncles Speedruns
 						</Typography>
 					</Stack>
 					<Typography variant="body2" sx={{ color: "rgba(255, 255, 255, 0.78)" }}>
-						Top {TOP_RUNS_PER_GROUP} runs for each map and mode
+						Fastest {TOP_RUNS_PER_GROUP} runs for each map and mode
 					</Typography>
 				</Stack>
 			</Paper>
 			{isLoading && <LoadingPlaceholder height={200} />}
 			{isError && <Alert severity="error">{error?.message ?? "Failed to load speedruns"}</Alert>}
 			{!isLoading && !isError && maps.length === 0 && (
-				<Alert severity="info">No speedruns have been recorded yet.</Alert>
+				<Alert severity="info">No 1000 Uncles runs have been recorded yet.</Alert>
 			)}
 			{!isLoading && !isError && maps.length > 0 && (
 				<Grid container spacing={2}>

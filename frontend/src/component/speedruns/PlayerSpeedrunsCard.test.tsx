@@ -47,7 +47,7 @@ describe("PlayerSpeedrunsCard", () => {
 
 		const html = render();
 
-		expect(html).toContain("Speedruns (4)");
+		expect(html).toContain("1000 Uncles Speedruns (4)");
 
 		const first = html.indexOf("1st (2)");
 		const second = html.indexOf("2nd (1)");

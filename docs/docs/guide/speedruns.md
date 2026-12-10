@@ -1,10 +1,10 @@
-# Speedruns
+# 1000 Uncles Speedruns
 
 Speedrun data is recorded automatically when demos are imported. Recording is
 off by default and opt-in **per server** in **Admin → Servers**:
 
-- **Speedruns Enabled** must be checked.
-- **Speedrun Category** must be set to a non-empty label for the server's mode,
+- **1KU Speedruns Enabled** must be checked.
+- **1KU Speedrun Category** must be set to a non-empty label for the server's mode,
   such as `24_40` for One Thousand Uncles. The label is stored as a snapshot on
   each recorded run, so later configuration changes do not rewrite history.
 
@@ -35,7 +35,7 @@ configured on the server is always saved with the run.
 
 ## Viewing speedruns
 
-The **Speedruns** page lists the fastest runs for every map, split by game
+The **1KU Speedruns** page (labelled **1000 Uncles Speedruns** in page titles) lists the fastest runs for every map, split by game
 mode (the category saved with each run). Each row shows the rank, the run
 time, the three highest scoring players and a link to the match the run was
 recorded from. A match contributes at most one run per side.
@@ -44,12 +44,12 @@ Selecting a map name opens that map's page with every recorded run for the
 map, split by mode. Both views are read through the
 `speedruns.v1.SpeedrunsService` API.
 
-The page is only visible when **Speedruns Enabled** is checked in the general
+The page is only visible when **Enable 1000 Uncles Speedruns support** is checked in the general
 site settings and the visitor has `PERMISSION_SPEEDRUN_READ`.
 
 ## Profile placements
 
-Player profiles carry a **Speedruns** card listing every map where the player
+Player profiles carry a **1000 Uncles Speedruns** card listing every map where the player
 holds a top three time, following the same layout as the awards card: one
 section per placing — 1st, then 2nd, then 3rd — with the winning tiles
 highlighted. Each tile shows the map (linked to its leaderboard), the mode, the

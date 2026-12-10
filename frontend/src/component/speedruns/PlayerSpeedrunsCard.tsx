@@ -74,7 +74,7 @@ export function PlayerSpeedrunsCard({ steamId }: { steamId: string }) {
 
 	return (
 		<ContainerWithHeader
-			title={`Speedruns${total > 0 ? ` (${total})` : ""}`}
+			title={`1000 Uncles Speedruns${total > 0 ? ` (${total})` : ""}`}
 			iconLeft={<EmojiEventsIcon />}
 			padding={2}
 		>
