@@ -9,11 +9,18 @@
 # the `language` matrix defined below to confirm you have the correct set of
 # supported CodeQL languages.
 #
+# Advanced setup: this workflow uploads its own analyses, so the repository must
+# NOT have CodeQL "Default setup" enabled (Settings -> Code security -> Code
+# scanning), otherwise GitHub rejects the upload with
+# "CodeQL analyses from advanced configurations cannot be processed when the default
+# setup is enabled".
 name: "CodeQL"
 
 on:
   push:
+    branches: [master]
   pull_request:
+    branches: [master]
   schedule:
     - cron: "42 6 * * 0"
 
