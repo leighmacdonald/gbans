@@ -41,6 +41,11 @@ jobs:
         working-directory: ./frontend
         run: pnpm exec biome ci .
 
+      - name: Setup just
+        uses: extractions/setup-just@v3
+        with:
+          just-version: "1.59.0"
+
       - name: TypeScript
         run: just typecheck-frontend
 
@@ -77,6 +82,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-go-
 
+      - name: Setup just
+        uses: extractions/setup-just@v3
+        with:
+          just-version: "1.59.0"
+
       - name: Build test database image
         run: just build-test-db
 
@@ -97,6 +107,11 @@ jobs:
           runtime: node
           working-directory: frontend
           require-lockfile: true
+
+      - name: Setup just
+        uses: extractions/setup-just@v3
+        with:
+          just-version: "1.59.0"
 
       - name: Frontend tests
         run: just test-frontend
