@@ -1,3 +1,4 @@
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import EditNotificationsIcon from "@mui/icons-material/EditNotifications";
 import InfoIcon from "@mui/icons-material/Info";
@@ -24,6 +25,7 @@ import { PersonCell } from "../component/PersonCell.tsx";
 import { PlayerMessageContext } from "../component/PlayerMessageContext.tsx";
 import { ReportStatusIcon } from "../component/ReportStatusIcon.tsx";
 import RouterLink from "../component/RouterLink.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import { createDefaultTableOptions } from "../component/table/options.ts";
 import { SortableTable } from "../component/table/SortableTable.tsx";
 import { useAppForm } from "../contexts/formContext.tsx";
@@ -140,6 +142,39 @@ function ReportCreate() {
 const columnHelper = createMRTColumnHelper<ReportWithAuthor>();
 const defaultOptions = createDefaultTableOptions<ReportWithAuthor>();
 
+const updatedCell = ({ cell }: CellProps<Timestamp | undefined>) => (
+	<Typography> {renderTimestamp(cell.getValue())}</Typography>
+);
+
+const statusCell = ({ cell }: CellProps<ReportStatus>) => (
+	<Stack direction={"row"} spacing={1}>
+		<ReportStatusIcon reportStatus={cell.getValue()} />
+		<Typography variant={"body1"}>{toTitleCase(ReportStatus[cell.getValue()])}</Typography>
+	</Stack>
+);
+
+const subjectCell = ({ row }: RowProps<ReportWithAuthor>) => (
+	<PersonCell
+		steamId={String(row.original.subject?.steamId)}
+		personaName={String(
+			emptyOrNullString(row.original.subject?.name)
+				? row.original.subject?.steamId.toString()
+				: row.original.subject?.name,
+		)}
+		avatarHash={String(row.original.subject?.avatarHash)}
+	/>
+);
+
+const viewCell = ({ cell }: CellProps<number>) => (
+	<ButtonGroup variant={"text"}>
+		<IconButtonLink color={"primary"} to={`/report/$reportId`} params={{ reportId: String(cell.getValue()) }}>
+			<Tooltip title={"View"}>
+				<VisibilityIcon />
+			</Tooltip>
+		</IconButtonLink>
+	</ButtonGroup>
+);
+
 const UserReportHistory = () => {
 	const { profile } = useAuth();
 	const { data, isLoading, isError } = useQuery(userReports, { steamId: profile.steamId });
@@ -149,9 +184,7 @@ const UserReportHistory = () => {
 			columnHelper.accessor("report.updatedOn", {
 				header: "Updated",
 				size: 120,
-				Cell: ({ cell }) => {
-					return <Typography> {renderTimestamp(cell.getValue())}</Typography>;
-				},
+				Cell: updatedCell,
 			}),
 			columnHelper.accessor("report.reportStatus", {
 				header: "Status",
@@ -164,14 +197,7 @@ const UserReportHistory = () => {
 				filterFn: (row, _, filterValue) => {
 					return filterValue.length === 0 || filterValue.includes(row.original.report?.reportStatus);
 				},
-				Cell: ({ cell }) => {
-					return (
-						<Stack direction={"row"} spacing={1}>
-							<ReportStatusIcon reportStatus={cell.getValue()} />
-							<Typography variant={"body1"}>{toTitleCase(ReportStatus[cell.getValue()])}</Typography>
-						</Stack>
-					);
-				},
+				Cell: statusCell,
 			}),
 			columnHelper.accessor("subject", {
 				header: "Player",
@@ -193,17 +219,7 @@ const UserReportHistory = () => {
 
 					return false;
 				},
-				Cell: ({ row }) => (
-					<PersonCell
-						steamId={String(row.original.subject?.steamId)}
-						personaName={String(
-							emptyOrNullString(row.original.subject?.name)
-								? row.original.subject?.steamId.toString()
-								: row.original.subject?.name,
-						)}
-						avatarHash={String(row.original.subject?.avatarHash)}
-					/>
-				),
+				Cell: subjectCell,
 			}),
 			columnHelper.accessor("report.reportId", {
 				header: "View",
@@ -212,19 +228,7 @@ const UserReportHistory = () => {
 				enableSorting: false,
 				size: 85,
 				grow: false,
-				Cell: ({ cell }) => (
-					<ButtonGroup variant={"text"}>
-						<IconButtonLink
-							color={"primary"}
-							to={`/report/$reportId`}
-							params={{ reportId: String(cell.getValue()) }}
-						>
-							<Tooltip title={"View"}>
-								<VisibilityIcon />
-							</Tooltip>
-						</IconButtonLink>
-					</ButtonGroup>
-				),
+				Cell: viewCell,
 			}),
 		];
 	}, []);

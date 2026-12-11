@@ -14,12 +14,26 @@ import type { Role, RoleUser } from "../../rpc/roles/v1/roles_pb.ts";
 import { roleUsers } from "../../rpc/roles/v1/roles-RolesService_connectquery.ts";
 import { AssignRolesModal } from "../modal/AssignRolesModal.tsx";
 import { RowActionContainer } from "../RowActionContainer.tsx";
+import type { CellProps } from "./cellRenderers";
 import { createDefaultTableOptions, makeRowActionsDefOptions } from "./options.ts";
 import { SortableTable } from "./SortableTable.tsx";
 import { TableCellString } from "./TableCellString.tsx";
 
 const columnHelper = createMRTColumnHelper<RoleUser>();
 const defaultOptions = createDefaultTableOptions<RoleUser>();
+
+const steamIdCell = ({ cell }: CellProps<string>) => <TableCellString>{cell.getValue()}</TableCellString>;
+
+const personaNameCell = ({ cell }: CellProps<string>) => <TableCellString>{cell.getValue()}</TableCellString>;
+
+const rolesCell = ({ cell }: CellProps<Role[]>) => (
+	<TableCellString>
+		{cell
+			.getValue()
+			.map((r) => r.roleName)
+			.join(", ")}
+	</TableCellString>
+);
 
 export const RoleUsersTable = () => {
 	const { sendFlash } = useUserFlashCtx();
@@ -65,13 +79,13 @@ export const RoleUsersTable = () => {
 				grow: false,
 				size: 180,
 				enableColumnFilter: true,
-				Cell: ({ cell }) => <TableCellString>{cell.getValue()}</TableCellString>,
+				Cell: steamIdCell,
 			}),
 			columnHelper.accessor("personaName", {
 				header: "Persona Name",
 				grow: true,
 				enableColumnFilter: true,
-				Cell: ({ cell }) => <TableCellString>{cell.getValue()}</TableCellString>,
+				Cell: personaNameCell,
 			}),
 			columnHelper.accessor("roles", {
 				header: "Roles",
@@ -87,9 +101,7 @@ export const RoleUsersTable = () => {
 					const names = (row.getValue("roles") as Role[]).map((r) => r.roleName);
 					return (value as string[]).some((n) => names.includes(n));
 				},
-				Cell: ({ cell }) => (
-					<TableCellString>{(cell.getValue() as Role[]).map((r) => r.roleName).join(", ")}</TableCellString>
-				),
+				Cell: rolesCell,
 			}),
 		],
 		[roleNameOptions],

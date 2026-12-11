@@ -15,9 +15,11 @@ import {
 } from "material-react-table";
 import prettyMilliseconds from "pretty-ms";
 import { useCallback, useMemo } from "react";
+import type z from "zod/v4";
 import { IconButtonLink } from "../component/IconButtonLink.tsx";
 import { RowActionContainer } from "../component/RowActionContainer.tsx";
 import { TextLink } from "../component/TextLink.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import {
 	createDefaultTableOptions,
 	filterValue,
@@ -43,6 +45,61 @@ import { dateToTimestamp, renderTimestamp } from "../util/time.ts";
 const validateSearch = makeSchemaState("startTime");
 const columnHelper = createMRTColumnHelper<MatchOverview>();
 const defaultOptions = createDefaultTableOptions<MatchOverview>();
+
+const statsBucketCell = (
+	search: z.infer<typeof validateSearch>,
+	{ row, cell }: CellProps<string> & RowProps<MatchOverview>,
+) => (
+	<TextLink
+		to={"/matches"}
+		search={setColumnFilter(search, "statsBucketName", row.original.statsBucketId)}
+		sx={{ color: stringToColour(cell.getValue() ?? "") }}
+	>
+		{toTitleCase(cell.getValue())}
+	</TextLink>
+);
+
+const startTimeCell = ({ cell }: CellProps<Timestamp>) => (
+	<Tooltip
+		title={formatDistanceToNowStrict(timestampDate(cell.getValue() as Timestamp), {
+			addSuffix: true,
+		})}
+	>
+		<Typography>{renderTimestamp(cell.getValue())}</Typography>
+	</Tooltip>
+);
+
+const serverCell = (
+	search: z.infer<typeof validateSearch>,
+	{ row, cell }: CellProps<number> & RowProps<MatchOverview>,
+) => (
+	<Tooltip title={row.original.serverNameShort}>
+		<TextLink
+			to={"/matches"}
+			search={setColumnFilter(search, "serverId", [cell.getValue()])}
+			sx={{ color: stringToColour(row.original.serverName ?? "") }}
+		>
+			{row.original.serverName}
+		</TextLink>
+	</Tooltip>
+);
+
+const mapCell = (
+	search: z.infer<typeof validateSearch>,
+	{ row, cell }: CellProps<string> & RowProps<MatchOverview>,
+) => (
+	<TextLink
+		to={"/matches"}
+		search={setColumnFilter(search, "map.name", row.original.map?.mapId)}
+		sx={{ color: stringToColour(String(cell.getValue() ?? "")) }}
+	>
+		{cell.getValue()}
+	</TextLink>
+);
+
+const durationCell = ({ cell }: CellProps<number>) => (
+	<Typography>{prettyMilliseconds(Number(cell.getValue()))}</Typography>
+);
 const defaultValues = makeSchemaDefaults({ defaultColumn: "startTime" });
 
 export const Route = createFileRoute("/_auth/matches/")({
@@ -164,29 +221,13 @@ function MatchesIndexPage() {
 				})),
 				grow: false,
 				header: "Bucket",
-				Cell: ({ row, cell }) => (
-					<TextLink
-						to={"/matches"}
-						search={setColumnFilter(search, "statsBucketName", row.original.statsBucketId)}
-						sx={{ color: stringToColour(cell.getValue() ?? "") }}
-					>
-						{toTitleCase(cell.getValue())}
-					</TextLink>
-				),
+				Cell: statsBucketCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("startTime", {
 				header: "Start Time",
 				filterVariant: "datetime-range",
 				grow: false,
-				Cell: ({ cell }) => (
-					<Tooltip
-						title={formatDistanceToNowStrict(timestampDate(cell.getValue() as Timestamp), {
-							addSuffix: true,
-						})}
-					>
-						<Typography>{renderTimestamp(cell.getValue())}</Typography>
-					</Tooltip>
-				),
+				Cell: startTimeCell,
 			}),
 
 			columnHelper.accessor("serverId", {
@@ -199,17 +240,7 @@ function MatchesIndexPage() {
 					label: server.serverNameLong,
 					value: server.serverId,
 				})),
-				Cell: ({ row, cell }) => (
-					<Tooltip title={row.original.serverNameShort}>
-						<TextLink
-							to={"/matches"}
-							search={setColumnFilter(search, "serverId", [cell.getValue()])}
-							sx={{ color: stringToColour(row.original.serverName ?? "") }}
-						>
-							{row.original.serverName}
-						</TextLink>
-					</Tooltip>
-				),
+				Cell: serverCell.bind(undefined, search),
 			}),
 
 			columnHelper.accessor("map.name", {
@@ -222,15 +253,7 @@ function MatchesIndexPage() {
 					label: map.name,
 					value: map.mapId,
 				})),
-				Cell: ({ row, cell }) => (
-					<TextLink
-						to={"/matches"}
-						search={setColumnFilter(search, "map.name", row.original.map?.mapId)}
-						sx={{ color: stringToColour(String(cell.getValue() ?? "")) }}
-					>
-						{cell.getValue()}
-					</TextLink>
-				),
+				Cell: mapCell.bind(undefined, search),
 			}),
 
 			columnHelper.accessor("duration", {
@@ -238,9 +261,7 @@ function MatchesIndexPage() {
 				enableSorting: false,
 				grow: false,
 				header: "Duration",
-				Cell: ({ cell }) => {
-					return <Typography>{prettyMilliseconds(Number(cell.getValue()))}</Typography>;
-				},
+				Cell: durationCell,
 			}),
 		],
 		[search, serverList, bucketList, mapSet],

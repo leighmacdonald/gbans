@@ -1,11 +1,11 @@
 packages:
-  - .
+    - .
 
 allowBuilds:
-  '@sentry/cli': true
-  '@swc/core': true
-  es5-ext: true
-  esbuild: true
-  pnpm: true
+    "@sentry/cli": true
+    "@swc/core": true
+    es5-ext: true
+    esbuild: true
+    pnpm: true
 
 minimumReleaseAge: 0

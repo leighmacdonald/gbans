@@ -34,6 +34,7 @@ import z from "zod/v4";
 import { CompactNumber } from "../component/CompactNumber.tsx";
 import { ErrorDetails } from "../component/ErrorDetails.tsx";
 import { PersonCell } from "../component/PersonCell.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import {
 	createDefaultTableOptions,
 	makeSchemaDefaults,
@@ -97,6 +98,30 @@ type StatRow = VariantStats | OverallStats;
 
 const columnHelper = createMRTColumnHelper<StatRow>();
 const defaultOptions = createDefaultTableOptions<StatRow>();
+
+const rankCell = ({ cell }: CellProps<number>) => <Typography> #{cell.getValue()}</Typography>;
+
+const playerCell = ({ row }: RowProps<StatRow>) => (
+	<PersonCell
+		avatarHash={row.original.player?.avatarHash ?? ""}
+		personaName={row.original.player?.name ?? row.original.player?.steamId ?? ""}
+		steamId={row.original.player?.steamId ?? ""}
+	/>
+);
+
+const compactCell = ({ cell }: CellProps) => <CompactNumber value={cell.getValue()} />;
+
+const headshotsCell = ({ row }: RowProps<StatRow>) => (
+	<Typography>
+		<CompactNumber value={row.original.headshots} /> (<CompactNumber value={row.original.headshotKills} />)
+	</Typography>
+);
+
+const backstabsCell = ({ row }: RowProps<StatRow>) => (
+	<Typography>
+		<CompactNumber value={row.original.backstabs} /> (<CompactNumber value={row.original.backstabKills} />)
+	</Typography>
+);
 
 function StatsComponent() {
 	const search = Route.useSearch();
@@ -520,7 +545,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: true,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <Typography> #{cell.getValue()}</Typography>,
+				Cell: rankCell,
 			}),
 
 			columnHelper.accessor("player", {
@@ -530,13 +555,7 @@ function StatsComponent() {
 				enablePinning: true,
 				grow: false,
 
-				Cell: ({ row }) => (
-					<PersonCell
-						avatarHash={row.original.player?.avatarHash ?? ""}
-						personaName={row.original.player?.name ?? row.original.player?.steamId ?? ""}
-						steamId={row.original.player?.steamId ?? ""}
-					/>
-				),
+				Cell: playerCell,
 			}),
 
 			...(isOverall
@@ -548,7 +567,7 @@ function StatsComponent() {
 							grow: false,
 							enableSorting: false,
 							enableColumnFilter: false,
-							Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+							Cell: compactCell,
 						}),
 					]
 				: []),
@@ -559,7 +578,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 
 			columnHelper.accessor("assists", {
@@ -568,7 +587,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 
 			columnHelper.accessor("deaths", {
@@ -577,7 +596,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("damage", {
 				header: "Damage",
@@ -585,7 +604,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("damageTaken", {
 				header: "DT",
@@ -593,7 +612,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("healing", {
 				header: "Healing",
@@ -601,7 +620,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("dominations", {
 				header: "Doms",
@@ -609,7 +628,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("dominated", {
 				header: "Domd",
@@ -617,7 +636,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("airshots", {
 				header: "Airshots",
@@ -625,7 +644,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("headshots", {
 				header: "HS (K)",
@@ -633,12 +652,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ row }) => (
-					<Typography>
-						<CompactNumber value={row.original.headshots} /> (
-						<CompactNumber value={row.original.headshotKills} />)
-					</Typography>
-				),
+				Cell: headshotsCell,
 			}),
 			columnHelper.accessor("backstabs", {
 				header: "BS (K)",
@@ -646,12 +660,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ row }) => (
-					<Typography>
-						<CompactNumber value={row.original.backstabs} /> (
-						<CompactNumber value={row.original.backstabKills} />)
-					</Typography>
-				),
+				Cell: backstabsCell,
 			}),
 
 			columnHelper.accessor("wasHeadshot", {
@@ -660,7 +669,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("wasBackstabbed", {
 				header: "Was BS",
@@ -668,7 +677,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("drops", {
 				header: "Drops",
@@ -676,7 +685,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 
 			columnHelper.accessor("nearFullChargeDeath", {
@@ -685,7 +694,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("chargesUber", {
 				header: "Ubers",
@@ -693,7 +702,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("chargesKritz", {
 				header: "Kritz",
@@ -701,7 +710,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("chargesVacc", {
 				header: "Vacc",
@@ -709,7 +718,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("chargesQuickfix", {
 				header: "Qf",
@@ -717,7 +726,7 @@ function StatsComponent() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 		];
 	}, [search.variant]);

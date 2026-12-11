@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import type { PersonDisplay } from "../../rpc/person/v1/person_core_pb";
 import { formatMatchClock } from "../../util/time.ts";
 import { PersonCell } from "../PersonCell";
+import type { CellProps } from "../table/cellRenderers";
 import { shortHeader } from "../table/columnHeaders";
 import { createDefaultTableOptions } from "../table/options";
 import { SortableTable } from "../table/SortableTable";
@@ -30,6 +31,19 @@ const ActorCell = ({ steamId, players }: { steamId: string; players: Record<stri
 	return <PersonCell steamId={p.steamId} avatarHash={p.avatarHash} personaName={p.name} />;
 };
 
+const eventTypeCell = ({ cell }: CellProps<string>) => humanizeEventType(cell.getValue());
+
+const roundCell = ({ cell }: CellProps<number>) => {
+	const round = cell.getValue();
+	return round > 0 ? round : "—";
+};
+
+const matchClockCell = ({ cell }: CellProps<number>) => formatMatchClock(cell.getValue());
+
+const actorCell = (players: Record<string, PersonDisplay>, { cell }: CellProps<string>) => (
+	<ActorCell steamId={cell.getValue()} players={players} />
+);
+
 export const EventFeedTable = ({
 	events,
 	players,
@@ -44,32 +58,29 @@ export const EventFeedTable = ({
 				size: 150,
 				grow: false,
 				filterVariant: "select",
-				Cell: ({ cell }) => humanizeEventType(cell.getValue<string>()),
+				Cell: eventTypeCell,
 			}),
 			eventColumnHelper.accessor("round", {
 				...shortHeader("Round", "Round number"),
 				size: 70,
 				grow: false,
-				Cell: ({ cell }) => {
-					const round = cell.getValue<number>();
-					return round > 0 ? round : "—";
-				},
+				Cell: roundCell,
 			}),
 			eventColumnHelper.accessor("ticksSinceStart", {
 				...shortHeader("Time", "Match time of the event"),
 				size: 80,
 				grow: false,
-				Cell: ({ cell }) => formatMatchClock(cell.getValue<number>()),
+				Cell: matchClockCell,
 			}),
 			eventColumnHelper.accessor("actorSteamId", {
 				...shortHeader("Actor", "Primary actor"),
 				grow: true,
-				Cell: ({ cell }) => <ActorCell steamId={cell.getValue<string>()} players={players} />,
+				Cell: actorCell.bind(undefined, players),
 			}),
 			eventColumnHelper.accessor("targetSteamId", {
 				...shortHeader("Target", "Primary target"),
 				grow: true,
-				Cell: ({ cell }) => <ActorCell steamId={cell.getValue<string>()} players={players} />,
+				Cell: actorCell.bind(undefined, players),
 			}),
 			eventColumnHelper.accessor("summary", {
 				...shortHeader("Details", "Event details"),

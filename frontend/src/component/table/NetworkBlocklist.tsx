@@ -1,3 +1,4 @@
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import NiceModal, { useModal } from "@ebay/nice-modal-react";
 import AddIcon from "@mui/icons-material/Add";
@@ -8,7 +9,7 @@ import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
 import { useQueryClient } from "@tanstack/react-query";
 import { createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
-import { useCallback, useMemo } from "react";
+import { type ReactNode, useCallback, useMemo } from "react";
 import { useUserFlashCtx } from "../../hooks/useUserFlashCtx";
 import type { CIDRBlockSource } from "../../rpc/blocklist/v1/blocklist_pb";
 import {
@@ -20,11 +21,20 @@ import { renderTimestamp } from "../../util/time";
 import { CIDRBlockEditorModal } from "../modal/CIDRBlockEditorModal";
 import { ConfirmationModal } from "../modal/ConfirmationModal";
 import { BoolCell } from "./BoolCell";
+import type { CellProps } from "./cellRenderers";
 import { createDefaultTableOptions } from "./options";
 import { SortableTable } from "./SortableTable";
 
 const columnHelper = createMRTColumnHelper<CIDRBlockSource>();
 const defaultOptions = createDefaultTableOptions<CIDRBlockSource>();
+
+const urlCell = ({ cell, renderedCellValue }: CellProps<string> & { renderedCellValue: ReactNode }) => (
+	<Link href={cell.getValue()}>{renderedCellValue}</Link>
+);
+
+const enabledCell = ({ cell }: CellProps<boolean>) => <BoolCell enabled={cell.getValue()} />;
+
+const updatedCell = ({ cell }: CellProps<Timestamp>) => renderTimestamp(cell.getValue());
 
 export const NetworkBlocklist = () => {
 	const { sendFlash, sendError } = useUserFlashCtx();
@@ -91,18 +101,18 @@ export const NetworkBlocklist = () => {
 			columnHelper.accessor("url", {
 				header: "URL",
 				grow: true,
-				Cell: ({ cell, renderedCellValue }) => <Link href={cell.getValue()}>{renderedCellValue}</Link>,
+				Cell: urlCell,
 			}),
 			columnHelper.accessor("enabled", {
 				header: "Enabled",
 				grow: false,
 				filterVariant: "checkbox",
-				Cell: ({ cell }) => <BoolCell enabled={cell.getValue()} />,
+				Cell: enabledCell,
 			}),
 			columnHelper.accessor("createdOn", {
 				header: "Updated",
 				grow: false,
-				Cell: ({ cell }) => renderTimestamp(cell.getValue()),
+				Cell: updatedCell,
 			}),
 		],
 		[],

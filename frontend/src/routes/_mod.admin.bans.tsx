@@ -10,7 +10,6 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import Grid from "@mui/material/Grid";
 import IconButton from "@mui/material/IconButton";
 import Switch from "@mui/material/Switch";
-import { useTheme } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { useQueryClient } from "@tanstack/react-query";
@@ -28,11 +27,11 @@ import z from "zod/v4";
 import { BanCreateModal } from "../component/modal/BanCreateModal.tsx";
 import { BanEditModal } from "../component/modal/BanEditModal.tsx";
 import { UnbanModal } from "../component/modal/UnbanModal.tsx";
-import { PersonCell } from "../component/PersonCell.tsx";
-import RouterLink from "../component/RouterLink.tsx";
 import { RowActionContainer } from "../component/RowActionContainer.tsx";
 import { TextLink } from "../component/TextLink.tsx";
 import { BoolCell } from "../component/table/BoolCell.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
+import { FilteredPlayerCell } from "../component/table/FilteredPlayerCell.tsx";
 import {
 	createDefaultTableOptions,
 	makeRowActionsDefOptions,
@@ -55,6 +54,89 @@ import { emptyOrNullString } from "../util/types.ts";
 
 const columnHelper = createMRTColumnHelper<Ban>();
 const defaultOptions = createDefaultTableOptions<Ban>();
+
+const banIdCell = ({ cell }: CellProps<bigint>) => (
+	<TextLink to={`/ban/$banId`} params={{ banId: String(cell.getValue()) }}>
+		{`#${cell.getValue()}`}
+	</TextLink>
+);
+
+const sourceCell = (search: Parameters<typeof setColumnFilter>[0], { row }: RowProps<Ban>) => (
+	<FilteredPlayerCell
+		to={Route.fullPath}
+		filterId={"sourceId"}
+		filterValue={row.original.sourceId}
+		steamId={String(row.original.sourceId)}
+		personaName={row.original.sourcePersonaName}
+		avatarHash={row.original.sourceAvatarHash}
+		label={row.original.sourcePersonaName ?? String(row.original.sourceId)}
+		search={search}
+	/>
+);
+
+const targetCell = (search: Parameters<typeof setColumnFilter>[0], { row }: RowProps<Ban>) => (
+	<FilteredPlayerCell
+		to={Route.fullPath}
+		filterId={"targetId"}
+		filterValue={row.original.targetId}
+		steamId={String(row.original.targetId)}
+		personaName={row.original.targetPersonaName}
+		avatarHash={row.original.targetAvatarHash}
+		label={
+			!emptyOrNullString(row.original.targetPersonaName)
+				? row.original.targetPersonaName
+				: String(row.original.targetId)
+		}
+		search={search}
+	/>
+);
+
+const reasonCell = (search: Parameters<typeof setColumnFilter>[0], { cell }: CellProps<BanReason>) => (
+	<TextLink to={Route.fullPath} search={setColumnFilter(search, "reason", [cell.getValue()])}>
+		{toTitleCase(BanReason[cell.getValue()])}
+	</TextLink>
+);
+
+const createdCell = ({ cell }: CellProps<Timestamp | undefined>) => (
+	<Tooltip
+		title={formatDistanceToNowStrict(timestampDate(cell.getValue() as Timestamp), {
+			addSuffix: true,
+		})}
+	>
+		<Typography>{renderTimestamp(cell.getValue())}</Typography>
+	</Tooltip>
+);
+
+const durationCell = ({ row }: RowProps<Ban>) => {
+	if (typeof row.original === "undefined") {
+		return "";
+	}
+
+	if (
+		isPermanentBan(
+			timestampDate(row.original.createdOn as Timestamp),
+			timestampDate(row.original.validUntil as Timestamp),
+		)
+	) {
+		return "Permanent";
+	}
+
+	return (
+		<TableCellRelativeDateField
+			date={timestampDate(row.original.createdOn as Timestamp)}
+			compareDate={timestampDate(row.original.validUntil as Timestamp)}
+		/>
+	);
+};
+
+const boolValueCell = ({ cell }: CellProps<boolean>) => <BoolCell enabled={cell.getValue()} />;
+
+const reportCell = ({ cell }: CellProps<bigint>) =>
+	Boolean(cell.getValue()) && (
+		<TextLink to={`/report/$reportId`} params={{ reportId: String(cell.getValue()) }}>
+			{`#${cell.getValue()}`}
+		</TextLink>
+	);
 const defaultValues = makeSchemaDefaults({ defaultColumn: "banId" });
 const validateSearch = makeSchemaState("banId").extend({ deleted: z.boolean().default(false) });
 
@@ -72,7 +154,6 @@ export const Route = createFileRoute("/_mod/admin/bans")({
 function AdminBans() {
 	const queryClient = useQueryClient();
 	const search = Route.useSearch();
-	const theme = useTheme();
 	const { sendFlash } = useUserFlashCtx();
 	const navigate = useNavigate();
 
@@ -184,11 +265,7 @@ function AdminBans() {
 			columnHelper.accessor("banId", {
 				grow: false,
 				header: "Ban ID",
-				Cell: ({ cell }) => (
-					<TextLink to={`/ban/$banId`} params={{ banId: String(cell.getValue()) }}>
-						{`#${cell.getValue()}`}
-					</TextLink>
-				),
+				Cell: banIdCell,
 			}),
 			columnHelper.accessor("sourceId", {
 				header: "Author",
@@ -209,28 +286,7 @@ function AdminBans() {
 
 					return false;
 				},
-				Cell: ({ row }) => {
-					return (
-						<PersonCell
-							steamId={row.original.sourceId}
-							personaName={row.original.sourcePersonaName}
-							avatarHash={row.original.sourceAvatarHash}
-						>
-							<RouterLink
-								style={{
-									color:
-										theme.palette.mode === "dark"
-											? theme.palette.primary.light
-											: theme.palette.primary.dark,
-								}}
-								to={Route.fullPath}
-								search={setColumnFilter(search, "sourceId", row.original.sourceId)}
-							>
-								{row.original.sourcePersonaName ?? row.original.sourceId}
-							</RouterLink>
-						</PersonCell>
-					);
-				},
+				Cell: sourceCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("targetId", {
 				header: "Subject",
@@ -252,28 +308,7 @@ function AdminBans() {
 
 					return false;
 				},
-				Cell: ({ row }) => (
-					<PersonCell
-						steamId={row.original.targetId}
-						personaName={row.original.targetPersonaName}
-						avatarHash={row.original.targetAvatarHash}
-					>
-						<RouterLink
-							style={{
-								color:
-									theme.palette.mode === "dark"
-										? theme.palette.primary.light
-										: theme.palette.primary.dark,
-							}}
-							to={Route.fullPath}
-							search={setColumnFilter(search, "targetId", row.original.targetId)}
-						>
-							{!emptyOrNullString(row.original.targetPersonaName)
-								? row.original.targetPersonaName
-								: row.original.targetId}
-						</RouterLink>
-					</PersonCell>
-				),
+				Cell: targetCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("cidr", {
 				enableColumnFilter: true,
@@ -294,46 +329,20 @@ function AdminBans() {
 				filterFn: (row, _, filterValue) => {
 					return filterValue.length === 0 || filterValue.includes(row.original.reason);
 				},
-				Cell: ({ cell }) => (
-					<TextLink to={Route.fullPath} search={setColumnFilter(search, "reason", [cell.getValue()])}>
-						{toTitleCase(BanReason[cell.getValue()])}
-					</TextLink>
-				),
+				Cell: reasonCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("createdOn", {
 				header: "Created",
 				filterVariant: "date-range",
 				grow: false,
-				Cell: ({ cell }) => (
-					<Tooltip
-						title={formatDistanceToNowStrict(timestampDate(cell.getValue() as Timestamp), {
-							addSuffix: true,
-						})}
-					>
-						<Typography>{renderTimestamp(cell.getValue())}</Typography>
-					</Tooltip>
-				),
+				Cell: createdCell,
 			}),
 			columnHelper.accessor("validUntil", {
 				header: "Duration",
 				enableColumnFilter: false,
 				grow: false,
 				filterVariant: "date-range",
-				Cell: ({ row }) => {
-					return typeof row.original === "undefined" ? (
-						""
-					) : isPermanentBan(
-							timestampDate(row.original.createdOn as Timestamp),
-							timestampDate(row.original.validUntil as Timestamp),
-						) ? (
-						"Permanent"
-					) : (
-						<TableCellRelativeDateField
-							date={timestampDate(row.original.createdOn as Timestamp)}
-							compareDate={timestampDate(row.original.validUntil as Timestamp)}
-						/>
-					);
-				},
+				Cell: durationCell,
 			}),
 			columnHelper.accessor("evadeOk", {
 				meta: {
@@ -343,7 +352,7 @@ function AdminBans() {
 				grow: false,
 				filterVariant: "checkbox",
 				header: "Evade",
-				Cell: ({ cell }) => <BoolCell enabled={cell.getValue()} />,
+				Cell: boolValueCell,
 			}),
 			columnHelper.accessor("deleted", {
 				enableColumnFilter: false,
@@ -351,21 +360,16 @@ function AdminBans() {
 				filterVariant: "checkbox",
 				meta: { tooltip: "Deleted / Expired Bans" },
 				header: "Expired",
-				Cell: ({ cell }) => <BoolCell enabled={cell.getValue()} />,
+				Cell: boolValueCell,
 			}),
 			columnHelper.accessor("reportId", {
 				header: "Report",
 				grow: false,
 				meta: { tooltip: "Linked report" },
-				Cell: ({ cell }) =>
-					Boolean(cell.getValue()) && (
-						<TextLink to={`/report/$reportId`} params={{ reportId: String(cell.getValue()) }}>
-							{`#${cell.getValue()}`}
-						</TextLink>
-					),
+				Cell: reportCell,
 			}),
 		],
-		[search, theme],
+		[search],
 	);
 
 	const table = useMaterialReactTable({

@@ -1,3 +1,4 @@
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { createConnectQueryKey, useMutation, useQuery, useTransport } from "@connectrpc/connect-query";
 import NiceModal from "@ebay/nice-modal-react";
 import AddIcon from "@mui/icons-material/Add";
@@ -31,6 +32,23 @@ import { enumValues } from "../util/lists";
 import { renderTimestampDateTime } from "../util/time";
 
 const columnHelper = createMRTColumnHelper<Role>();
+
+const permissionsCell = ({ cell }: CellProps<Permission[]>) => (
+	<Typography>
+		{cell
+			.getValue()
+			.map((p) => Permission[p])
+			.join(", ")}
+	</Typography>
+);
+
+const createdOnCell = ({ cell }: CellProps<Timestamp>) => (
+	<Typography>{renderTimestampDateTime(cell.getValue())}</Typography>
+);
+
+const updatedOnCell = ({ cell }: CellProps<Timestamp>) => (
+	<Typography>{renderTimestampDateTime(cell.getValue())}</Typography>
+);
 const defaultOptions = createDefaultTableOptions<Role>();
 
 export const Route = createFileRoute("/_admin/admin/roles")({
@@ -80,26 +98,19 @@ function AdminRoles() {
 					const permissions = row.getValue("permissions") as number[];
 					return (value as number[]).filter((s) => permissions.includes(s)).length > 0;
 				},
-				Cell: ({ cell }) => (
-					<Typography>
-						{cell
-							.getValue()
-							.map((p) => Permission[p])
-							.join(", ")}
-					</Typography>
-				),
+				Cell: permissionsCell,
 			}),
 			columnHelper.accessor("createdOn", {
 				header: "Created On",
 				grow: false,
 				size: 120,
-				Cell: ({ cell }) => <Typography>{renderTimestampDateTime(cell.getValue())}</Typography>,
+				Cell: createdOnCell,
 			}),
 			columnHelper.accessor("updatedOn", {
 				header: "Updated On",
 				grow: false,
 				size: 120,
-				Cell: ({ cell }) => <Typography>{renderTimestampDateTime(cell.getValue())}</Typography>,
+				Cell: updatedOnCell,
 			}),
 		];
 	}, []);

@@ -1,8 +1,7 @@
 import { create } from "@bufbuild/protobuf";
-import { timestampDate } from "@bufbuild/protobuf/wkt";
+import { type Timestamp, timestampDate } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
 import Grid from "@mui/material/Grid";
-import { useTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import {
@@ -13,9 +12,9 @@ import {
 	useMaterialReactTable,
 } from "material-react-table";
 import { useCallback, useMemo } from "react";
-import { PersonCell } from "../component/PersonCell.tsx";
-import RouterLink from "../component/RouterLink.tsx";
 import { BoolCell } from "../component/table/BoolCell.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
+import { FilteredPlayerCell } from "../component/table/FilteredPlayerCell.tsx";
 import {
 	createDefaultTableOptions,
 	filterValueBool,
@@ -24,7 +23,7 @@ import {
 	makeSchemaDefaults,
 	makeSchemaState,
 	type OnChangeFn,
-	setColumnFilter,
+	type setColumnFilter,
 	sortValueDefault,
 } from "../component/table/options.ts";
 import { SortableTable } from "../component/table/SortableTable.tsx";
@@ -40,6 +39,37 @@ const validateSearch = makeSchemaState("createdOn");
 const columnHelper = createMRTColumnHelper<Person>();
 const defaultOptions = createDefaultTableOptions<Person>();
 
+const steamIdCell = (search: Parameters<typeof setColumnFilter>[0], { row }: RowProps<Person>) => (
+	<FilteredPlayerCell
+		to={Route.fullPath}
+		filterId={"steamId"}
+		steamId={row.original.steamId}
+		personaName={row.original.personaName}
+		avatarHash={row.original.avatarHash}
+		label={!emptyOrNullString(row.original.personaName) ? row.original.personaName : row.original.steamId}
+		search={search}
+	/>
+);
+
+const visibilityCell = ({ cell }: CellProps<VisibilityState>) => (
+	<Typography variant={"body1"}>{cell.getValue() === VisibilityState.PUBLIC ? "Public" : "Private"}</Typography>
+);
+
+const vacBansCell = ({ cell }: CellProps<number>) => (
+	<Typography variant={"body1"}>{cell.getValue() > 0 ? cell.getValue() : ""}</Typography>
+);
+
+const communityBannedCell = ({ cell }: CellProps<boolean>) => <BoolCell enabled={cell.getValue()} />;
+
+const relativeDateCell = ({ cell }: CellProps<Timestamp | undefined>) => {
+	const value = cell.getValue();
+	if (!value || isEmptyDate(timestampDate(value))) {
+		return;
+	}
+
+	return <TableCellRelativeDateField date={timestampDate(value)} />;
+};
+
 export const Route = createFileRoute("/_mod/admin/people")({
 	component: AdminPeople,
 	validateSearch,
@@ -54,7 +84,6 @@ export const Route = createFileRoute("/_mod/admin/people")({
 function AdminPeople() {
 	const search = Route.useSearch();
 	const navigate = useNavigate();
-	const theme = useTheme();
 
 	const opts = useMemo(() => {
 		const sort = search.sorting ? sortValueDefault(search.sorting, "createdOn") : undefined;
@@ -142,81 +171,38 @@ function AdminPeople() {
 			columnHelper.accessor("steamId", {
 				header: "SteamID",
 				grow: true,
-				Cell: ({ row }) => {
-					return (
-						<PersonCell
-							steamId={row.original.steamId}
-							personaName={row.original.personaName}
-							avatarHash={row.original.avatarHash}
-						>
-							<RouterLink
-								style={{
-									color:
-										theme.palette.mode === "dark"
-											? theme.palette.primary.light
-											: theme.palette.primary.dark,
-								}}
-								to={Route.fullPath}
-								search={setColumnFilter(search, "steamId", row.original.steamId)}
-							>
-								{!emptyOrNullString(row.original.personaName)
-									? row.original.personaName
-									: row.original.steamId}
-							</RouterLink>
-						</PersonCell>
-					);
-				},
+				Cell: steamIdCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("visibilityState", {
 				header: "Visibility",
 				grow: false,
-				Cell: ({ cell }) => (
-					<Typography variant={"body1"}>
-						{cell.getValue() === VisibilityState.PUBLIC ? "Public" : "Private"}
-					</Typography>
-				),
+				Cell: visibilityCell,
 			}),
 			columnHelper.accessor("vacBans", {
 				header: "Vac Bans",
 				grow: false,
-				Cell: ({ cell }) => (
-					<Typography variant={"body1"}>{cell.getValue() > 0 ? cell.getValue() : ""}</Typography>
-				),
+				Cell: vacBansCell,
 			}),
 			columnHelper.accessor("communityBanned", {
 				header: "Comm Ban",
 				grow: false,
 				filterVariant: "checkbox",
-				Cell: ({ cell }) => <BoolCell enabled={cell.getValue()} />,
+				Cell: communityBannedCell,
 			}),
 
 			columnHelper.accessor("timeCreated", {
 				header: "Created",
 				grow: false,
-				Cell: ({ cell }) => {
-					const value = cell.getValue();
-					if (!value || isEmptyDate(timestampDate(value))) {
-						return;
-					}
-
-					return <TableCellRelativeDateField date={timestampDate(value)} />;
-				},
+				Cell: relativeDateCell,
 			}),
 
 			columnHelper.accessor("createdOn", {
 				header: "First Seen",
 				grow: false,
-				Cell: ({ cell }) => {
-					const value = cell.getValue();
-					if (!value || isEmptyDate(timestampDate(value))) {
-						return;
-					}
-
-					return <TableCellRelativeDateField date={timestampDate(value)} />;
-				},
+				Cell: relativeDateCell,
 			}),
 		];
-	}, [theme, search]);
+	}, [search]);
 
 	const table = useMaterialReactTable({
 		...defaultOptions,

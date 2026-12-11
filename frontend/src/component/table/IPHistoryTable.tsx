@@ -1,3 +1,4 @@
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
 import Typography from "@mui/material/Typography";
 import {
@@ -11,6 +12,7 @@ import { useMemo, useState } from "react";
 import type { PersonConnection } from "../../rpc/network/v1/network_pb.ts";
 import { queryConnections } from "../../rpc/network/v1/network-NetworkService_connectquery.ts";
 import { renderTimestamp } from "../../util/time.ts";
+import type { CellProps, RowProps } from "./cellRenderers";
 import { createDefaultTableOptions } from "./options.ts";
 import { SortableTable } from "./SortableTable.tsx";
 
@@ -18,6 +20,14 @@ import { SortableTable } from "./SortableTable.tsx";
 
 const columnHelper = createMRTColumnHelper<PersonConnection>();
 const defaultOptions = createDefaultTableOptions<PersonConnection>();
+
+const createdCell = ({ cell }: CellProps<Timestamp>) => <Typography>{renderTimestamp(cell.getValue())}</Typography>;
+
+const nameCell = ({ cell }: CellProps<string>) => <Typography>{cell.getValue()}</Typography>;
+
+const ipCell = ({ cell }: CellProps<string>) => <Typography>{cell.getValue()}</Typography>;
+
+const serverCell = ({ row }: RowProps<PersonConnection>) => <Typography>{row.original.serverNameShort}</Typography>;
 
 export const IPHistoryTable = ({ steamId }: { steamId: string }) => {
 	const [columnFilters, setColumnFilters] = useState<MRT_ColumnFiltersState>([]);
@@ -45,21 +55,21 @@ export const IPHistoryTable = ({ steamId }: { steamId: string }) => {
 			columnHelper.accessor("createdOn", {
 				header: "Created",
 				size: 120,
-				Cell: ({ cell }) => <Typography>{renderTimestamp(cell.getValue())}</Typography>,
+				Cell: createdCell,
 			}),
 			columnHelper.accessor("personaName", {
 				header: "Name",
-				Cell: ({ cell }) => <Typography>{cell.getValue()}</Typography>,
+				Cell: nameCell,
 			}),
 			columnHelper.accessor("ipAddr", {
 				header: "IP Address",
 				size: 120,
-				Cell: ({ cell }) => <Typography>{cell.getValue()}</Typography>,
+				Cell: ipCell,
 			}),
 			columnHelper.accessor("serverId", {
 				header: "Server",
 				size: 120,
-				Cell: ({ row }) => <Typography>{row.original.serverNameShort}</Typography>,
+				Cell: serverCell,
 			}),
 		];
 	}, []);

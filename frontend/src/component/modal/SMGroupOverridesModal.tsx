@@ -20,11 +20,10 @@ import { useUserFlashCtx } from "../../hooks/useUserFlashCtx.ts";
 import type { Group, GroupOverrides } from "../../rpc/sourcemod/v1/sourcemod_pb.ts";
 import { deleteGroupOverride, groupOverrides } from "../../rpc/sourcemod/v1/sourcemod-SourcemodService_connectquery.ts";
 import { logErr } from "../../util/errors.ts";
-import { renderTimestamp } from "../../util/time.ts";
 import { Heading } from "../Heading";
+import { stringCell, timestampCell } from "../table/cellRenderers.tsx";
 import { createDefaultTableOptions } from "../table/options.ts";
 import { SortableTable } from "../table/SortableTable.tsx";
-import { TableCellString } from "../table/TableCellString.tsx";
 import { ConfirmationModal } from "./ConfirmationModal.tsx";
 import { SMGroupOverrideEditorModal } from "./SMGroupOverrideEditorModal.tsx";
 
@@ -107,27 +106,27 @@ export const SMGroupOverridesModal = NiceModal.create(({ group }: { group: Group
 			columnHelper.accessor("name", {
 				header: "Name",
 				grow: true,
-				Cell: ({ cell }) => <TableCellString>{cell.getValue()}</TableCellString>,
+				Cell: stringCell,
 			}),
 			columnHelper.accessor("overrideType", {
 				header: "Type",
 				grow: false,
-				Cell: ({ cell }) => <TableCellString>{cell.getValue()}</TableCellString>,
+				Cell: stringCell,
 			}),
 			columnHelper.accessor("overrideAccess", {
 				header: "Access",
 				grow: false,
-				Cell: ({ cell }) => <TableCellString>{cell.getValue()}</TableCellString>,
+				Cell: stringCell,
 			}),
 			columnHelper.accessor("createdOn", {
 				header: "Created",
 				grow: false,
-				Cell: ({ cell }) => <TableCellString>{renderTimestamp(cell.getValue())}</TableCellString>,
+				Cell: timestampCell,
 			}),
 			columnHelper.accessor("updatedOn", {
 				header: "Updated",
 				grow: false,
-				Cell: ({ cell }) => <TableCellString>{renderTimestamp(cell.getValue())}</TableCellString>,
+				Cell: timestampCell,
 			}),
 		],
 		[],

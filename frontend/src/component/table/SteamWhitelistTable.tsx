@@ -1,3 +1,4 @@
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import NiceModal, { useModal } from "@ebay/nice-modal-react";
 import AddIcon from "@mui/icons-material/Add";
@@ -18,11 +19,22 @@ import { renderTimestamp } from "../../util/time";
 import { ConfirmationModal } from "../modal/ConfirmationModal";
 import { SteamWhitelistEditorModal } from "../modal/SteamWhitelistEditorModal";
 import { PersonCell } from "../PersonCell";
+import type { CellProps, RowProps } from "./cellRenderers";
 import { createDefaultTableOptions } from "./options";
 import { SortableTable } from "./SortableTable";
 
 const columnHelperSteam = createMRTColumnHelper<WhitelistSteam>();
 const defaultOptionsSteam = createDefaultTableOptions<WhitelistSteam>();
+
+const steamIdCell = ({ row }: RowProps<WhitelistSteam>) => (
+	<PersonCell
+		steamId={row.original.steamId}
+		avatarHash={row.original.avatarHash}
+		personaName={row.original.personaName}
+	/>
+);
+
+const updatedCell = ({ cell }: CellProps<Timestamp>) => renderTimestamp(cell.getValue());
 
 export const SteamWhitelistTable = () => {
 	const confirmModal = useModal(ConfirmationModal);
@@ -77,18 +89,12 @@ export const SteamWhitelistTable = () => {
 			columnHelperSteam.accessor("steamId", {
 				header: "Steam ID",
 				grow: true,
-				Cell: ({ row }) => (
-					<PersonCell
-						steamId={row.original.steamId}
-						avatarHash={row.original.avatarHash}
-						personaName={row.original.personaName}
-					/>
-				),
+				Cell: steamIdCell,
 			}),
 			columnHelperSteam.accessor("createdOn", {
 				header: "Updated",
 				grow: false,
-				Cell: ({ cell }) => renderTimestamp(cell.getValue()),
+				Cell: updatedCell,
 			}),
 		],
 		[],

@@ -1,4 +1,3 @@
-import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
 import NiceModal from "@ebay/nice-modal-react";
 import AddIcon from "@mui/icons-material/Add";
@@ -9,7 +8,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
 import { useCallback, useMemo } from "react";
 import { ContestEditor } from "../component/modal/ContestEditor.tsx";
-import { BoolCell } from "../component/table/BoolCell.tsx";
+import { boolTableCell, type CellProps, stringCell, timestampCell } from "../component/table/cellRenderers.tsx";
 import { createDefaultTableOptions } from "../component/table/options.ts";
 import { SortableTable } from "../component/table/SortableTable.tsx";
 import { TableCellString } from "../component/table/TableCellString.tsx";
@@ -17,10 +16,13 @@ import type { Contest } from "../rpc/contest/v1/contest_pb.ts";
 import { contests } from "../rpc/contest/v1/contest-Service_connectquery.ts";
 import { Permission } from "../rpc/roles/v1/roles_pb.ts";
 import { logErr } from "../util/errors.ts";
-import { renderTimestamp } from "../util/time.ts";
 
 const columnHelper = createMRTColumnHelper<Contest>();
 const defaultOptions = createDefaultTableOptions<Contest>();
+
+const permissionCell = ({ cell }: CellProps<Permission>) => (
+	<TableCellString>{Permission[cell.getValue()]}</TableCellString>
+);
 
 export const Route = createFileRoute("/_mod/admin/contests")({
 	component: AdminContests,
@@ -45,13 +47,13 @@ function AdminContests() {
 			columnHelper.accessor("title", {
 				header: "Title",
 				grow: true,
-				Cell: ({ cell }) => <TableCellString>{cell.getValue()}</TableCellString>,
+				Cell: stringCell,
 			}),
 			columnHelper.accessor("public", {
 				header: "Public",
 				grow: false,
 				filterVariant: "checkbox",
-				Cell: ({ cell }) => <BoolCell enabled={cell.getValue()} />,
+				Cell: boolTableCell,
 			}),
 
 			columnHelper.accessor("hideSubmissions", {
@@ -59,14 +61,14 @@ function AdminContests() {
 				header: "Hide Sub.",
 				enableColumnFilter: false,
 				grow: false,
-				Cell: ({ cell }) => <BoolCell enabled={cell.getValue()} />,
+				Cell: boolTableCell,
 			}),
 			columnHelper.accessor("voting", {
 				meta: { tooltip: "Is voting enabled on submissions" },
 				header: "Voting",
 				filterVariant: "checkbox",
 				grow: false,
-				Cell: ({ cell }) => <BoolCell enabled={cell.getValue()} />,
+				Cell: boolTableCell,
 			}),
 			columnHelper.accessor("downVotes", {
 				meta: {
@@ -76,40 +78,40 @@ function AdminContests() {
 				enableColumnFilter: false,
 				enableSorting: false,
 				grow: false,
-				Cell: ({ cell }) => <BoolCell enabled={cell.getValue()} />,
+				Cell: boolTableCell,
 			}),
 			columnHelper.accessor("maxSubmissions", {
 				meta: { tooltip: "Max number of submissions a single user can make" },
 				header: "Max Subs.",
 				grow: false,
-				Cell: ({ cell }) => <TableCellString>{cell.getValue()}</TableCellString>,
+				Cell: stringCell,
 			}),
 			columnHelper.accessor("requiredPermission", {
 				meta: { tooltip: "Permission required to participate" },
 				header: "Required Permission",
 				enableColumnFilter: false,
 				grow: false,
-				Cell: ({ cell }) => <TableCellString>{Permission[cell.getValue()]}</TableCellString>,
+				Cell: permissionCell,
 			}),
 			columnHelper.accessor("dateStart", {
 				meta: { tooltip: "Start date" },
 				header: "Starts",
 				filterVariant: "date",
 				grow: false,
-				Cell: ({ cell }) => <TableCellString>{renderTimestamp(cell.getValue() as Timestamp)}</TableCellString>,
+				Cell: timestampCell,
 			}),
 			columnHelper.accessor("dateEnd", {
 				meta: { tooltip: "End date" },
 				filterVariant: "date",
 				header: "Ends",
 				grow: false,
-				Cell: ({ cell }) => <TableCellString>{renderTimestamp(cell.getValue() as Timestamp)}</TableCellString>,
+				Cell: timestampCell,
 			}),
 			columnHelper.accessor("updatedOn", {
 				header: "Updated",
 				filterVariant: "date",
 				grow: false,
-				Cell: ({ cell }) => <TableCellString>{renderTimestamp(cell.getValue() as Timestamp)}</TableCellString>,
+				Cell: timestampCell,
 			}),
 		],
 		[],

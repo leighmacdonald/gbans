@@ -29,6 +29,7 @@ import { ContainerWithHeader } from "../component/ContainerWithHeader.tsx";
 import { Flag } from "../component/Flag.tsx";
 import { RangeSlider } from "../component/RangeSlider.tsx";
 import { ServerMarkers } from "../component/ServerMarkers.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import { createDefaultTableOptions } from "../component/table/options.ts";
 import { SortableTable } from "../component/table/SortableTable.tsx";
 import { UserPingRadius } from "../component/UserPingRadius.tsx";
@@ -38,7 +39,7 @@ import { useAuth } from "../hooks/useAuth.ts";
 import { useMapStateCtx } from "../hooks/useMapStateCtx.ts";
 import { useUserFlashCtx } from "../hooks/useUserFlashCtx.ts";
 import { Permission } from "../rpc/roles/v1/roles_pb.ts";
-import type { SafeServer } from "../rpc/servers/v1/servers_pb.ts";
+import type { SafeServer, STVServer } from "../rpc/servers/v1/servers_pb.ts";
 import { sTVServers, state } from "../rpc/servers/v1/servers-ServersService_connectquery.ts";
 import { tf2Fonts } from "../theme.ts";
 import { logErr } from "../util/errors.ts";
@@ -85,6 +86,95 @@ export const Route = createFileRoute("/_guest/servers")({
 const columnHelper = createMRTColumnHelper<SafeServer>();
 const defaultOptions = createDefaultTableOptions<SafeServer>();
 
+type ServerCellDeps = {
+	sendFlash: ReturnType<typeof useUserFlashCtx>["sendFlash"];
+	canWatchSTV: boolean;
+	stvByServer: Map<number, STVServer>;
+};
+
+const ccCell = ({ cell }: CellProps<string>) => <Flag countryCode={cell.getValue()} />;
+
+const nameCell = ({ cell }: CellProps<string>) => (
+	<Typography variant={"button"} sx={{ fontFamily: tf2Fonts }}>
+		{cell.getValue()}
+	</Typography>
+);
+
+const mapCell = ({ cell }: CellProps<string>) => (
+	<Typography variant={"body2"}>{cleanMapName(cell.getValue())}</Typography>
+);
+
+const playersCell = ({ row }: RowProps<SafeServer>) => (
+	<Typography
+		variant={"body2"}
+	>{`${row.original.players}/${Number(row.original.maxPlayers) > 0 ? row.original.maxPlayers : row.original.maxPlayers}`}</Typography>
+);
+
+const distanceCell = ({ cell }: CellProps<number>) => (
+	<Tooltip title={`Distance in hammer units: ${Math.round((cell.getValue() ?? 1) * 52.49)} khu`}>
+		<Typography variant={"caption"}>{`${cell.getValue().toFixed(0)}km`}</Typography>
+	</Tooltip>
+);
+
+const copyCell = ({ sendFlash }: ServerCellDeps, { row }: RowProps<SafeServer>) => (
+	<IconButton
+		color={"primary"}
+		aria-label={"Copy connect string to clipboard"}
+		onClick={() => {
+			navigator.clipboard
+				.writeText(`connect ${row.original.ip}:${row.original.port}`)
+				.then(() => {
+					sendFlash("success", "Copied address to clipboard");
+				})
+				.catch((e) => {
+					sendFlash("error", "Failed to copy address");
+					logErr(e);
+				});
+		}}
+	>
+		<ContentCopyIcon />
+	</IconButton>
+);
+
+const connectCell = ({ canWatchSTV, stvByServer }: ServerCellDeps, { row }: RowProps<SafeServer>) => {
+	const joinButton = (
+		<Button
+			fullWidth
+			endIcon={<ChevronRightIcon />}
+			component={Link}
+			href={steamConnectURL(row.original.ip, row.original.port)}
+			variant={"contained"}
+			sx={{ minWidth: 100 }}
+		>
+			Join
+		</Button>
+	);
+
+	const stv = canWatchSTV ? stvByServer.get(row.original.serverId) : undefined;
+	if (!stv) {
+		return joinButton;
+	}
+
+	return (
+		<Stack direction={"row"} spacing={1}>
+			{joinButton}
+			<Button
+				fullWidth
+				endIcon={<ChevronRightIcon />}
+				component={Link}
+				href={steamSTVConnectURL(stv.host, stv.port, stv.password)}
+				variant={"contained"}
+				color={"secondary"}
+				sx={{ minWidth: 100 }}
+			>
+				STV
+			</Button>
+		</Stack>
+	);
+};
+
+const connectSize = ({ canWatchSTV }: ServerCellDeps) => (canWatchSTV ? 220 : 125);
+
 // MapContainer only honours `center` on mount, so recenter explicitly when
 // the geoip position arrives.
 function RecenterMap() {
@@ -121,6 +211,11 @@ function Servers() {
 		[stvData],
 	);
 	const regions = uniqCI(["any", ...(data?.servers || []).map((value) => value.region)]);
+
+	const cellDeps: ServerCellDeps = useMemo(
+		() => ({ sendFlash, canWatchSTV, stvByServer }),
+		[sendFlash, canWatchSTV, stvByServer],
+	);
 
 	// Filter state lives in the URL so filtered views are shareable. Replace
 	// (rather than push) history entries so slider drags don't spam history.
@@ -242,30 +337,22 @@ function Servers() {
 				columnHelper.accessor("cc", {
 					header: "CC",
 					size: 40,
-					Cell: ({ cell }) => <Flag countryCode={cell.getValue()} />,
+					Cell: ccCell,
 				}),
 				columnHelper.accessor("name", {
 					header: "Server",
 					size: 450,
-					Cell: ({ cell }) => (
-						<Typography variant={"button"} sx={{ fontFamily: tf2Fonts }}>
-							{cell.getValue()}
-						</Typography>
-					),
+					Cell: nameCell,
 				}),
 				columnHelper.accessor("map", {
 					header: "Map",
 					size: 150,
-					Cell: ({ cell }) => <Typography variant={"body2"}>{cleanMapName(cell.getValue())}</Typography>,
+					Cell: mapCell,
 				}),
 				columnHelper.accessor("players", {
 					header: "Players",
 					size: 50,
-					Cell: ({ row }) => (
-						<Typography
-							variant={"body2"}
-						>{`${row.original.players}/${Number(row.original.maxPlayers) > 0 ? row.original.maxPlayers : row.original.maxPlayers}`}</Typography>
-					),
+					Cell: playersCell,
 				}),
 				columnHelper.accessor("distance", {
 					header: "Dist",
@@ -274,11 +361,7 @@ function Servers() {
 					meta: {
 						tooltip: "Approximate distance from you",
 					},
-					Cell: ({ cell }) => (
-						<Tooltip title={`Distance in hammer units: ${Math.round((cell.getValue() ?? 1) * 52.49)} khu`}>
-							<Typography variant={"caption"}>{`${cell.getValue().toFixed(0)}km`}</Typography>
-						</Tooltip>
-					),
+					Cell: distanceCell,
 				}),
 				columnHelper.display({
 					header: "Cp",
@@ -286,68 +369,15 @@ function Servers() {
 					meta: {
 						tooltip: "Copy to clipboard",
 					},
-					Cell: ({ row }) => (
-						<IconButton
-							color={"primary"}
-							aria-label={"Copy connect string to clipboard"}
-							onClick={() => {
-								navigator.clipboard
-									.writeText(`connect ${row.original.ip}:${row.original.port}`)
-									.then(() => {
-										sendFlash("success", "Copied address to clipboard");
-									})
-									.catch((e) => {
-										sendFlash("error", "Failed to copy address");
-										logErr(e);
-									});
-							}}
-						>
-							<ContentCopyIcon />
-						</IconButton>
-					),
+					Cell: copyCell.bind(undefined, cellDeps),
 				}),
 				columnHelper.display({
 					header: "Connect",
-					size: canWatchSTV ? 220 : 125,
-					Cell: ({ row }) => {
-						const joinButton = (
-							<Button
-								fullWidth
-								endIcon={<ChevronRightIcon />}
-								component={Link}
-								href={steamConnectURL(row.original.ip, row.original.port)}
-								variant={"contained"}
-								sx={{ minWidth: 100 }}
-							>
-								Join
-							</Button>
-						);
-
-						const stv = canWatchSTV ? stvByServer.get(row.original.serverId) : undefined;
-						if (!stv) {
-							return joinButton;
-						}
-
-						return (
-							<Stack direction={"row"} spacing={1}>
-								{joinButton}
-								<Button
-									fullWidth
-									endIcon={<ChevronRightIcon />}
-									component={Link}
-									href={steamSTVConnectURL(stv.host, stv.port, stv.password)}
-									variant={"contained"}
-									color={"secondary"}
-									sx={{ minWidth: 100 }}
-								>
-									STV
-								</Button>
-							</Stack>
-						);
-					},
+					size: connectSize(cellDeps),
+					Cell: connectCell.bind(undefined, cellDeps),
 				}),
 			].filter((f) => f) as Array<MRT_ColumnDef<SafeServer>>,
-		[canWatchSTV, sendFlash, stvByServer],
+		[cellDeps],
 	);
 	const table = useMaterialReactTable({
 		...defaultOptions,

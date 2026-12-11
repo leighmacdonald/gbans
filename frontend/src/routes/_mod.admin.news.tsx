@@ -19,6 +19,7 @@ import { ConfirmationModal } from "../component/modal/ConfirmationModal.tsx";
 import { NewsEditModal } from "../component/modal/NewsEditModal.tsx";
 import { RowActionContainer } from "../component/RowActionContainer.tsx";
 import { BoolCell } from "../component/table/BoolCell.tsx";
+import type { CellProps } from "../component/table/cellRenderers.tsx";
 import {
 	createDefaultTableOptions,
 	makeRowActionsDefOptions,
@@ -34,6 +35,8 @@ import { renderTimestamp } from "../util/time.ts";
 
 const columnHelper = createMRTColumnHelper<Article>();
 const defaultOptions = createDefaultTableOptions<Article>();
+
+const publishedCell = ({ cell }: CellProps<boolean>) => <BoolCell enabled={cell.getValue()} />;
 const defaultValues = makeSchemaDefaults({ defaultColumn: "newsId" });
 const validateSearch = makeSchemaState("newsId");
 
@@ -147,9 +150,7 @@ function AdminNews() {
 				filterVariant: "checkbox",
 				header: "Published",
 				grow: false,
-				Cell: ({ cell }) => {
-					return <BoolCell enabled={cell.getValue()} />;
-				},
+				Cell: publishedCell,
 			}),
 		];
 	}, []);

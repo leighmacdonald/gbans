@@ -11,6 +11,7 @@ import {
 import { useCallback, useMemo } from "react";
 import { CircleMarker, MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import { TextLink } from "../component/TextLink.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import {
 	createDefaultTableOptions,
 	makeSchemaDefaults,
@@ -50,6 +51,70 @@ L.Icon.Default.mergeOptions({
 
 const columnHelper = createMRTColumnHelper<PersonConnection>();
 const defaultOptions = createDefaultTableOptions<PersonConnection>();
+
+type IpSearch = Parameters<typeof setColumnFilter>[0];
+
+const serverCell = (search: IpSearch, { row, cell }: CellProps<number> & RowProps<PersonConnection>) => (
+	<Tooltip title={row.original.serverId}>
+		<TextLink
+			to={"/admin/network/playersbyip"}
+			search={setColumnFilter(search, "serverId", [cell.getValue()])}
+			sx={{ color: stringToColour(row.original.serverNameShort ?? "") }}
+		>
+			{row.original.serverNameShort}
+		</TextLink>
+	</Tooltip>
+);
+
+const createdCell = ({ cell }: CellProps<Timestamp | undefined>) => renderTimestamp(cell.getValue());
+
+const SteamIdCell = ({ search, cell }: { search: IpSearch; cell: CellProps<string>["cell"] }) => {
+	const theme = useTheme();
+	return (
+		<TextLink
+			color={theme.palette.mode === "dark" ? theme.palette.primary.light : theme.palette.primary.dark}
+			to={"/admin/network/playersbyip"}
+			search={setColumnFilter(search, "steamId", cell.getValue())}
+		>
+			{cell.getValue()}
+		</TextLink>
+	);
+};
+
+const steamIdCell = (search: IpSearch, { cell }: CellProps<string>) => <SteamIdCell search={search} cell={cell} />;
+
+const ipCell = (search: IpSearch, { cell }: CellProps<string>) => (
+	<TextLink to={"/admin/network/playersbyip"} search={setColumnFilter(search, "ipAddr", [cell.getValue()])}>
+		{cell.getValue()}
+	</TextLink>
+);
+
+const asNumCell = (search: IpSearch, { cell }: CellProps<number>) => (
+	<TextLink to={Route.fullPath} search={setColumnFilter(search, "asNum", cell.getValue())}>
+		{cell.getValue()}
+	</TextLink>
+);
+
+const asNameCell = (search: IpSearch, { cell }: CellProps<string>) => (
+	<TextLink to={Route.fullPath} search={setColumnFilter(search, "asName", cell.getValue())}>
+		{cell.getValue()}
+	</TextLink>
+);
+
+const countryCodeCell = (search: IpSearch, { cell }: CellProps<string>) => (
+	<TextLink to={Route.fullPath} search={setColumnFilter(search, "countryCode", cell.getValue())}>
+		{cell.getValue()}
+	</TextLink>
+);
+
+const cityNameCell = (search: IpSearch, { cell }: CellProps<string>) => (
+	<TextLink to={Route.fullPath} search={setColumnFilter(search, "cityName", cell.getValue())}>
+		{cell.getValue()}
+	</TextLink>
+);
+
+const locationCell = ({ row }: RowProps<PersonConnection>) =>
+	`${row.original.location?.latitude} / ${row.original.location?.longitude}`;
 const defaultValues = makeSchemaDefaults({ defaultColumn: "personConnectionId" });
 const validateSearch = makeSchemaState("personConnectionId");
 
@@ -68,7 +133,6 @@ function AdminNetworkPlayersByCIDR() {
 	const { data: serversList } = useQuery(servers);
 	const search = Route.useSearch();
 	const navigate = useNavigate();
-	const theme = useTheme();
 
 	const { data, isLoading, isError, isRefetching, error } = useQuery(queryConnections, {});
 	// {
@@ -150,17 +214,7 @@ function AdminNetworkPlayersByCIDR() {
 				filterFn: (row, _, filterValue) => {
 					return filterValue.length === 0 || filterValue.includes(row.original.serverId);
 				},
-				Cell: ({ row, cell }) => (
-					<Tooltip title={row.original.serverId}>
-						<TextLink
-							to={"/admin/network/playersbyip"}
-							search={setColumnFilter(search, "serverId", [cell.getValue()])}
-							sx={{ color: stringToColour(row.original.serverNameShort ?? "") }}
-						>
-							{row.original.serverNameShort}
-						</TextLink>
-					</Tooltip>
-				),
+				Cell: serverCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("createdOn", {
 				grow: false,
@@ -168,7 +222,7 @@ function AdminNetworkPlayersByCIDR() {
 				enableColumnFilter: false,
 				filterVariant: "date-range",
 				header: "Created",
-				Cell: ({ cell }) => renderTimestamp(cell.getValue()),
+				Cell: createdCell,
 			}),
 			columnHelper.accessor("personaName", {
 				header: "Name",
@@ -179,77 +233,46 @@ function AdminNetworkPlayersByCIDR() {
 				grow: false,
 				header: "Steam ID",
 				enableSorting: false,
-				Cell: ({ cell }) => (
-					<TextLink
-						color={theme.palette.mode === "dark" ? theme.palette.primary.light : theme.palette.primary.dark}
-						to={"/admin/network/playersbyip"}
-						search={setColumnFilter(search, "steamId", cell.getValue())}
-					>
-						{cell.getValue()}
-					</TextLink>
-				),
+				Cell: steamIdCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("ipAddr", {
 				grow: true,
 				header: "IP",
-				Cell: ({ cell }) => (
-					<TextLink
-						to={"/admin/network/playersbyip"}
-						search={setColumnFilter(search, "ipAddr", [cell.getValue()])}
-					>
-						{cell.getValue()}
-					</TextLink>
-				),
+				Cell: ipCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("asNum", {
 				id: "asNum",
 				header: "AS Num",
 				grow: false,
 				enableSorting: false,
-				Cell: ({ cell }) => (
-					<TextLink to={Route.fullPath} search={setColumnFilter(search, "asNum", cell.getValue())}>
-						{cell.getValue()}
-					</TextLink>
-				),
+				Cell: asNumCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("asName", {
 				header: "AS Name",
 				grow: true,
 				enableSorting: false,
-				Cell: ({ cell }) => (
-					<TextLink to={Route.fullPath} search={setColumnFilter(search, "asName", cell.getValue())}>
-						{cell.getValue()}
-					</TextLink>
-				),
+				Cell: asNameCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("countryCode", {
 				header: "Country",
 				grow: true,
 				enableSorting: false,
-				Cell: ({ cell }) => (
-					<TextLink to={Route.fullPath} search={setColumnFilter(search, "countryCode", cell.getValue())}>
-						{cell.getValue()}
-					</TextLink>
-				),
+				Cell: countryCodeCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("cityName", {
 				header: "City Name",
 				grow: true,
 				enableSorting: false,
-				Cell: ({ cell }) => (
-					<TextLink to={Route.fullPath} search={setColumnFilter(search, "cityName", cell.getValue())}>
-						{cell.getValue()}
-					</TextLink>
-				),
+				Cell: cityNameCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("location", {
 				header: "Lat Long",
 				grow: true,
 				enableSorting: false,
-				Cell: ({ row }) => `${row.original.location?.latitude} / ${row.original.location?.longitude}`,
+				Cell: locationCell,
 			}),
 		],
-		[search, theme, serversList?.servers],
+		[search, serversList?.servers],
 	);
 
 	const table = useMaterialReactTable({

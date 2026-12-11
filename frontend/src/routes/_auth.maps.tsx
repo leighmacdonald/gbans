@@ -1,4 +1,5 @@
 import { create } from "@bufbuild/protobuf";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
 import MapIcon from "@mui/icons-material/Map";
 import PageviewIcon from "@mui/icons-material/Pageview";
@@ -40,6 +41,7 @@ import {
 	mapStatsWindow,
 } from "../component/stats/mapStats.ts";
 import { TextLink } from "../component/TextLink.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import {
 	createDefaultTableOptions,
 	dateTimeColumnSize,
@@ -76,6 +78,28 @@ const validateSearch = z
 
 const columnHelper = createMRTColumnHelper<MapStat>();
 const defaultOptions = createDefaultTableOptions<MapStat>();
+
+const compactCell = ({ cell }: CellProps) => <CompactNumber value={cell.getValue()} />;
+
+const playtimeCell = ({ cell }: CellProps<number>) => <Typography>{formatPlaytimeHours(cell.getValue())}</Typography>;
+
+const firstPlayedCell = ({ cell }: CellProps<Timestamp>) => <Typography>{renderTimestamp(cell.getValue())}</Typography>;
+
+const lastPlayedCell = ({ cell }: CellProps<Timestamp>) => (
+	<Tooltip title={renderTimestampDateTime(cell.getValue())}>
+		<Typography>{renderTimestamp(cell.getValue())}</Typography>
+	</Tooltip>
+);
+
+const mapNameCell = (search: z.infer<typeof validateSearch>, { row, cell }: CellProps & RowProps<MapStat>) => (
+	<TextLink
+		to={"/matches"}
+		search={setColumnFilter(search, "map.name", row.original.mapId)}
+		sx={{ color: stringToColour(String(cell.getValue() ?? "")) }}
+	>
+		{cell.getValue()}
+	</TextLink>
+);
 
 export const Route = createFileRoute("/_auth/maps")({
 	component: MapsComponent,
@@ -238,138 +262,126 @@ function MapsComponent() {
 			columnHelper.accessor("mapName", {
 				header: "Map",
 				grow: true,
-				Cell: ({ row, cell }) => (
-					<TextLink
-						to={"/matches"}
-						search={setColumnFilter(search, "map.name", row.original.mapId)}
-						sx={{ color: stringToColour(String(cell.getValue() ?? "")) }}
-					>
-						{cell.getValue()}
-					</TextLink>
-				),
+				Cell: mapNameCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("matchesPlayed", {
 				header: "Matches",
 				size: 100,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("matchesDecided", {
 				header: "Decided",
 				size: 100,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("matchesDrawn", {
 				header: "Drawn",
 				size: 90,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("redWins", {
 				header: "Red Wins",
 				size: 100,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("bluWins", {
 				header: "Blu Wins",
 				size: 100,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("totalDurationMs", {
 				header: "Playtime",
 				size: 110,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <Typography>{formatPlaytimeHours(cell.getValue())}</Typography>,
+				Cell: playtimeCell,
 			}),
 			columnHelper.accessor("roundsPlayed", {
 				header: "Rounds",
 				size: 100,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("stalemateRounds", {
 				header: "Stalemates",
 				size: 100,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("uniquePlayers", {
 				header: "Players",
 				size: 100,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("playerAppearances", {
 				header: "Appearances",
 				size: 110,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("kills", {
 				header: "Kills",
 				size: 100,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("damage", {
 				header: "Damage",
 				size: 100,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("healing", {
 				header: "Healing",
 				size: 100,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("captures", {
 				header: "Captures",
 				size: 100,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("capturesBlocked", {
 				header: "Blocked Caps",
 				size: 110,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue()} />,
+				Cell: compactCell,
 			}),
 			columnHelper.accessor("firstPlayedAt", {
 				header: "First Played",
 				size: dateTimeColumnSize,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => <Typography>{renderTimestamp(cell.getValue())}</Typography>,
+				Cell: firstPlayedCell,
 			}),
 			columnHelper.accessor("lastPlayedAt", {
 				header: "Last Played",
 				size: dateTimeColumnSize,
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => (
-					<Tooltip title={renderTimestampDateTime(cell.getValue())}>
-						<Typography>{renderTimestamp(cell.getValue())}</Typography>
-					</Tooltip>
-				),
+				Cell: lastPlayedCell,
 			}),
 		],
 		[search],

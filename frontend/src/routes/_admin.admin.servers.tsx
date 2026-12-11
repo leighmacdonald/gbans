@@ -1,3 +1,4 @@
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { createConnectQueryKey, useQuery, useTransport } from "@connectrpc/connect-query";
 import NiceModal from "@ebay/nice-modal-react";
 import AddIcon from "@mui/icons-material/Add";
@@ -23,6 +24,7 @@ import { IconButtonLink } from "../component/IconButtonLink.tsx";
 import { ServerEditorModal } from "../component/modal/ServerEditorModal.tsx";
 import { RowActionContainer } from "../component/RowActionContainer.tsx";
 import { BoolCell } from "../component/table/BoolCell.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import {
 	createDefaultTableOptions,
 	makeRowActionsDefOptions,
@@ -35,12 +37,42 @@ import { TableCellStringHidden } from "../component/table/TableCellStringHidden.
 import { useUserFlashCtx } from "../hooks/useUserFlashCtx.ts";
 import type { Server } from "../rpc/servers/v1/servers_pb.ts";
 import { serversAdmin } from "../rpc/servers/v1/servers-ServersService_connectquery.ts";
+import type { StatsBucket } from "../rpc/stats/v1/stats_pb.ts";
 import { buckets } from "../rpc/stats/v1/stats-StatsService_connectquery.ts";
 import { stringToColour } from "../util/colours.ts";
 import { renderTimestamp } from "../util/time.ts";
 
 const columnHelper = createMRTColumnHelper<Server>();
 const defaultOptions = createDefaultTableOptions<Server>();
+
+const shortNameCell = ({ cell, row }: CellProps<string> & RowProps<Server>) => (
+	<Typography sx={{ color: stringToColour(row.original.shortName) }}>{cell.getValue()}</Typography>
+);
+
+const longNameCell = ({ cell, row }: CellProps<string> & RowProps<Server>) => (
+	<Typography sx={{ color: stringToColour(row.original.shortName) }}>{cell.getValue()}</Typography>
+);
+
+const hiddenCell = ({ cell }: CellProps<string>) => <TableCellStringHidden>{cell.getValue()}</TableCellStringHidden>;
+
+const latLongCell = ({ row }: RowProps<Server>) => (
+	<Typography variant={"body2"}>
+		{row.original.latLong?.latitude ?? 0}, {row.original.latLong?.longitude ?? 0}
+	</Typography>
+);
+
+const lastAuthCell = ({ cell }: CellProps<Timestamp>) => renderTimestamp(cell.getValue());
+
+const boolValueCell = ({ cell }: CellProps<boolean>) => <BoolCell enabled={cell.getValue()} />;
+
+const statsBucketCell = (buckets: StatsBucket[] | undefined, { cell }: CellProps<number>) => {
+	const bucketName = buckets?.find((bucket) => bucket.statsBucketId === cell.getValue())?.bucketName ?? "";
+	return (
+		<Typography variant="body2" color={stringToColour(bucketName)}>
+			{bucketName}
+		</Typography>
+	);
+};
 const defaultValues = {
 	...makeSchemaDefaults({ defaultColumn: "shortName", defaultDesc: false, pageSize: 50 }),
 	showDisabled: false,
@@ -129,9 +161,7 @@ function AdminServers() {
 					tooltip: "Short unique server identifier",
 				},
 				header: "Name",
-				Cell: ({ cell, row }) => (
-					<Typography sx={{ color: stringToColour(row.original.shortName) }}>{cell.getValue()}</Typography>
-				),
+				Cell: shortNameCell,
 			}),
 
 			columnHelper.accessor("name", {
@@ -141,9 +171,7 @@ function AdminServers() {
 				meta: {
 					tooltip: "Full name of the server, AKA srcds hostname",
 				},
-				Cell: ({ cell, row }) => (
-					<Typography sx={{ color: stringToColour(row.original.shortName) }}>{cell.getValue()}</Typography>
-				),
+				Cell: longNameCell,
 			}),
 
 			columnHelper.accessor("address", {
@@ -174,7 +202,7 @@ function AdminServers() {
 					tooltip: "Standard RCON password",
 				},
 				grow: false,
-				Cell: ({ cell }) => <TableCellStringHidden>{cell.getValue() as string}</TableCellStringHidden>,
+				Cell: hiddenCell,
 			}),
 
 			columnHelper.accessor("password", {
@@ -183,7 +211,7 @@ function AdminServers() {
 				},
 				header: "Auth Key",
 				grow: false,
-				Cell: ({ cell }) => <TableCellStringHidden>{cell.getValue() as string}</TableCellStringHidden>,
+				Cell: hiddenCell,
 			}),
 
 			columnHelper.accessor("region", {
@@ -198,11 +226,7 @@ function AdminServers() {
 					tooltip: "Geographic coordinates used for map placement and distance sorting",
 				},
 				grow: false,
-				Cell: ({ row }) => (
-					<Typography variant={"body2"}>
-						{row.original.latLong?.latitude ?? 0}, {row.original.latLong?.longitude ?? 0}
-					</Typography>
-				),
+				Cell: latLongCell,
 			}),
 
 			columnHelper.accessor("tokenCreatedOn", {
@@ -211,7 +235,7 @@ function AdminServers() {
 				},
 				header: "Last Auth",
 				grow: false,
-				Cell: ({ cell }) => renderTimestamp(cell.getValue()),
+				Cell: lastAuthCell,
 			}),
 
 			columnHelper.accessor("enableStats", {
@@ -222,7 +246,7 @@ function AdminServers() {
 				header: "Stats",
 				size: 50,
 				grow: false,
-				Cell: ({ cell }) => <BoolCell enabled={cell.getValue() as boolean} />,
+				Cell: boolValueCell,
 			}),
 			columnHelper.accessor("enableSpeedruns", {
 				meta: {
@@ -232,7 +256,7 @@ function AdminServers() {
 				header: "1KU",
 				size: 50,
 				grow: false,
-				Cell: ({ cell }) => <BoolCell enabled={cell.getValue() as boolean} />,
+				Cell: boolValueCell,
 			}),
 			columnHelper.accessor("statsBucketId", {
 				meta: {
@@ -240,16 +264,7 @@ function AdminServers() {
 				},
 				header: "Stat Bucket",
 				grow: false,
-				Cell: ({ cell }) => {
-					const bucketName =
-						dataBuckets?.buckets.find((bucket) => bucket.statsBucketId === cell.getValue())?.bucketName ??
-						"";
-					return (
-						<Typography variant="body2" color={stringToColour(bucketName)}>
-							{bucketName}
-						</Typography>
-					);
-				},
+				Cell: statsBucketCell.bind(undefined, dataBuckets?.buckets),
 			}),
 
 			columnHelper.accessor("isEnabled", {
@@ -259,7 +274,7 @@ function AdminServers() {
 				},
 				header: "Enabled",
 				grow: false,
-				Cell: ({ cell }) => <BoolCell enabled={cell.getValue() as boolean} />,
+				Cell: boolValueCell,
 			}),
 		];
 	}, [dataBuckets]);
