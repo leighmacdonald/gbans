@@ -4,7 +4,6 @@ alias c := check
 alias f := fmt
 alias d := dev
 
-SOURCEMOD_INCLUDE_DIR := shell('dirname $(which spcomp64)') + "/include"
 DOCKER_DB_CONTAINER := "gbans-db"
 DEMOSTATS_CONTAINER := "demostats"
 
@@ -205,9 +204,11 @@ sourcemod-devel: build-sourcemod
 fmt-sourcemod:
     @find scripting/ -not -path "./include/*" -iname gbans.inc -o -iname *.sp -type f -exec clang-format -style=file -i {} \;
 
+# The compiler include path is resolved in the recipe so that the justfile keeps working
+# on machines (and CI runners) that do not have the SourceMod compiler installed.
 [working-directory('sourcemod')]
 build-sourcemod:
-    @spcomp64 scripting/gbans.sp -o plugins/gbans.smx -i{{ SOURCEMOD_INCLUDE_DIR }} -i scripting/include -v2
+    @spcomp64 scripting/gbans.sp -o plugins/gbans.smx -i"$(dirname "$(command -v spcomp64)")/include" -i scripting/include -v2
 
 [working-directory('sourcemod')]
 copy-sourcemod:
