@@ -183,6 +183,10 @@ func (r Repository) loadDemoInfo(ctx context.Context, results []*QueryChatHistor
 		}
 	}
 
+	if len(ids) == 0 {
+		return nil
+	}
+
 	rows, errRows := r.QueryBuilder(ctx, r.Builder().
 		Select("d.demo_id", "COALESCE(a.asset_id, '00000000-0000-0000-0000-000000000000') as asset_id").
 		From("asset a").
@@ -194,21 +198,37 @@ func (r Repository) loadDemoInfo(ctx context.Context, results []*QueryChatHistor
 	}
 	defer rows.Close()
 
+	assetIDByDemoID := make(map[int32]uuid.UUID)
+
 	for rows.Next() {
-		var assetID uuid.UUID
-		var demoID *int32
+		var (
+			assetID uuid.UUID
+			demoID  *int32
+		)
+
 		if err := rows.Scan(&demoID, &assetID); err != nil {
 			return database.Err(err)
 		}
-		for _, res := range results {
-			if *res.DemoID == *demoID {
-				res.AssetID = assetID
-			}
+
+		if demoID == nil {
+			continue
 		}
+
+		assetIDByDemoID[*demoID] = assetID
 	}
 
 	if err := rows.Err(); err != nil {
 		return database.Err(err)
+	}
+
+	for _, res := range results {
+		if res.DemoID == nil {
+			continue
+		}
+
+		if assetID, found := assetIDByDemoID[*res.DemoID]; found {
+			res.AssetID = assetID
+		}
 	}
 
 	return nil
