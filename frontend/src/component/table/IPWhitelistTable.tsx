@@ -4,7 +4,6 @@ import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import IconButton from "@mui/material/IconButton";
-import { useTheme } from "@mui/material/styles";
 import { Grid } from "@mui/system";
 import { useQueryClient } from "@tanstack/react-query";
 import { createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
@@ -21,17 +20,29 @@ import { renderTimestamp } from "../../util/time";
 import { ConfirmationModal } from "../modal/ConfirmationModal";
 import { IPWhitelistEditorModal } from "../modal/IPWhitelistEditorModal";
 import RouterLink from "../RouterLink";
+import type { CellProps } from "./cellRenderers";
 import { createDefaultTableOptions, setColumnFilter } from "./options";
 import { SortableTable } from "./SortableTable";
 
 const columnHelper = createMRTColumnHelper<CIDRBlockWhitelist>();
 const defaultOptions = createDefaultTableOptions<CIDRBlockWhitelist>();
 
+const AddressCell = ({ cell }: CellProps<string>) => {
+	return (
+		<RouterLink
+			style={{ color: theme.palette.primary.light }}
+			to={"/admin/network/playersbyip"}
+			search={setColumnFilter({}, "ipAddr", cell.getValue())}
+		>
+			{cell.getValue()}
+		</RouterLink>
+	);
+};
+
 export const IPWhitelistTable = () => {
 	const confirmModal = useModal(ConfirmationModal);
 	const { sendFlash, sendError } = useUserFlashCtx();
 	const queryClient = useQueryClient();
-	const theme = useTheme();
 
 	const { data, isLoading, isError } = useQuery(whitelistAddress);
 
@@ -92,15 +103,7 @@ export const IPWhitelistTable = () => {
 			columnHelper.accessor("address", {
 				header: "CIDR Address",
 				grow: true,
-				Cell: ({ cell }) => (
-					<RouterLink
-						style={{ color: theme.palette.primary.light }}
-						to={"/admin/network/playersbyip"}
-						search={setColumnFilter({}, "ipAddr", cell.getValue())}
-					>
-						{cell.getValue()}
-					</RouterLink>
-				),
+				Cell: AddressCell,
 			}),
 			columnHelper.display({
 				id: "hosts",
@@ -118,7 +121,7 @@ export const IPWhitelistTable = () => {
 				Cell: ({ cell }) => renderTimestamp(cell.getValue()),
 			}),
 		],
-		[theme],
+		[],
 	);
 
 	const table = useMaterialReactTable({

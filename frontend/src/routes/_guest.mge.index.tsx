@@ -18,6 +18,7 @@ import { useCallback, useMemo } from "react";
 import { IconButtonLink } from "../component/IconButtonLink.tsx";
 import { PersonCell } from "../component/PersonCell.tsx";
 import { RowActionContainer } from "../component/RowActionContainer.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import {
 	createDefaultTableOptions,
 	makeRowActionsDefOptions,
@@ -33,6 +34,16 @@ import { ensureFeatureEnabled } from "../util/features.ts";
 import { renderTimestamp } from "../util/time.ts";
 
 const columnHelper = createMRTColumnHelper<PlayerStats>();
+
+const ratingCell = ({ cell }: CellProps) => <Typography>{cell.getValue()}</Typography>;
+
+const playerCell = ({ row }: RowProps<PlayerStats>) => (
+	<PersonCell
+		steamId={row.original.steamId}
+		avatarHash={row.original.avatarHash}
+		personaName={row.original.personaName}
+	/>
+);
 const defaultOptions = createDefaultTableOptions<PlayerStats>();
 const defaultValues = makeSchemaDefaults({ defaultColumn: "rating" });
 const validateSearch = makeSchemaState("rating");
@@ -103,18 +114,12 @@ function MGEOverall() {
 			columnHelper.accessor("rating", {
 				header: "Rating",
 				grow: false,
-				Cell: ({ cell }) => <Typography>{cell.getValue()}</Typography>,
+				Cell: ratingCell,
 			}),
 			columnHelper.accessor("steamId", {
 				grow: true,
 				header: "Player",
-				Cell: ({ row }) => (
-					<PersonCell
-						steamId={row.original.steamId}
-						avatarHash={row.original.avatarHash}
-						personaName={row.original.personaName}
-					/>
-				),
+				Cell: playerCell,
 			}),
 			columnHelper.accessor("wins", {
 				enableColumnFilter: false,

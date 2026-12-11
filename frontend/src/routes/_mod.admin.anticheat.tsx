@@ -1,7 +1,7 @@
 /** biome-ignore-all lint/correctness/noChildrenProp: form needs it */
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
 import Grid from "@mui/material/Grid";
-import { useTheme } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
@@ -11,10 +11,10 @@ import {
 	type MRT_SortingState,
 	useMaterialReactTable,
 } from "material-react-table";
-import { useCallback, useMemo } from "react";
-import { PersonCell } from "../component/PersonCell.tsx";
-import RouterLink from "../component/RouterLink.tsx";
+import { type ReactNode, useCallback, useMemo } from "react";
 import { TextLink } from "../component/TextLink.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
+import { FilteredPlayerCell } from "../component/table/FilteredPlayerCell.tsx";
 import {
 	createDefaultTableOptions,
 	makeSchemaState,
@@ -46,10 +46,48 @@ export const Route = createFileRoute("/_mod/admin/anticheat")({
 const columnHelper = createMRTColumnHelper<Entry>();
 const defaultOptions = createDefaultTableOptions<Entry>();
 
+const serverCell = (
+	search: Parameters<typeof setColumnFilter>[0],
+	{ row, cell }: CellProps<number> & RowProps<Entry>,
+) => (
+	<Tooltip title={row.original.serverName}>
+		<TextLink
+			to={"/admin/anticheat"}
+			search={setColumnFilter(search, "serverId", [cell.getValue()])}
+			sx={{ color: stringToColour(row.original.serverName ?? "") }}
+		>
+			{row.original.serverName}
+		</TextLink>
+	</Tooltip>
+);
+
+const steamIdCell = (search: Parameters<typeof setColumnFilter>[0], { row }: RowProps<Entry>) => (
+	<FilteredPlayerCell
+		to={"/admin/anticheat"}
+		filterId={"steamId"}
+		steamId={row.original.steamId}
+		personaName={row.original.personaName}
+		avatarHash={row.original.avatarHash}
+		label={!emptyOrNullString(row.original.personaName) ? row.original.personaName : row.original.steamId}
+		search={search}
+	/>
+);
+
+const createdCell = ({ cell }: CellProps<Timestamp | undefined>) => renderTimestamp(cell.getValue());
+
+const detectionCell = (search: Parameters<typeof setColumnFilter>[0], { cell }: CellProps<Detection>) => (
+	<TextLink to={"/admin/anticheat"} search={setColumnFilter(search, "detection", [cell.getValue()])}>
+		{detectionString(cell.getValue())}
+	</TextLink>
+);
+
+const summaryCell = ({ renderedCellValue }: { renderedCellValue: ReactNode }) => (
+	<TableCellString>{renderedCellValue}</TableCellString>
+);
+
 function AdminAnticheat() {
 	const search = Route.useSearch();
 	const navigate = useNavigate();
-	const theme = useTheme();
 
 	const { data: serverList, isLoading: isLoadingServers } = useQuery(servers);
 
@@ -73,44 +111,13 @@ function AdminAnticheat() {
 					return filterValue.length === 0 || filterValue.includes(row.original.serverId);
 				},
 				header: "Server",
-				Cell: ({ row, cell }) => (
-					<Tooltip title={row.original.serverName}>
-						<TextLink
-							to={"/admin/anticheat"}
-							search={setColumnFilter(search, "serverId", [cell.getValue()])}
-							sx={{ color: stringToColour(row.original.serverName ?? "") }}
-						>
-							{row.original.serverName}
-						</TextLink>
-					</Tooltip>
-				),
+				Cell: serverCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("steamId", {
 				header: "Name",
 				enableHiding: false,
 				grow: true,
-				Cell: ({ row }) => (
-					<PersonCell
-						steamId={row.original.steamId}
-						personaName={row.original.personaName}
-						avatarHash={row.original.avatarHash}
-					>
-						<RouterLink
-							style={{
-								color:
-									theme.palette.mode === "dark"
-										? theme.palette.primary.light
-										: theme.palette.primary.dark,
-							}}
-							to={Route.fullPath}
-							search={setColumnFilter(search, "steamId", row.original.steamId)}
-						>
-							{!emptyOrNullString(row.original.personaName)
-								? row.original.personaName
-								: row.original.steamId}
-						</RouterLink>
-					</PersonCell>
-				),
+				Cell: steamIdCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("personaName", {
 				enableHiding: true,
@@ -120,7 +127,7 @@ function AdminAnticheat() {
 			columnHelper.accessor("createdOn", {
 				header: "Created",
 				grow: false,
-				Cell: ({ cell }) => renderTimestamp(cell.getValue()),
+				Cell: createdCell,
 			}),
 			columnHelper.accessor("demoId", {
 				header: "Demo",
@@ -135,11 +142,7 @@ function AdminAnticheat() {
 					value: server,
 				})),
 				grow: false,
-				Cell: ({ cell }) => (
-					<TextLink to={"/admin/anticheat"} search={setColumnFilter(search, "detection", [cell.getValue()])}>
-						{detectionString(cell.getValue())}
-					</TextLink>
-				),
+				Cell: detectionCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("triggered", {
 				header: "Count",
@@ -149,10 +152,10 @@ function AdminAnticheat() {
 			columnHelper.accessor("summary", {
 				header: "Summary",
 				grow: true,
-				Cell: ({ renderedCellValue }) => <TableCellString>{renderedCellValue}</TableCellString>,
+				Cell: summaryCell,
 			}),
 		],
-		[search, theme, serverList?.servers],
+		[search, serverList?.servers],
 	);
 
 	const setSorting: OnChangeFn<MRT_SortingState> = useCallback(

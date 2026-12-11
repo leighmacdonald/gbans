@@ -15,6 +15,7 @@ import { blu, red } from "../../theme.ts";
 import { durationString } from "../../util/time.ts";
 import { CompactNumber } from "../CompactNumber.tsx";
 import { PersonCell } from "../PersonCell.tsx";
+import type { CellProps, RowProps } from "../table/cellRenderers";
 import { shortHeader } from "../table/columnHeaders";
 import { createDefaultTableOptions } from "../table/options";
 import { SortableTable } from "../table/SortableTable";
@@ -22,6 +23,33 @@ import type { MatchRound } from "./match";
 
 const defaultRoundOptions = createDefaultTableOptions<MatchRound>();
 const roundColumnHelper = createMRTColumnHelper<MatchRound>();
+
+const winnerCell = ({ row }: RowProps<MatchRound>) => (
+	<Chip
+		label={winnerLabel(row.original.winner)}
+		size="small"
+		sx={{
+			backgroundColor: winnerColor(row.original.winner),
+			color: "#fff",
+			fontWeight: 700,
+			minWidth: 56,
+		}}
+	/>
+);
+
+const durationCell = ({ cell }: CellProps<number>) => durationString(Number(cell.getValue()) * 1000);
+
+const scoreCell = ({ row }: RowProps<MatchRound>) => (
+	<Typography variant="body2" sx={{ fontWeight: 700 }}>
+		{row.original.scoreBlu} – {row.original.scoreRed}
+	</Typography>
+);
+
+const countCell = ({ cell }: CellProps<number>) => <CompactNumber value={Number(cell.getValue())} />;
+
+const statusCell = ({ row }: RowProps<MatchRound>) => {
+	return row.original.isStalemate ? "Stalemate" : row.original.isSuddenDeath ? "Sudden Death" : "Decided";
+};
 
 const winnerLabel = (winner: Team): string => {
 	switch (winner) {
@@ -179,90 +207,69 @@ export const RoundTable = ({ data }: { data: MatchRound[] }) => {
 				enableSorting: false,
 				...shortHeader("Winner", "Round winner"),
 				size: 90,
-				Cell: ({ row }) => (
-					<Chip
-						label={winnerLabel(row.original.winner)}
-						size="small"
-						sx={{
-							backgroundColor: winnerColor(row.original.winner),
-							color: "#fff",
-							fontWeight: 700,
-							minWidth: 56,
-						}}
-					/>
-				),
+				Cell: winnerCell,
 			}),
 			roundColumnHelper.accessor("durationMs", {
 				grow: false,
 				enableSorting: false,
 				...shortHeader("Length", "Round length"),
 				size: 80,
-				Cell: ({ cell }) => durationString(Number(cell.getValue()) * 1000),
+				Cell: durationCell,
 			}),
 			roundColumnHelper.display({
 				id: "score",
 				grow: false,
 				...shortHeader("Score", "Match score after this round (BLU – RED)"),
 				size: 80,
-				Cell: ({ row }) => (
-					<Typography variant="body2" sx={{ fontWeight: 700 }}>
-						{row.original.scoreBlu} – {row.original.scoreRed}
-					</Typography>
-				),
+				Cell: scoreCell,
 			}),
 			roundColumnHelper.accessor("killsBlu", {
 				grow: false,
 				enableSorting: false,
 				...shortHeader("BLU K", "BLU kills"),
 				size: 70,
-				Cell: ({ cell }) => <CompactNumber value={Number(cell.getValue())} />,
+				Cell: countCell,
 			}),
 			roundColumnHelper.accessor("killsRed", {
 				grow: false,
 				enableSorting: false,
 				...shortHeader("RED K", "RED kills"),
 				size: 70,
-				Cell: ({ cell }) => <CompactNumber value={Number(cell.getValue())} />,
+				Cell: countCell,
 			}),
 			roundColumnHelper.accessor("chargesBlu", {
 				grow: false,
 				enableSorting: false,
 				...shortHeader("BLU UC", "BLU ÜberCharges"),
 				size: 70,
-				Cell: ({ cell }) => <CompactNumber value={Number(cell.getValue())} />,
+				Cell: countCell,
 			}),
 			roundColumnHelper.accessor("chargesRed", {
 				grow: false,
 				enableSorting: false,
 				...shortHeader("RED UC", "RED ÜberCharges"),
 				size: 70,
-				Cell: ({ cell }) => <CompactNumber value={Number(cell.getValue())} />,
+				Cell: countCell,
 			}),
 			roundColumnHelper.accessor("damageBlu", {
 				grow: false,
 				enableSorting: false,
 				...shortHeader("BLU DA", "BLU damage dealt"),
 				size: 80,
-				Cell: ({ cell }) => <CompactNumber value={Number(cell.getValue())} />,
+				Cell: countCell,
 			}),
 			roundColumnHelper.accessor("damageRed", {
 				grow: false,
 				enableSorting: false,
 				...shortHeader("RED DA", "RED damage dealt"),
 				size: 80,
-				Cell: ({ cell }) => <CompactNumber value={Number(cell.getValue())} />,
+				Cell: countCell,
 			}),
 			roundColumnHelper.display({
 				id: "status",
 				grow: false,
 				...shortHeader("Status", "Round outcome"),
-				Cell: ({ row }) => {
-					return row.original.isStalemate
-						? "Stalemate"
-						: row.original.isSuddenDeath
-							? "Sudden Death"
-							: "Decided";
-				},
+				Cell: statusCell,
 			}),
 		],
 		[],

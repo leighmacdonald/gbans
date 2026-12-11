@@ -18,9 +18,11 @@ import {
 	useMaterialReactTable,
 } from "material-react-table";
 import { useCallback, useMemo } from "react";
+import type z from "zod/v4";
 import { IconButtonLink } from "../component/IconButtonLink.tsx";
 import { RowActionContainer } from "../component/RowActionContainer.tsx";
 import { TextLink } from "../component/TextLink.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import {
 	createDefaultTableOptions,
 	makeRowActionsDefOptions,
@@ -44,6 +46,40 @@ const columnHelper = createMRTColumnHelper<Demo>();
 const defaultOptions = createDefaultTableOptions<Demo>();
 const defaultValues = makeSchemaDefaults({ defaultColumn: "createdOn" });
 const validateSearch = makeSchemaState("createdOn", true);
+
+const demoIdCell = ({ cell }: CellProps<number>) => <Typography>#{cell.getValue()}</Typography>;
+
+const serverCell = (search: z.infer<typeof validateSearch>, { row, cell }: CellProps<number> & RowProps<Demo>) => (
+	<Tooltip title={row.original.serverNameLong}>
+		<TextLink
+			to={"/stv"}
+			search={setColumnFilter(search, "serverId", [cell.getValue()])}
+			sx={{ color: stringToColour(row.original.serverNameShort) }}
+		>
+			{row.original.serverNameShort}
+		</TextLink>
+	</Tooltip>
+);
+
+const createdCell = ({ cell }: CellProps<Timestamp | undefined>) => (
+	<TableCellRelativeDateField date={timestampDate(cell.getValue() as Timestamp)} suffix />
+);
+
+const mapNameCell = (search: z.infer<typeof validateSearch>, { row, cell }: CellProps<string> & RowProps<Demo>) => (
+	<TextLink
+		to={"/stv"}
+		search={setColumnFilter(search, "mapName", cell.getValue())}
+		sx={{ color: stringToColour(row.original.mapName) }}
+	>
+		{row.original.mapName}
+	</TextLink>
+);
+
+const sizeCell = ({ cell }: CellProps<number>) => <Typography>{humanFileSize(Number(cell.getValue()))}</Typography>;
+
+const statsCell = ({ cell }: CellProps) => (
+	<Typography>{Object.keys(Object(cell.getValue())).length} Players</Typography>
+);
 
 export const Route = createFileRoute("/_auth/stv")({
 	component: STV,
@@ -117,7 +153,7 @@ function STV() {
 			columnHelper.accessor("demoId", {
 				header: "ID",
 				grow: false,
-				Cell: ({ cell }) => <Typography>#{cell.getValue()}</Typography>,
+				Cell: demoIdCell,
 			}),
 			columnHelper.accessor("serverId", {
 				filterFn: (row, _, filterValue) => {
@@ -129,17 +165,7 @@ function STV() {
 				enableSorting: true,
 				enableColumnFilter: true,
 				header: "Server",
-				Cell: ({ row, cell }) => (
-					<Tooltip title={row.original.serverNameLong}>
-						<TextLink
-							to={"/stv"}
-							search={setColumnFilter(search, "serverId", [cell.getValue()])}
-							sx={{ color: stringToColour(row.original.serverNameShort) }}
-						>
-							{row.original.serverNameShort}
-						</TextLink>
-					</Tooltip>
-				),
+				Cell: serverCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("createdOn", {
 				header: "Created",
@@ -157,30 +183,20 @@ function STV() {
 					return Number(dateA.seconds) - Number(dateB.seconds);
 				},
 				grow: false,
-				Cell: ({ cell }) => (
-					<TableCellRelativeDateField date={timestampDate(cell.getValue() as Timestamp)} suffix />
-				),
+				Cell: createdCell,
 			}),
 			columnHelper.accessor("mapName", {
 				enableColumnFilter: true,
 				header: "Map Name",
 				grow: true,
-				Cell: ({ row, cell }) => (
-					<TextLink
-						to={"/stv"}
-						search={setColumnFilter(search, "mapName", cell.getValue())}
-						sx={{ color: stringToColour(row.original.mapName) }}
-					>
-						{row.original.mapName}
-					</TextLink>
-				),
+				Cell: mapNameCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("size", {
 				header: "Size",
 				enableColumnFilter: false,
 				enableSorting: false,
 				grow: false,
-				Cell: ({ cell }) => <Typography>{humanFileSize(Number(cell.getValue()))}</Typography>,
+				Cell: sizeCell,
 			}),
 			columnHelper.accessor("stats", {
 				header: "SteamID",
@@ -190,7 +206,7 @@ function STV() {
 				filterFn: (row, _, filterValue) => {
 					return filterValue === "" || Object.keys(row.original.stats).includes(filterValue);
 				},
-				Cell: ({ cell }) => <Typography>{Object.keys(Object(cell.getValue())).length} Players</Typography>,
+				Cell: statsCell,
 			}),
 		];
 	}, [serversList?.servers, search]);

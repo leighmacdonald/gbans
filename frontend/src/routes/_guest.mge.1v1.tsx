@@ -3,7 +3,6 @@
 import { useQuery } from "@connectrpc/connect-query";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
-import { useTheme } from "@mui/system";
 import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import {
 	createMRTColumnHelper,
@@ -13,15 +12,15 @@ import {
 	useMaterialReactTable,
 } from "material-react-table";
 import { useCallback, useMemo } from "react";
-import { PersonCell } from "../component/PersonCell.tsx";
-import RouterLink from "../component/RouterLink.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
+import { FilteredPlayerCell } from "../component/table/FilteredPlayerCell.tsx";
 import {
 	createDefaultTableOptions,
 	makeRowActionsDefOptions,
 	makeSchemaDefaults,
 	makeSchemaState,
 	type OnChangeFn,
-	setColumnFilter,
+	type setColumnFilter,
 } from "../component/table/options.ts";
 import { SortableTable } from "../component/table/SortableTable.tsx";
 import type { Duel } from "../rpc/mge/v1/mge_pb.ts";
@@ -32,6 +31,32 @@ const columnHelper = createMRTColumnHelper<Duel>();
 const defaultOptions = createDefaultTableOptions<Duel>();
 const defaultValues = makeSchemaDefaults({ defaultColumn: "rating" });
 const validateSearch = makeSchemaState("rating");
+
+const duelIdCell = ({ cell }: CellProps) => <Typography>{cell.getValue()}</Typography>;
+
+const winnerCell = (search: Parameters<typeof setColumnFilter>[0], { row }: RowProps<Duel>) => (
+	<FilteredPlayerCell
+		to={"/mge/1v1"}
+		steamId={row.original.winner}
+		avatarHash={row.original.winnerAvatarHash}
+		personaName={row.original.winnerPersonaName}
+		filterId={"winner"}
+		search={search}
+	/>
+);
+
+const loserCell = (search: Parameters<typeof setColumnFilter>[0], { row }: RowProps<Duel>) => (
+	<FilteredPlayerCell
+		to={"/mge/1v1"}
+		steamId={row.original.loser}
+		avatarHash={row.original.loserAvatarHash}
+		personaName={row.original.loserPersonaName}
+		filterId={"loser"}
+		search={search}
+	/>
+);
+
+const gameTimeCell = ({ row }: RowProps<Duel>) => renderTimestamp(row.original.gameTime);
 
 export const Route = createFileRoute("/_guest/mge/1v1")({
 	component: MGEOverall,
@@ -47,7 +72,6 @@ export const Route = createFileRoute("/_guest/mge/1v1")({
 function MGEOverall() {
 	const navigate = useNavigate();
 	const search = Route.useSearch();
-	const theme = useTheme();
 
 	const { data, isLoading, isError, isRefetching } = useQuery(getHistory);
 
@@ -97,55 +121,17 @@ function MGEOverall() {
 			columnHelper.accessor("duelId", {
 				header: "ID",
 				grow: false,
-				Cell: ({ cell }) => <Typography>{cell.getValue()}</Typography>,
+				Cell: duelIdCell,
 			}),
 			columnHelper.accessor("winner", {
 				grow: true,
 				header: "Winner",
-				Cell: ({ row }) => (
-					<PersonCell
-						steamId={row.original.winner}
-						avatarHash={row.original.winnerAvatarHash}
-						personaName={row.original.winnerPersonaName}
-					>
-						<RouterLink
-							style={{
-								color:
-									theme.palette.mode === "dark"
-										? theme.palette.primary.light
-										: theme.palette.primary.dark,
-							}}
-							to={Route.fullPath}
-							search={setColumnFilter(search, "winner", row.original.winner)}
-						>
-							{row.original.winnerPersonaName}
-						</RouterLink>
-					</PersonCell>
-				),
+				Cell: winnerCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("loser", {
 				grow: true,
 				header: "Loser",
-				Cell: ({ row }) => (
-					<PersonCell
-						steamId={row.original.loser}
-						avatarHash={row.original.loserAvatarHash}
-						personaName={row.original.loserPersonaName}
-					>
-						<RouterLink
-							style={{
-								color:
-									theme.palette.mode === "dark"
-										? theme.palette.primary.light
-										: theme.palette.primary.dark,
-							}}
-							to={Route.fullPath}
-							search={setColumnFilter(search, "loser", row.original.loser)}
-						>
-							{row.original.loserPersonaName}
-						</RouterLink>
-					</PersonCell>
-				),
+				Cell: loserCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("winnerScore", {
 				enableColumnFilter: false,
@@ -166,7 +152,7 @@ function MGEOverall() {
 				enableColumnFilter: false,
 				grow: false,
 				header: "Game Time",
-				Cell: ({ row }) => renderTimestamp(row.original.gameTime),
+				Cell: gameTimeCell,
 			}),
 			columnHelper.accessor("mapName", {
 				enableColumnFilter: false,
@@ -179,7 +165,7 @@ function MGEOverall() {
 				header: "Arena Name",
 			}),
 		],
-		[search, theme],
+		[search],
 	);
 
 	const table = useMaterialReactTable({

@@ -1,3 +1,4 @@
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import NiceModal from "@ebay/nice-modal-react";
 import AssuredWorkloadIcon from "@mui/icons-material/AssuredWorkload";
@@ -16,12 +17,34 @@ import { logErr } from "../../util/errors";
 import { renderTimestamp } from "../../util/time";
 import { ConfirmationModal } from "../modal/ConfirmationModal.tsx";
 import { SMOverrideEditorModal } from "../modal/SMOverrideEditorModal.tsx";
+import type { CellProps } from "./cellRenderers";
 import { createDefaultTableOptions } from "./options.ts";
 import { SortableTable } from "./SortableTable.tsx";
 import { TableCellString } from "./TableCellString";
 
 const overrideColumnHelper = createMRTColumnHelper<Override>();
 const defaultOptions = createDefaultTableOptions<Override>();
+
+const nameCell = ({ cell }: CellProps<string>) => <TableCellString>{cell.getValue()}</TableCellString>;
+
+const typeCell = ({ cell }: CellProps<string>) => <TableCellString>{cell.getValue()}</TableCellString>;
+
+const permissionsCell = ({ cell }: CellProps<Permission[]>) => (
+	<TableCellString>
+		{cell
+			.getValue()
+			.map((p) => Permission[p])
+			.join(", ")}
+	</TableCellString>
+);
+
+const createdOnCell = ({ cell }: CellProps<Timestamp>) => (
+	<TableCellString>{renderTimestamp(cell.getValue())}</TableCellString>
+);
+
+const updatedOnCell = ({ cell }: CellProps<Timestamp>) => (
+	<TableCellString>{renderTimestamp(cell.getValue())}</TableCellString>
+);
 
 export const SMOverridesTable = () => {
 	const { sendFlash, sendError } = useUserFlashCtx();
@@ -92,34 +115,27 @@ export const SMOverridesTable = () => {
 			overrideColumnHelper.accessor("name", {
 				header: "Name",
 				grow: true,
-				Cell: ({ cell }) => <TableCellString>{cell.getValue()}</TableCellString>,
+				Cell: nameCell,
 			}),
 			overrideColumnHelper.accessor("overrideType", {
 				header: "Type",
 				grow: false,
-				Cell: ({ cell }) => <TableCellString>{cell.getValue()}</TableCellString>,
+				Cell: typeCell,
 			}),
 			overrideColumnHelper.accessor("permissions", {
 				header: "Permissions",
 				grow: false,
-				Cell: ({ cell }) => (
-					<TableCellString>
-						{cell
-							.getValue()
-							.map((p) => Permission[p])
-							.join(", ")}
-					</TableCellString>
-				),
+				Cell: permissionsCell,
 			}),
 			overrideColumnHelper.accessor("createdOn", {
 				header: "Created On",
 				grow: false,
-				Cell: ({ cell }) => <TableCellString>{renderTimestamp(cell.getValue())}</TableCellString>,
+				Cell: createdOnCell,
 			}),
 			overrideColumnHelper.accessor("updatedOn", {
 				header: "Updated On",
 				grow: false,
-				Cell: ({ cell }) => <TableCellString>{renderTimestamp(cell.getValue())}</TableCellString>,
+				Cell: updatedOnCell,
 			}),
 		],
 		[],

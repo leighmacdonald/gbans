@@ -1,3 +1,4 @@
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import NiceModal from "@ebay/nice-modal-react";
 import AssuredWorkloadIcon from "@mui/icons-material/AssuredWorkload";
@@ -18,12 +19,21 @@ import { logErr } from "../../util/errors";
 import { renderTimestamp } from "../../util/time.ts";
 import { ConfirmationModal } from "../modal/ConfirmationModal.tsx";
 import { SMGroupImmunityCreateModal } from "../modal/SMGroupImmunityCreateModal.tsx";
+import type { CellProps } from "./cellRenderers";
 import { createDefaultTableOptions } from "./options.ts";
 import { SortableTable } from "./SortableTable.tsx";
 import { TableCellString } from "./TableCellString";
 
 const columnHelper = createMRTColumnHelper<GroupImmunity>();
 const defaultOptions = createDefaultTableOptions<GroupImmunity>();
+
+const groupNameCell = ({ cell }: CellProps<string>) => <TableCellString>{cell.getValue()}</TableCellString>;
+
+const otherNameCell = ({ cell }: CellProps<string>) => <TableCellString>{cell.getValue()}</TableCellString>;
+
+const createdOnCell = ({ cell }: CellProps<Timestamp>) => (
+	<TableCellString>{renderTimestamp(cell.getValue())}</TableCellString>
+);
 
 export const SMImmunityTable = () => {
 	const { sendFlash, sendError } = useUserFlashCtx();
@@ -82,17 +92,17 @@ export const SMImmunityTable = () => {
 			columnHelper.accessor("group.name", {
 				header: "Group",
 				grow: true,
-				Cell: ({ cell }) => <TableCellString>{cell.getValue()}</TableCellString>,
+				Cell: groupNameCell,
 			}),
 			columnHelper.accessor("other.name", {
 				header: "Immunity From",
 				grow: true,
-				Cell: ({ cell }) => <TableCellString>{cell.getValue()}</TableCellString>,
+				Cell: otherNameCell,
 			}),
 			columnHelper.accessor("createdOn", {
 				header: "Created On",
 				grow: false,
-				Cell: ({ cell }) => <TableCellString>{renderTimestamp(cell.getValue())}</TableCellString>,
+				Cell: createdOnCell,
 			}),
 		],
 		[],

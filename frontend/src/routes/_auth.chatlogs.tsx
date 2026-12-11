@@ -1,4 +1,5 @@
 import { create } from "@bufbuild/protobuf";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
 import CloudDownload from "@mui/icons-material/CloudDownload";
 import FlagIcon from "@mui/icons-material/Flag";
@@ -20,13 +21,14 @@ import {
 	type MRT_SortingState,
 	useMaterialReactTable,
 } from "material-react-table";
-import { useCallback, useMemo } from "react";
+import { type ReactNode, useCallback, useMemo } from "react";
 import z from "zod/v4";
 import { IconButtonLink } from "../component/IconButtonLink.tsx";
 import { PersonCell } from "../component/PersonCell.tsx";
 import RouterLink from "../component/RouterLink.tsx";
 import { RowActionContainer } from "../component/RowActionContainer.tsx";
 import { TextLink } from "../component/TextLink.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import {
 	createDefaultTableOptions,
 	dateTimeColumnSize,
@@ -44,6 +46,7 @@ import { useAuth } from "../hooks/useAuth.ts";
 import { type Message, QueryRequestSchema } from "../rpc/chat/v1/chat_pb.ts";
 import { query } from "../rpc/chat/v1/chat-ChatService_connectquery.ts";
 import { Permission } from "../rpc/roles/v1/roles_pb.ts";
+import type { SafeServer } from "../rpc/servers/v1/servers_pb.ts";
 import { servers } from "../rpc/servers/v1/servers-ServersService_connectquery.ts";
 import { stringToColour } from "../util/colours.ts";
 import { ensureFeatureEnabled } from "../util/features.ts";
@@ -78,12 +81,64 @@ export const Route = createFileRoute("/_auth/chatlogs")({
 const columnHelper = createMRTColumnHelper<Message>();
 const defaultOptions = createDefaultTableOptions<Message>();
 
+const createdCell = ({ cell }: CellProps<Timestamp>) => renderTimestamp(cell.getValue());
+
+const serverIdCell = (
+	search: z.infer<typeof validateSearch>,
+	serversSorted: SafeServer[],
+	{ row, cell }: CellProps<number> & RowProps<Message>,
+) => (
+	<Tooltip title={row.original.serverName}>
+		<TextLink
+			to={"/chatlogs"}
+			search={setColumnFilter(search, "serverId", [cell.getValue()])}
+			sx={{ color: stringToColour(row.original.serverName ?? "") }}
+		>
+			{serversSorted.find((s) => s.serverId === cell.getValue())?.serverName ?? ""}
+		</TextLink>
+	</Tooltip>
+);
+
+const ChatSteamIdCell = ({
+	search,
+	row,
+}: {
+	search: z.infer<typeof validateSearch>;
+	row: RowProps<Message>["row"];
+}) => {
+	const theme = useTheme();
+	return (
+		<PersonCell
+			steamId={row.original.steamId}
+			avatarHash={row.original.avatarHash}
+			personaName={row.original.personaName}
+		>
+			<RouterLink
+				style={{ color: theme.palette.primary.light }}
+				to={Route.fullPath}
+				search={setColumnFilter(search, "steamId", row.original.steamId)}
+			>
+				{row.original.personaName ?? row.original.steamId}
+			</RouterLink>
+		</PersonCell>
+	);
+};
+
+const chatSteamIdCell = (search: z.infer<typeof validateSearch>, { row }: RowProps<Message>) => (
+	<ChatSteamIdCell search={search} row={row} />
+);
+
+const bodyCell = ({ row, renderedCellValue }: RowProps<Message> & { renderedCellValue: ReactNode }) => (
+	<Typography variant={"body1"} color={row.original.autoFilterFlagged > 0 ? "error" : "inherit"}>
+		{renderedCellValue}
+	</Typography>
+);
+
 function ChatLogs() {
 	const { appInfo } = Route.useRouteContext();
 	const search = Route.useSearch();
 	const { data: serverList, isLoading: isLoadingServers } = useQuery(servers);
 	const navigate = useNavigate();
-	const theme = useTheme();
 	const { hasPermission } = useAuth();
 	const serversSorted = useMemo(() => {
 		return sortServers(serverList?.servers);
@@ -140,17 +195,7 @@ function ChatLogs() {
 				enableSorting: false,
 				filterVariant: "multi-select",
 				filterSelectOptions: serverSelectOptions(serversSorted),
-				Cell: ({ row, cell }) => (
-					<Tooltip title={row.original.serverName}>
-						<TextLink
-							to={"/chatlogs"}
-							search={setColumnFilter(search, "serverId", [cell.getValue()])}
-							sx={{ color: stringToColour(row.original.serverName ?? "") }}
-						>
-							{serversSorted.find((s) => s.serverId === cell.getValue())?.serverName ?? ""}
-						</TextLink>
-					</Tooltip>
-				),
+				Cell: serverIdCell.bind(undefined, search, serversSorted),
 			}),
 
 			columnHelper.accessor("createdOn", {
@@ -159,7 +204,7 @@ function ChatLogs() {
 				enableSorting: false,
 				grow: false,
 				size: dateTimeColumnSize,
-				Cell: ({ cell }) => renderTimestamp(cell.getValue()),
+				Cell: createdCell,
 			}),
 
 			columnHelper.accessor("demoId", {
@@ -191,21 +236,7 @@ function ChatLogs() {
 					}
 					return value.includes(query) || row.original.steamId === query;
 				},
-				Cell: ({ row }) => (
-					<PersonCell
-						steamId={row.original.steamId}
-						avatarHash={row.original.avatarHash}
-						personaName={row.original.personaName}
-					>
-						<RouterLink
-							style={{ color: theme.palette.primary.light }}
-							to={Route.fullPath}
-							search={setColumnFilter(search, "steamId", row.original.steamId)}
-						>
-							{row.original.personaName ?? row.original.steamId}
-						</RouterLink>
-					</PersonCell>
-				),
+				Cell: chatSteamIdCell.bind(undefined, search),
 			}),
 
 			columnHelper.accessor("body", {
@@ -213,16 +244,10 @@ function ChatLogs() {
 				grow: true,
 				enableSorting: false,
 				enableColumnFilter: true,
-				Cell: ({ row, renderedCellValue }) => {
-					return (
-						<Typography variant={"body1"} color={row.original.autoFilterFlagged > 0 ? "error" : "inherit"}>
-							{renderedCellValue}
-						</Typography>
-					);
-				},
+				Cell: bodyCell,
 			}),
 		];
-	}, [search, theme, serversSorted]);
+	}, [search, serversSorted]);
 
 	const opts = useMemo(() => {
 		const sort = search.sorting?.find((sort) => sort);

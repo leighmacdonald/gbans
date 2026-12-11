@@ -1,9 +1,9 @@
 /** biome-ignore-all lint/correctness/noChildrenProp: form needs it */
 
 import { create } from "@bufbuild/protobuf";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
 import Grid from "@mui/material/Grid";
-import { useTheme } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
 import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import {
@@ -14,10 +14,10 @@ import {
 	useMaterialReactTable,
 } from "material-react-table";
 import { useCallback, useMemo } from "react";
-import { PersonCell } from "../component/PersonCell.tsx";
-import RouterLink from "../component/RouterLink.tsx";
 import { TextLink } from "../component/TextLink.tsx";
 import { BoolCell } from "../component/table/BoolCell.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
+import { FilteredPlayerCell } from "../component/table/FilteredPlayerCell.tsx";
 import {
 	createDefaultTableOptions,
 	filterValueNumber,
@@ -39,6 +39,51 @@ import { emptyOrNullString } from "../util/types.ts";
 
 const columnHelper = createMRTColumnHelper<VoteResult>();
 const defaultOptions = createDefaultTableOptions<VoteResult>();
+
+const serverCell = (
+	search: Parameters<typeof setColumnFilter>[0],
+	{ row, cell }: CellProps<number> & RowProps<VoteResult>,
+) => (
+	<Tooltip title={row.original.serverName}>
+		<TextLink
+			to={"/admin/votes"}
+			search={setColumnFilter(search, "serverId", [cell.getValue()])}
+			sx={{ color: stringToColour(row.original.serverName ?? "") }}
+		>
+			{row.original.serverName}
+		</TextLink>
+	</Tooltip>
+);
+
+const sourceCell = (search: Parameters<typeof setColumnFilter>[0], { row }: RowProps<VoteResult>) => (
+	<FilteredPlayerCell
+		to={Route.fullPath}
+		filterId={"sourceId"}
+		filterValue={row.original.sourceId}
+		steamId={row.original.sourceId.toString()}
+		personaName={row.original.sourceName}
+		avatarHash={row.original.sourceAvatarHash}
+		label={row.original.sourceName ?? String(row.original.sourceId)}
+		search={search}
+	/>
+);
+
+const targetCell = (search: Parameters<typeof setColumnFilter>[0], { row }: RowProps<VoteResult>) => (
+	<FilteredPlayerCell
+		to={Route.fullPath}
+		filterId={"targeId"}
+		filterValue={row.original.targetId}
+		steamId={row.original.targetId.toString()}
+		personaName={row.original.targetName}
+		avatarHash={row.original.targetAvatarHash}
+		label={row.original.targetName ?? String(row.original.targetId)}
+		search={search}
+	/>
+);
+
+const successCell = ({ cell }: CellProps<boolean>) => <BoolCell enabled={cell.getValue()} />;
+
+const createdCell = ({ cell }: CellProps<Timestamp | undefined>) => renderTimestamp(cell.getValue());
 const validateSearch = makeSchemaState("voteId");
 const defaultValues = makeSchemaDefaults({ defaultColumn: "voteId" });
 
@@ -56,7 +101,6 @@ export const Route = createFileRoute("/_mod/admin/votes")({
 function AdminVotes() {
 	const search = Route.useSearch();
 	const navigate = useNavigate();
-	const theme = useTheme();
 	const { data: serverList, isLoading: isLoadingServers } = useQuery(servers);
 
 	const opts = useMemo(() => {
@@ -98,69 +142,19 @@ function AdminVotes() {
 				// filterFn: (row, _, filterValue) => {
 				// 	return filterValue.length === 0 || filterValue.includes(row.original.server_id);
 				// },
-				Cell: ({ row, cell }) => (
-					<Tooltip title={row.original.serverName}>
-						<TextLink
-							to={"/admin/votes"}
-							search={setColumnFilter(search, "serverId", [cell.getValue()])}
-							sx={{ color: stringToColour(row.original.serverName ?? "") }}
-						>
-							{row.original.serverName}
-						</TextLink>
-					</Tooltip>
-				),
+				Cell: serverCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("sourceId", {
 				header: "Initiator",
 				grow: true,
 				enableSorting: false,
-				Cell: ({ row }) => (
-					<PersonCell
-						steamId={row.original.sourceId.toString()}
-						personaName={row.original.sourceName}
-						avatarHash={row.original.sourceAvatarHash}
-					>
-						<RouterLink
-							style={{
-								color:
-									theme.palette.mode === "dark"
-										? theme.palette.primary.light
-										: theme.palette.primary.dark,
-							}}
-							to={Route.fullPath}
-							search={setColumnFilter(search, "sourceId", row.original.sourceId)}
-						>
-							{row.original.sourceName ?? row.original.sourceId}
-						</RouterLink>
-					</PersonCell>
-				),
+				Cell: sourceCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("targetId", {
 				header: "Subject",
 				grow: true,
 				enableSorting: false,
-				Cell: ({ row }) => {
-					return (
-						<PersonCell
-							steamId={row.original.targetId.toString()}
-							personaName={row.original.targetName}
-							avatarHash={row.original.targetAvatarHash}
-						>
-							<RouterLink
-								style={{
-									color:
-										theme.palette.mode === "dark"
-											? theme.palette.primary.light
-											: theme.palette.primary.dark,
-								}}
-								to={Route.fullPath}
-								search={setColumnFilter(search, "targeId", row.original.targetId)}
-							>
-								{row.original.targetName ?? row.original.targetId}
-							</RouterLink>
-						</PersonCell>
-					);
-				},
+				Cell: targetCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("success", {
 				header: "Passed",
@@ -168,19 +162,17 @@ function AdminVotes() {
 				enableSorting: false,
 				enableColumnFilter: false,
 				filterVariant: "checkbox",
-				Cell: ({ cell }) => {
-					return <BoolCell enabled={cell.getValue()} />;
-				},
+				Cell: successCell,
 			}),
 
 			columnHelper.accessor("createdOn", {
 				header: "Created",
 				grow: false,
 				enableColumnFilter: false,
-				Cell: ({ cell }) => renderTimestamp(cell.getValue()),
+				Cell: createdCell,
 			}),
 		],
-		[search, theme, serverList?.servers],
+		[search, serverList?.servers],
 	);
 
 	const setSorting: OnChangeFn<MRT_SortingState> = useCallback(

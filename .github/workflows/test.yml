@@ -35,14 +35,11 @@ jobs:
           working-directory: frontend
           require-lockfile: true
 
-      - name: Setup Biome
-        uses: biomejs/setup-biome@v2
-        with:
-          version: latest
-
+      # Runs the biome version pinned in frontend/package.json so CI and local
+      # `just check` agree on the rules and formatting.
       - name: Run Biome
         working-directory: ./frontend
-        run: biome ci .
+        run: pnpm exec biome ci .
 
       - name: TypeScript
         run: just typecheck-frontend

@@ -1,3 +1,4 @@
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import NiceModal from "@ebay/nice-modal-react";
 import AddIcon from "@mui/icons-material/Add";
@@ -14,7 +15,7 @@ import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { createFileRoute } from "@tanstack/react-router";
 import { createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
-import { useCallback, useMemo } from "react";
+import { type ReactNode, useCallback, useMemo } from "react";
 import { ChatFeed } from "../component/ChatFeed.tsx";
 import { ContainerWithHeader } from "../component/ContainerWithHeader.tsx";
 import { ConfirmationModal } from "../component/modal/ConfirmationModal.tsx";
@@ -22,10 +23,10 @@ import { FilterEditModal } from "../component/modal/FilterEditModal.tsx";
 import { PersonCell } from "../component/PersonCell.tsx";
 import { RowActionContainer } from "../component/RowActionContainer.tsx";
 import { BoolCell } from "../component/table/BoolCell.tsx";
+import { type CellProps, type RowProps, stringCell } from "../component/table/cellRenderers.tsx";
 import { createDefaultTableOptions, makeRowActionsDefOptions } from "../component/table/options.ts";
 import { SortableTable } from "../component/table/SortableTable.tsx";
 import { TableCellSmall } from "../component/table/TableCellSmall.tsx";
-import { TableCellString } from "../component/table/TableCellString.tsx";
 import { useAuth } from "../hooks/useAuth.ts";
 import { useUserFlashCtx } from "../hooks/useUserFlashCtx.ts";
 import { type Filter, FilterAction, type UserWarning } from "../rpc/chat/v1/wordfilter_pb.ts";
@@ -139,7 +140,7 @@ function AdminFilters() {
 				filterVariant: "checkbox",
 				enableColumnFilter: false,
 				grow: false,
-				Cell: ({ cell }) => <BoolCell enabled={cell.getValue()} />,
+				Cell: isRegexCell,
 			}),
 			columnHelper.accessor("action", {
 				header: "Action",
@@ -151,7 +152,7 @@ function AdminFilters() {
 					{ label: "Mute", value: FilterAction.MUTE },
 					{ label: "Ban", value: FilterAction.BAN },
 				],
-				Cell: ({ cell }) => filterActionLabel(cell.getValue()),
+				Cell: actionCell,
 			}),
 			columnHelper.accessor("duration", {
 				header: "Duration",
@@ -275,6 +276,39 @@ function AdminFilters() {
 const columnHelperWarn = createMRTColumnHelper<UserWarning>();
 const defaultOptionsWarn = createDefaultTableOptions<UserWarning>();
 
+const isRegexCell = ({ cell }: CellProps<boolean>) => <BoolCell enabled={cell.getValue()} />;
+
+const actionCell = ({ cell }: CellProps<FilterAction>) => filterActionLabel(cell.getValue());
+
+const warningSteamIdCell = ({ row }: RowProps<UserWarning>) => (
+	<TableCellSmall>
+		<PersonCell
+			steamId={row.original.steamId}
+			personaName={row.original.personaName}
+			avatarHash={row.original.avatarHash}
+		/>
+	</TableCellSmall>
+);
+
+const warningCreatedCell = ({ cell }: CellProps<Timestamp | undefined>) => renderTimestamp(cell.getValue());
+
+const warningActionCell = ({ cell }: CellProps<FilterAction | undefined>) => (
+	<TableCellSmall>
+		<Typography>{typeof cell.getValue() === "undefined" ? "" : filterActionLabel(cell.getValue())}</Typography>
+	</TableCellSmall>
+);
+
+const matchedCell = (
+	renderFilter: (f: Filter) => ReactNode,
+	{ row, cell }: CellProps<unknown> & RowProps<UserWarning>,
+) => (
+	<TableCell>
+		<Tooltip title={renderFilter(row.original as unknown as Filter)}>
+			<Typography>{cell.getValue() as ReactNode}</Typography>
+		</Tooltip>
+	</TableCell>
+);
+
 export const WarningStateTable = () => {
 	const { data, isLoading, isError } = useQuery(warningState);
 
@@ -295,47 +329,27 @@ export const WarningStateTable = () => {
 		() => [
 			columnHelperWarn.accessor("steamId", {
 				header: "Pattern",
-				Cell: ({ row }) => (
-					<TableCellSmall>
-						<PersonCell
-							steamId={row.original.steamId}
-							personaName={row.original.personaName}
-							avatarHash={row.original.avatarHash}
-						/>
-					</TableCellSmall>
-				),
+				Cell: warningSteamIdCell,
 			}),
 			columnHelperWarn.accessor("createdOn", {
 				header: "Created",
-				Cell: ({ cell }) => renderTimestamp(cell.getValue()),
+				Cell: warningCreatedCell,
 			}),
 			columnHelperWarn.accessor("filter.action", {
 				header: "Action",
-				Cell: ({ cell }) => (
-					<TableCellSmall>
-						<Typography>
-							{typeof cell.getValue() === "undefined" ? "" : filterActionLabel(cell.getValue())}
-						</Typography>
-					</TableCellSmall>
-				),
+				Cell: warningActionCell,
 			}),
 			columnHelperWarn.accessor("matched", {
 				header: "Matched",
-				Cell: ({ row, cell }) => (
-					<TableCell>
-						<Tooltip title={renderFilter(row.original as unknown as Filter)}>
-							<Typography>{cell.getValue()}</Typography>
-						</Tooltip>
-					</TableCell>
-				),
+				Cell: matchedCell.bind(undefined, renderFilter),
 			}),
 			columnHelperWarn.accessor("currentTotal", {
 				header: "Weight",
-				Cell: ({ cell }) => <TableCellString>{cell.getValue()}</TableCellString>,
+				Cell: stringCell,
 			}),
 			columnHelperWarn.accessor("message", {
 				header: "Triggered",
-				Cell: ({ cell }) => <TableCellString>{cell.getValue()}</TableCellString>,
+				Cell: stringCell,
 			}),
 		],
 		[renderFilter],

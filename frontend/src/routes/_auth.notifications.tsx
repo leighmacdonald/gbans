@@ -9,6 +9,7 @@ import { createMRTColumnHelper, useMaterialReactTable } from "material-react-tab
 import { useMemo } from "react";
 import { PersonCell } from "../component/PersonCell.tsx";
 import { BoolCell } from "../component/table/BoolCell.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import { createDefaultTableOptions } from "../component/table/options.ts";
 import { SortableTable } from "../component/table/SortableTable.tsx";
 import { TableCellRelativeDateField } from "../component/table/TableCellRelativeDateField.tsx";
@@ -18,6 +19,40 @@ import { notifications } from "../rpc/notification/v1/notification-NotificationS
 
 const columnHelper = createMRTColumnHelper<UserNotification>();
 const defaultOptions = createDefaultTableOptions<UserNotification>();
+
+const readCell = ({ cell }: CellProps<boolean | undefined>) => <BoolCell enabled={Boolean(cell.getValue())} />;
+
+const createdCell = ({ cell }: CellProps<Timestamp | undefined>) => (
+	<TableCellRelativeDateField date={timestampDate(cell.getValue() as Timestamp)} suffix={true} />
+);
+
+const severityCell = ({ cell }: CellProps<Severity>) => <TableCellSeverity severity={cell.getValue()} />;
+
+const messageCell = ({ cell }: CellProps<string | undefined>) => (
+	<TableCellString>{cell.getValue() as string}</TableCellString>
+);
+
+const authorCell = ({ row }: RowProps<UserNotification>) =>
+	row.original.steamId != null && row.original.steamId !== "" ? (
+		<PersonCell
+			steamId={row.original.steamId}
+			personaName={row.original.name}
+			avatarHash={row.original.avatarHash}
+		/>
+	) : (
+		""
+	);
+
+const linkCell = ({ cell }: CellProps<string | undefined>) => {
+	const link = cell.getValue();
+	return link ? (
+		<Link to={link}>
+			<LinkIcon color={"primary"} />
+		</Link>
+	) : (
+		""
+	);
+};
 
 export const Route = createFileRoute("/_auth/notifications")({
 	component: NotificationsPage,
@@ -241,52 +276,33 @@ function NotificationsPage() {
 			columnHelper.accessor("read", {
 				header: "Read",
 				grow: false,
-				Cell: ({ cell }) => <BoolCell enabled={Boolean(cell.getValue())} />,
+				Cell: readCell,
 			}),
 			columnHelper.accessor("createdOn", {
 				header: "Created",
 				grow: false,
-				Cell: ({ cell }) => (
-					<TableCellRelativeDateField date={timestampDate(cell.getValue() as Timestamp)} suffix={true} />
-				),
+				Cell: createdCell,
 			}),
 			columnHelper.accessor("severity", {
 				header: "level",
 				grow: false,
-				Cell: ({ cell }) => <TableCellSeverity severity={cell.getValue()} />,
+				Cell: severityCell,
 			}),
 
 			columnHelper.accessor("message", {
 				header: "Message",
 				grow: true,
-				Cell: ({ cell }) => <TableCellString>{cell.getValue() as string}</TableCellString>,
+				Cell: messageCell,
 			}),
 
 			columnHelper.accessor("steamId", {
-				Cell: (info) =>
-					info.row.original.steamId != null && info.row.original.steamId !== "" ? (
-						<PersonCell
-							steamId={info.row.original.steamId}
-							personaName={info.row.original.name}
-							avatarHash={info.row.original.avatarHash}
-						/>
-					) : (
-						""
-					),
+				Cell: authorCell,
 				header: "Author",
 			}),
 			columnHelper.accessor("link", {
 				header: "Link",
 				grow: false,
-				Cell: ({ cell }) => {
-					return cell.getValue() ? (
-						<Link to={cell.getValue() as string}>
-							<LinkIcon color={"primary"} />
-						</Link>
-					) : (
-						""
-					);
-				},
+				Cell: linkCell,
 			}),
 		];
 	}, []);

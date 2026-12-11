@@ -19,8 +19,8 @@ import classSpy from "../../icons/class_spy.png";
 import { Route } from "../../routes/_auth.match.$matchId";
 import { Team } from "../../rpc/stats/v1/stats_pb.ts";
 import { blu, red } from "../../theme.ts";
-import { CompactNumber } from "../CompactNumber";
 import { PersonCell } from "../PersonCell";
+import { type CellProps, compactNumberCell, roundedCompactNumberCell } from "../table/cellRenderers";
 import { shortHeader } from "../table/columnHeaders";
 import { createDefaultTableOptions, type OnChangeFn } from "../table/options";
 import { SortableTable } from "../table/SortableTable";
@@ -79,6 +79,50 @@ const classIcons: Record<string, string> = {
 	spy: classSpy,
 };
 
+const teamCell = ({ cell }: CellProps<Team>) => {
+	const team = cell.getValue();
+	return (
+		<Chip
+			label={teamLabel(team)}
+			size="small"
+			sx={{
+				backgroundColor: teamColor(team),
+				color: "#fff",
+				fontWeight: 700,
+				minWidth: 52,
+			}}
+		/>
+	);
+};
+
+const playerCell = ({ cell }: CellProps<MatchRow["player"]>) => {
+	const player = cell.getValue();
+	return <PersonCell steamId={player.steamId} avatarHash={player.avatarHash} personaName={player.name} />;
+};
+
+const classesCell = ({ cell }: CellProps<string[] | undefined>) => {
+	const classes = cell.getValue() ?? [];
+	if (classes.length === 0) {
+		return <Typography variant="body2">—</Typography>;
+	}
+	return (
+		<Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }}>
+			{classes.map((c) => (
+				<Tooltip key={c} title={c}>
+					<img
+						src={classIcons[c.toLowerCase()] ?? ""}
+						alt={c}
+						loading="lazy"
+						style={{ width: 24, height: 24 }}
+					/>
+				</Tooltip>
+			))}
+		</Stack>
+	);
+};
+
+const oneDecimalCell = ({ cell }: CellProps<number>) => format1dp(cell.getValue());
+
 export const OverallTable = ({
 	data,
 	matchId,
@@ -114,21 +158,7 @@ export const OverallTable = ({
 				grow: false,
 				...shortHeader("Team", "Team"),
 				size: 80,
-				Cell: ({ cell }) => {
-					const team = cell.getValue<Team>();
-					return (
-						<Chip
-							label={teamLabel(team)}
-							size="small"
-							sx={{
-								backgroundColor: teamColor(team),
-								color: "#fff",
-								fontWeight: 700,
-								minWidth: 52,
-							}}
-						/>
-					);
-				},
+				Cell: teamCell,
 			}),
 			overallColumnHelper.accessor("player", {
 				grow: true,
@@ -139,162 +169,140 @@ export const OverallTable = ({
 						? -1
 						: 1;
 				},
-				Cell: ({ cell }) => {
-					const v = cell.getValue();
-					return <PersonCell steamId={v.steamId} avatarHash={v.avatarHash} personaName={v.name} />;
-				},
+				Cell: playerCell,
 			}),
 			overallColumnHelper.accessor("classes", {
 				grow: false,
 				...shortHeader("C", "Classes played"),
 				size: 110,
 				enableSorting: false,
-				Cell: ({ cell }) => {
-					const classes = cell.getValue<string[]>() ?? [];
-					if (classes.length === 0) {
-						return <Typography variant="body2">—</Typography>;
-					}
-					return (
-						<Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }}>
-							{classes.map((c) => (
-								<Tooltip key={c} title={c}>
-									<img
-										src={classIcons[c.toLowerCase()] ?? ""}
-										alt={c}
-										loading="lazy"
-										style={{ width: 24, height: 24 }}
-									/>
-								</Tooltip>
-							))}
-						</Stack>
-					);
-				},
+				Cell: classesCell,
 			}),
 			overallColumnHelper.accessor("kills", {
 				grow: false,
 				...shortHeader("K", "Kills"),
 				sortDescFirst: true,
 				size: colSize,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 			overallColumnHelper.accessor("assists", {
 				grow: false,
 				...shortHeader("A", "Assists"),
 				sortDescFirst: true,
 				size: colSize,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 			overallColumnHelper.accessor("deaths", {
 				grow: false,
 				...shortHeader("D", "Deaths"),
 				sortDescFirst: true,
 				size: colSize,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 			overallColumnHelper.accessor("damage", {
 				grow: false,
 				...shortHeader("DA", "Damage dealt"),
 				sortDescFirst: true,
 				size: 80,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 			overallColumnHelper.accessor("damagePerMin", {
 				grow: false,
 				...shortHeader("DA/M", "Damage dealt per minute"),
 				sortDescFirst: true,
 				size: 80,
-				Cell: ({ cell }) => <CompactNumber value={Math.round(cell.getValue<number>())} />,
+				Cell: roundedCompactNumberCell,
 			}),
 			overallColumnHelper.accessor("kaPerD", {
 				grow: false,
 				...shortHeader("KA/D", "(Kills + Assists) / Deaths"),
 				sortDescFirst: true,
 				size: colSize,
-				Cell: ({ cell }) => format1dp(cell.getValue<number>()),
+				Cell: oneDecimalCell,
 			}),
 			overallColumnHelper.accessor("kd", {
 				grow: false,
 				...shortHeader("K/D", "Kills / Deaths"),
 				sortDescFirst: true,
 				size: colSize,
-				Cell: ({ cell }) => format1dp(cell.getValue<number>()),
+				Cell: oneDecimalCell,
 			}),
 			overallColumnHelper.accessor("dt", {
 				grow: false,
 				...shortHeader("DT", "Damage taken"),
 				sortDescFirst: true,
 				size: 80,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 			overallColumnHelper.accessor("dtPerMin", {
 				grow: false,
 				...shortHeader("DT/M", "Damage taken per minute"),
 				sortDescFirst: true,
 				size: 80,
-				Cell: ({ cell }) => <CompactNumber value={Math.round(cell.getValue<number>())} />,
+				Cell: roundedCompactNumberCell,
 			}),
 			overallColumnHelper.accessor("healing", {
 				grow: false,
 				...shortHeader("HP", "Healing"),
 				sortDescFirst: true,
 				size: 80,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 			overallColumnHelper.accessor("charges", {
 				grow: false,
 				...shortHeader("UC", "ÜberCharges (all types)"),
 				sortDescFirst: true,
 				size: colSize,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 			overallColumnHelper.accessor("drops", {
 				grow: false,
 				...shortHeader("Drops", "Charge drops"),
 				sortDescFirst: true,
 				size: colSize,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 			overallColumnHelper.accessor("as", {
 				grow: false,
 				...shortHeader("AS", "Airshots"),
 				sortDescFirst: true,
 				size: colSize,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 			overallColumnHelper.accessor("bs", {
 				grow: false,
 				...shortHeader("BS", "Backstabs"),
 				sortDescFirst: true,
 				size: colSize,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 			overallColumnHelper.accessor("hs", {
 				grow: false,
 				...shortHeader("HS", "Headshots"),
 				sortDescFirst: true,
 				size: colSize,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 			overallColumnHelper.accessor("cap", {
 				grow: false,
 				...shortHeader("CAP", "Point captures"),
 				sortDescFirst: true,
 				size: colSize,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 			overallColumnHelper.accessor("capturesBlocked", {
 				grow: false,
 				...shortHeader("Blocked", "Captures blocked"),
 				sortDescFirst: true,
 				size: 80,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 			overallColumnHelper.accessor("points", {
 				grow: false,
 				...shortHeader("P", "Scoreboard points"),
 				sortDescFirst: true,
 				size: colSize,
-				Cell: ({ cell }) => <CompactNumber value={cell.getValue<number>()} />,
+				Cell: compactNumberCell,
 			}),
 		],
 		[],

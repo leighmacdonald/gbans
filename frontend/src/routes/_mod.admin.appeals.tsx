@@ -1,7 +1,6 @@
 import { type Timestamp, timestampDate } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
 import Grid from "@mui/material/Grid";
-import { useTheme } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react-router";
@@ -14,9 +13,9 @@ import {
 	useMaterialReactTable,
 } from "material-react-table";
 import { useCallback, useMemo } from "react";
-import { PersonCell } from "../component/PersonCell.tsx";
-import RouterLink from "../component/RouterLink.tsx";
 import { TextLink } from "../component/TextLink.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
+import { FilteredPlayerCell } from "../component/table/FilteredPlayerCell.tsx";
 import {
 	createDefaultTableOptions,
 	makeSchemaDefaults,
@@ -34,6 +33,70 @@ import { renderTimestamp } from "../util/time.ts";
 
 const columnHelper = createMRTColumnHelper<AppealOverview>();
 const defaultOptions = createDefaultTableOptions<AppealOverview>();
+
+const banIdCell = ({ cell }: CellProps<bigint>) => (
+	<TextLink color={"primary"} to={`/ban/$banId`} params={{ banId: String(cell.getValue()) }} marginRight={2}>
+		#{cell.getValue()}
+	</TextLink>
+);
+
+const appealStateCell = (search: Parameters<typeof setColumnFilter>[0], { cell }: CellProps<AppealState>) => (
+	<TextLink to={Route.fullPath} search={setColumnFilter(search, "ban.appealState", [cell.getValue()])}>
+		{toTitleCase(AppealState[cell.getValue()])}
+	</TextLink>
+);
+
+const sourceCell = (search: Parameters<typeof setColumnFilter>[0], { row }: RowProps<AppealOverview>) => (
+	<FilteredPlayerCell
+		to={Route.fullPath}
+		filterId={"ban.sourceId"}
+		filterValue={row.original.ban?.sourceId ?? ""}
+		steamId={String(row.original.ban?.sourceId ?? 0n)}
+		personaName={row.original.sourcePersonaName}
+		avatarHash={row.original.sourceAvatarHash}
+		label={row.original.sourcePersonaName ?? String(row.original.ban?.sourceId)}
+		search={search}
+	/>
+);
+
+const targetCell = (search: Parameters<typeof setColumnFilter>[0], { row }: RowProps<AppealOverview>) => (
+	<FilteredPlayerCell
+		to={Route.fullPath}
+		filterId={"ban.targetId"}
+		filterValue={row.original.ban?.targetId}
+		steamId={String(row.original.ban?.targetId ?? 0n)}
+		personaName={row.original.targetPersonaName}
+		avatarHash={row.original.targetAvatarHash}
+		label={row.original.targetPersonaName ?? String(row.original.ban?.targetId)}
+		search={search}
+	/>
+);
+
+const reasonCell = (search: Parameters<typeof setColumnFilter>[0], { cell }: CellProps<BanReason>) => (
+	<TextLink to={Route.fullPath} search={setColumnFilter(search, "ban.reason", [cell.getValue()])}>
+		{toTitleCase(BanReason[cell.getValue()])}
+	</TextLink>
+);
+
+const createdCell = ({ cell }: CellProps<Timestamp | undefined>) => (
+	<Tooltip
+		title={formatDistanceToNowStrict(timestampDate(cell.getValue() as Timestamp), {
+			addSuffix: true,
+		})}
+	>
+		<Typography>{renderTimestamp(cell.getValue())}</Typography>
+	</Tooltip>
+);
+
+const updatedCell = ({ cell }: CellProps<Timestamp | undefined>) => (
+	<Tooltip
+		title={formatDistanceToNowStrict(timestampDate(cell.getValue() as Timestamp), {
+			addSuffix: true,
+		})}
+	>
+		<Typography>{renderTimestamp(cell.getValue())}</Typography>
+	</Tooltip>
+);
 const defaultValues = makeSchemaDefaults({ defaultColumn: "ban.updatedOn" });
 const validateSearch = makeSchemaState("ban.updatedOn");
 
@@ -50,7 +113,6 @@ export const Route = createFileRoute("/_mod/admin/appeals")({
 
 function AdminAppeals() {
 	const navigate = useNavigate();
-	const theme = useTheme();
 	const search = Route.useSearch();
 	const { data, isLoading, isError } = useQuery(appeals);
 
@@ -102,16 +164,7 @@ function AdminAppeals() {
 			columnHelper.accessor("ban.banId", {
 				header: "ID",
 				grow: false,
-				Cell: ({ cell }) => (
-					<TextLink
-						color={"primary"}
-						to={`/ban/$banId`}
-						params={{ banId: String(cell.getValue()) }}
-						marginRight={2}
-					>
-						#{cell.getValue()}
-					</TextLink>
-				),
+				Cell: banIdCell,
 			}),
 			columnHelper.accessor("ban.appealState", {
 				header: "Status",
@@ -124,14 +177,7 @@ function AdminAppeals() {
 				filterFn: (row, _, filterValue) => {
 					return filterValue.length === 0 || filterValue.includes(row.original.ban?.appealState);
 				},
-				Cell: ({ cell }) => (
-					<TextLink
-						to={Route.fullPath}
-						search={setColumnFilter(search, "ban.appealState", [cell.getValue()])}
-					>
-						{toTitleCase(AppealState[cell.getValue()])}
-					</TextLink>
-				),
+				Cell: appealStateCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("ban.sourceId", {
 				header: "Author",
@@ -147,26 +193,7 @@ function AdminAppeals() {
 
 					return false;
 				},
-				Cell: ({ row }) => (
-					<PersonCell
-						steamId={String(row.original.ban?.sourceId ?? 0n)}
-						personaName={row.original.sourcePersonaName}
-						avatarHash={row.original.sourceAvatarHash}
-					>
-						<RouterLink
-							to={Route.fullPath}
-							style={{
-								color:
-									theme.palette.mode === "dark"
-										? theme.palette.primary.light
-										: theme.palette.primary.dark,
-							}}
-							search={setColumnFilter(search, "ban.sourceId", row.original.ban?.sourceId ?? "")}
-						>
-							{row.original.sourcePersonaName ?? row.original.ban?.sourceId}
-						</RouterLink>
-					</PersonCell>
-				),
+				Cell: sourceCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("ban.targetId", {
 				header: "Subject",
@@ -184,26 +211,7 @@ function AdminAppeals() {
 
 					return false;
 				},
-				Cell: ({ row }) => (
-					<PersonCell
-						steamId={String(row.original.ban?.targetId ?? 0n)}
-						personaName={row.original.targetPersonaName}
-						avatarHash={row.original.targetAvatarHash}
-					>
-						<RouterLink
-							style={{
-								color:
-									theme.palette.mode === "dark"
-										? theme.palette.primary.light
-										: theme.palette.primary.dark,
-							}}
-							to={Route.fullPath}
-							search={setColumnFilter(search, "ban.targetId", row.original.ban?.targetId)}
-						>
-							{row.original.targetPersonaName ?? row.original.ban?.targetId}
-						</RouterLink>
-					</PersonCell>
-				),
+				Cell: targetCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("ban.reason", {
 				filterVariant: "multi-select",
@@ -216,11 +224,7 @@ function AdminAppeals() {
 				filterFn: (row, _, filterValue) => {
 					return filterValue.length === 0 || filterValue.includes(row.original.ban?.reason);
 				},
-				Cell: ({ cell }) => (
-					<TextLink to={Route.fullPath} search={setColumnFilter(search, "ban.reason", [cell.getValue()])}>
-						{toTitleCase(BanReason[cell.getValue()])}
-					</TextLink>
-				),
+				Cell: reasonCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("ban.reasonText", {
 				header: "Custom",
@@ -230,31 +234,15 @@ function AdminAppeals() {
 			columnHelper.accessor("ban.createdOn", {
 				header: "Created",
 				filterVariant: "date",
-				Cell: ({ cell }) => (
-					<Tooltip
-						title={formatDistanceToNowStrict(timestampDate(cell.getValue() as Timestamp), {
-							addSuffix: true,
-						})}
-					>
-						<Typography>{renderTimestamp(cell.getValue())}</Typography>
-					</Tooltip>
-				),
+				Cell: createdCell,
 			}),
 			columnHelper.accessor("ban.updatedOn", {
 				header: "Last Active",
 				enableColumnFilter: false,
-				Cell: ({ cell }) => (
-					<Tooltip
-						title={formatDistanceToNowStrict(timestampDate(cell.getValue() as Timestamp), {
-							addSuffix: true,
-						})}
-					>
-						<Typography>{renderTimestamp(cell.getValue())}</Typography>
-					</Tooltip>
-				),
+				Cell: updatedCell,
 			}),
 		],
-		[search, theme],
+		[search],
 	);
 
 	const table = useMaterialReactTable({

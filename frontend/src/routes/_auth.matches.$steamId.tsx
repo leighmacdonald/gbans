@@ -20,10 +20,12 @@ import {
 } from "material-react-table";
 import prettyMilliseconds from "pretty-ms";
 import { useCallback, useMemo } from "react";
+import type z from "zod/v4";
 import { IconButtonLink } from "../component/IconButtonLink.tsx";
 import { PersonCell } from "../component/PersonCell.tsx";
 import { RowActionContainer } from "../component/RowActionContainer.tsx";
 import { TextLink } from "../component/TextLink.tsx";
+import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import {
 	createDefaultTableOptions,
 	makeRowActionsDefOptions,
@@ -49,6 +51,71 @@ const validateSearch = makeSchemaState("startTime");
 const columnHelper = createMRTColumnHelper<PlayerMatchHistory>();
 const defaultOptions = createDefaultTableOptions<PlayerMatchHistory>();
 const defaultValues = makeSchemaDefaults({ defaultColumn: "startTime" });
+
+const bucketCell = (search: z.infer<typeof validateSearch>, steamId: string, { cell }: CellProps<string>) => (
+	<TextLink
+		to={"/matches/$steamId"}
+		params={{ steamId }}
+		search={setColumnFilter(search, "bucketName", cell.getValue())}
+		sx={{ color: stringToColour(cell.getValue() ?? "") }}
+	>
+		{toTitleCase(cell.getValue() ?? "")}
+	</TextLink>
+);
+
+const startTimeCell = ({ cell }: CellProps<Timestamp>) => (
+	<Tooltip
+		title={formatDistanceToNowStrict(timestampDate(cell.getValue() as Timestamp), {
+			addSuffix: true,
+		})}
+	>
+		<Typography>{renderTimestamp(cell.getValue())}</Typography>
+	</Tooltip>
+);
+
+const serverNameCell = (
+	search: z.infer<typeof validateSearch>,
+	steamId: string,
+	{ row, cell }: CellProps<number> & RowProps<PlayerMatchHistory>,
+) => (
+	<Tooltip title={row.original.serverName}>
+		<TextLink
+			to={"/matches/$steamId"}
+			params={{ steamId }}
+			search={setColumnFilter(search, "serverId", [cell.getValue()])}
+			sx={{ color: stringToColour(row.original.serverName ?? "") }}
+		>
+			{row.original.serverName}
+		</TextLink>
+	</Tooltip>
+);
+
+const mapNameCell = (search: z.infer<typeof validateSearch>, steamId: string, { cell }: CellProps<string>) => (
+	<TextLink
+		to={"/matches/$steamId"}
+		params={{ steamId }}
+		search={setColumnFilter(search, "mapName", cell.getValue())}
+		sx={{ color: stringToColour(cell.getValue() ?? "") }}
+	>
+		{cell.getValue()}
+	</TextLink>
+);
+
+const scoreCell = ({ row }: RowProps<PlayerMatchHistory>) => (
+	<Typography variant={"body2"} sx={{ whiteSpace: "nowrap" }}>
+		<Box component={"span"} sx={{ color: red, fontWeight: 700 }}>
+			{row.original.scoreRed}
+		</Box>
+		{" – "}
+		<Box component={"span"} sx={{ color: blu, fontWeight: 700 }}>
+			{row.original.scoreBlu}
+		</Box>
+	</Typography>
+);
+
+const durationCell = ({ cell }: CellProps<number>) => (
+	<Typography>{prettyMilliseconds(Number(cell.getValue()))}</Typography>
+);
 
 // filter values round-trip through the URL as strings, while the date picker
 // produces Date objects, so coerce both when comparing against a timestamp.
@@ -176,16 +243,7 @@ function ProfileMatchesPage() {
 				header: "Bucket",
 				filterVariant: "select",
 				filterSelectOptions: bucketOptions,
-				Cell: ({ cell }) => (
-					<TextLink
-						to={"/matches/$steamId"}
-						params={{ steamId }}
-						search={setColumnFilter(search, "bucketName", cell.getValue())}
-						sx={{ color: stringToColour(cell.getValue() ?? "") }}
-					>
-						{toTitleCase(cell.getValue() ?? "")}
-					</TextLink>
-				),
+				Cell: bucketCell.bind(undefined, search, steamId),
 			}),
 			columnHelper.accessor("startTime", {
 				header: "Created On",
@@ -211,15 +269,7 @@ function ProfileMatchesPage() {
 
 					return !(endMs !== undefined && valueMs > endMs);
 				},
-				Cell: ({ cell }) => (
-					<Tooltip
-						title={formatDistanceToNowStrict(timestampDate(cell.getValue() as Timestamp), {
-							addSuffix: true,
-						})}
-					>
-						<Typography>{renderTimestamp(cell.getValue())}</Typography>
-					</Tooltip>
-				),
+				Cell: startTimeCell,
 			}),
 
 			columnHelper.accessor("serverId", {
@@ -231,18 +281,7 @@ function ProfileMatchesPage() {
 				filterFn: (row, _, filterValue) => {
 					return filterValue.length === 0 || filterValue.includes(row.original.serverId);
 				},
-				Cell: ({ row, cell }) => (
-					<Tooltip title={row.original.serverName}>
-						<TextLink
-							to={"/matches/$steamId"}
-							params={{ steamId }}
-							search={setColumnFilter(search, "serverId", [cell.getValue()])}
-							sx={{ color: stringToColour(row.original.serverName ?? "") }}
-						>
-							{row.original.serverName}
-						</TextLink>
-					</Tooltip>
-				),
+				Cell: serverNameCell.bind(undefined, search, steamId),
 			}),
 
 			columnHelper.accessor("mapName", {
@@ -252,16 +291,7 @@ function ProfileMatchesPage() {
 				header: "Map",
 				filterVariant: "select",
 				filterSelectOptions: mapOptions,
-				Cell: ({ cell }) => (
-					<TextLink
-						to={"/matches/$steamId"}
-						params={{ steamId }}
-						search={setColumnFilter(search, "mapName", cell.getValue())}
-						sx={{ color: stringToColour(cell.getValue() ?? "") }}
-					>
-						{cell.getValue()}
-					</TextLink>
-				),
+				Cell: mapNameCell.bind(undefined, search, steamId),
 			}),
 
 			columnHelper.accessor("scoreRed", {
@@ -269,17 +299,7 @@ function ProfileMatchesPage() {
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
-				Cell: ({ row }) => (
-					<Typography variant={"body2"} sx={{ whiteSpace: "nowrap" }}>
-						<Box component={"span"} sx={{ color: red, fontWeight: 700 }}>
-							{row.original.scoreRed}
-						</Box>
-						{" – "}
-						<Box component={"span"} sx={{ color: blu, fontWeight: 700 }}>
-							{row.original.scoreBlu}
-						</Box>
-					</Typography>
-				),
+				Cell: scoreCell,
 			}),
 
 			columnHelper.accessor("duration", {
@@ -287,9 +307,7 @@ function ProfileMatchesPage() {
 				enableSorting: false,
 				grow: true,
 				header: "Duration",
-				Cell: ({ cell }) => {
-					return <Typography>{prettyMilliseconds(Number(cell.getValue()))}</Typography>;
-				},
+				Cell: durationCell,
 			}),
 		],
 		[search, steamId, serverList, bucketOptions, mapOptions],
