@@ -5,12 +5,12 @@ import ArticleIcon from "@mui/icons-material/Article";
 import BarChartIcon from "@mui/icons-material/BarChart";
 import CellTowerIcon from "@mui/icons-material/CellTower";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
-import DashboardIcon from "@mui/icons-material/Dashboard";
 import DeveloperBoardIcon from "@mui/icons-material/DeveloperBoard";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import ExitToAppIcon from "@mui/icons-material/ExitToApp";
 import ForumIcon from "@mui/icons-material/Forum";
 import GroupAddIcon from "@mui/icons-material/GroupAdd";
+import HomeIcon from "@mui/icons-material/Home";
 import HowToVoteIcon from "@mui/icons-material/HowToVote";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import ListIcon from "@mui/icons-material/List";
@@ -141,8 +141,8 @@ export const TopBar = ({ appInfo }: { appInfo: InfoResponse }) => {
 		const items: menuRoute[] = [
 			{
 				to: "/",
-				text: "Dashboard",
-				icon: <DashboardIcon color={"primary"} sx={topColourOpts} />,
+				text: "Home",
+				icon: <HomeIcon color={"primary"} sx={topColourOpts} />,
 			},
 		];
 		if (appInfo.serversEnabled && profile.banId <= 0) {
