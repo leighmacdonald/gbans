@@ -797,11 +797,15 @@ function StatsComponent() {
 					setSearchSeq((seq) => seq + 1);
 				}
 			}
+			// The select yields the option value as a string and the url schema
+			// expects a number under statsBucketId.
+			const statsBucketId = Number(value.statsBucketId);
+
 			await navigate({
 				to: "/stats",
 				search: {
 					...search,
-					statsBucketID: value.statsBucketID,
+					...(Number.isFinite(statsBucketId) && statsBucketId > 0 ? { statsBucketId } : {}),
 					variant: value.variant,
 					timeBucket: value.timeBucket,
 					time: value.time,
@@ -810,7 +814,7 @@ function StatsComponent() {
 			});
 		},
 		defaultValues: {
-			statsBucketID: effectiveBucketId,
+			statsBucketId: effectiveBucketId,
 			variant: search.variant,
 			timeBucket: search.timeBucket,
 			time: search.time,
@@ -824,8 +828,8 @@ function StatsComponent() {
 	// the dropdown with it then, unless the URL already pins an explicit bucket
 	// or the user has already chosen one.
 	useEffect(() => {
-		if (search.statsBucketId == null && defaultBucketId != null && form.state.values.statsBucketID == null) {
-			form.setFieldValue("statsBucketID", defaultBucketId);
+		if (search.statsBucketId == null && defaultBucketId != null && form.state.values.statsBucketId == null) {
+			form.setFieldValue("statsBucketId", defaultBucketId);
 		}
 	}, [defaultBucketId, search.statsBucketId, form]);
 
@@ -1015,7 +1019,7 @@ function StatsComponent() {
 						<Stack direction={"row"} spacing={2} useFlexGap sx={{ flexWrap: "wrap" }}>
 							<Box sx={{ minWidth: 160, flex: "1 1 160px" }}>
 								<form.AppField
-									name={"statsBucketID"}
+									name={"statsBucketId"}
 									children={(field) => {
 										return (
 											<field.SelectBucketField
