@@ -13,13 +13,13 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useMemo } from "react";
 import { MapContainer } from "react-leaflet/MapContainer";
 import { Marker } from "react-leaflet/Marker";
-import { TileLayer } from "react-leaflet/TileLayer";
 import "leaflet/dist/leaflet.css";
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
 import { z } from "zod/v4";
 import { ContainerWithHeader } from "../component/ContainerWithHeader.tsx";
 import { LoadingPlaceholder } from "../component/LoadingPlaceholder.tsx";
+import { MapTileLayer } from "../component/MapTileLayer.tsx";
 import { useAppForm } from "../contexts/formContext.tsx";
 import { queryNetwork } from "../rpc/network/v1/network-NetworkService_connectquery.ts";
 import { getFlagEmoji } from "../util/emoji.ts";
@@ -201,10 +201,7 @@ function AdminNetworkInfo() {
 												worldCopyJump={true}
 												center={pos}
 											>
-												<TileLayer
-													url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-													attribution={"© OpenStreetMap contributors "}
-												/>
+												<MapTileLayer />
 												{(data?.details?.location?.latLong?.latitude || 0) > 0 && (
 													<Marker autoPan={true} title={"Location"} position={pos} />
 												)}
