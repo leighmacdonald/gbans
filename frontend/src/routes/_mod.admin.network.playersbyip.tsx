@@ -1,5 +1,6 @@
 import DnsIcon from "@mui/icons-material/Dns";
 import Grid from "@mui/material/Grid";
+import { keepPreviousData } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import {
 	createMRTColumnHelper,
@@ -15,6 +16,7 @@ import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import {
 	createDefaultTableOptions,
 	filterValue,
+	filterValueNumber,
 	filterValueNumberArray,
 	filterValueString,
 	makeSchemaDefaults,
@@ -37,6 +39,8 @@ import * as markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import * as markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { IconButtonLink } from "../component/IconButtonLink.tsx";
 import { IpCell } from "../component/IpCell.tsx";
+import { PersonCell } from "../component/PersonCell.tsx";
+import RouterLink from "../component/RouterLink.tsx";
 import { RowActionContainer } from "../component/RowActionContainer.tsx";
 import { renderTableError } from "../error.tsx";
 import type { PersonConnection } from "../rpc/network/v1/network_pb.ts";
@@ -44,6 +48,7 @@ import { queryConnections } from "../rpc/network/v1/network-NetworkService_conne
 import { servers } from "../rpc/servers/v1/servers-ServersService_connectquery.ts";
 import { stringToColour } from "../util/colours.ts";
 import { serverSelectOptions } from "../util/servers.ts";
+import { emptyOrNullString } from "../util/types.ts";
 
 // Workaround for leaflet not loading icons properly in react
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -74,20 +79,27 @@ const serverCell = (search: IpSearch, { row, cell }: CellProps<number> & RowProp
 
 const createdCell = ({ cell }: CellProps<Timestamp | undefined>) => renderTimestamp(cell.getValue());
 
-const SteamIdCell = ({ search, cell }: { search: IpSearch; cell: CellProps<string>["cell"] }) => {
+const PlayerCell = ({ search, connection }: { search: IpSearch; connection: PersonConnection }) => {
 	const theme = useTheme();
+
 	return (
-		<TextLink
-			color={theme.palette.mode === "dark" ? theme.palette.primary.light : theme.palette.primary.dark}
-			to={"/admin/network/playersbyip"}
-			search={setColumnFilter(search, "steamId", cell.getValue())}
-		>
-			{cell.getValue()}
-		</TextLink>
+		<PersonCell steamId={connection.steamId} personaName={connection.personaName}>
+			<RouterLink
+				style={{
+					color: theme.palette.mode === "dark" ? theme.palette.primary.light : theme.palette.primary.dark,
+				}}
+				to={"/admin/network/playersbyip"}
+				search={setColumnFilter(search, "steamId", connection.steamId)}
+			>
+				{emptyOrNullString(connection.personaName) ? connection.steamId : connection.personaName}
+			</RouterLink>
+		</PersonCell>
 	);
 };
 
-const steamIdCell = (search: IpSearch, { cell }: CellProps<string>) => <SteamIdCell search={search} cell={cell} />;
+const playerCell = (search: IpSearch, { row }: RowProps<PersonConnection>) => (
+	<PlayerCell search={search} connection={row.original} />
+);
 
 const ipCell = (search: IpSearch, { cell, row }: CellProps<string> & RowProps<PersonConnection>) => (
 	<IpCell ipAddr={cell.getValue()} countryCode={row.original.countryCode}>
@@ -97,17 +109,20 @@ const ipCell = (search: IpSearch, { cell, row }: CellProps<string> & RowProps<Pe
 	</IpCell>
 );
 
-const asNumCell = (search: IpSearch, { cell }: CellProps<number>) => (
-	<TextLink to={Route.fullPath} search={setColumnFilter(search, "asNum", cell.getValue())}>
-		{cell.getValue()}
-	</TextLink>
-);
+const asCell = (search: IpSearch, { row }: RowProps<PersonConnection>) => {
+	const { asName, asNum } = row.original;
+	const label = (asNum > 0 ? `${asName} (AS${asNum})` : asName).trim();
 
-const asNameCell = (search: IpSearch, { cell }: CellProps<string>) => (
-	<TextLink to={Route.fullPath} search={setColumnFilter(search, "asName", cell.getValue())}>
-		{cell.getValue()}
-	</TextLink>
-);
+	if (emptyOrNullString(label)) {
+		return "-";
+	}
+
+	return (
+		<TextLink to={Route.fullPath} search={setColumnFilter(search, "asNum", asNum)}>
+			{label}
+		</TextLink>
+	);
+};
 
 const countryCodeCell = (search: IpSearch, { cell }: CellProps<string>) => (
 	<TextLink to={Route.fullPath} search={setColumnFilter(search, "countryCode", cell.getValue())}>
@@ -161,21 +176,34 @@ function AdminNetworkPlayersByCIDR() {
 	const sort = search.sorting?.find((sort) => sort);
 	const pageIndex = search.pagination?.pageIndex ?? 0;
 	const pageSize = search.pagination?.pageSize ?? 25;
+	// Text input filters can hold non numeric values, which the api cannot encode.
+	const asNum = filterValueNumber<PersonConnection>("asNum", search.columnFilters);
 
-	const { data, isLoading, isError, isRefetching, error } = useQuery(queryConnections, {
-		steamId: filterValueString<PersonConnection>("steamId", search.columnFilters),
-		cidr: toCidr(filterValue<PersonConnection>("ipAddr", search.columnFilters)) || undefined,
-		countryCode: filterValueString<PersonConnection>("countryCode", search.columnFilters),
-		countryName: filterValueString<PersonConnection>("countryName", search.columnFilters),
-		cityName: filterValueString<PersonConnection>("cityName", search.columnFilters),
-		serverId: filterValueNumberArray<PersonConnection, number>("serverId", search.columnFilters),
-		filter: {
-			limit: String(pageSize),
-			offset: String(pageIndex * pageSize),
-			orderBy: sort ? sort.id : "createdOn",
-			desc: sort ? sort.desc : true,
+	const { data, isLoading, isError, isRefetching, error } = useQuery(
+		queryConnections,
+		{
+			steamId: filterValueString<PersonConnection>("steamId", search.columnFilters),
+			cidr: toCidr(filterValue<PersonConnection>("ipAddr", search.columnFilters)) || undefined,
+			countryCode: filterValueString<PersonConnection>("countryCode", search.columnFilters),
+			countryName: filterValueString<PersonConnection>("countryName", search.columnFilters),
+			cityName: filterValueString<PersonConnection>("cityName", search.columnFilters),
+			asName: filterValueString<PersonConnection>("asName", search.columnFilters),
+			asNum: Number.isFinite(asNum) ? asNum : 0,
+			serverId: filterValueNumberArray<PersonConnection, number>("serverId", search.columnFilters),
+			filter: {
+				limit: String(pageSize),
+				offset: String(pageIndex * pageSize),
+				orderBy: sort ? sort.id : "createdOn",
+				desc: sort ? sort.desc : true,
+			},
 		},
-	});
+		{ placeholderData: keepPreviousData },
+	);
+
+	// The api does not report a total, so always advertise one more row than the
+	// current page holds. Paging then behaves like the chat log table: next is
+	// always available and the last page count stays unknown.
+	const rowCount = (pageIndex + 1) * pageSize + 1;
 
 	const setSorting: OnChangeFn<MRT_SortingState> = useCallback(
 		(updater) => {
@@ -240,16 +268,11 @@ function AdminNetworkPlayersByCIDR() {
 				header: "Created",
 				Cell: createdCell,
 			}),
-			columnHelper.accessor("personaName", {
-				header: "Name",
-				grow: false,
-				enableSorting: false,
-			}),
 			columnHelper.accessor("steamId", {
 				grow: false,
-				header: "Steam ID",
+				header: "Player",
 				enableSorting: false,
-				Cell: steamIdCell.bind(undefined, search),
+				Cell: playerCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("ipAddr", {
 				grow: true,
@@ -257,17 +280,10 @@ function AdminNetworkPlayersByCIDR() {
 				Cell: ipCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("asNum", {
-				id: "asNum",
-				header: "AS Num",
-				grow: false,
-				enableSorting: false,
-				Cell: asNumCell.bind(undefined, search),
-			}),
-			columnHelper.accessor("asName", {
-				header: "AS Name",
+				header: "AS",
 				grow: true,
 				enableSorting: false,
-				Cell: asNameCell.bind(undefined, search),
+				Cell: asCell.bind(undefined, search),
 			}),
 			columnHelper.accessor("countryCode", {
 				header: "Country",
@@ -296,13 +312,19 @@ function AdminNetworkPlayersByCIDR() {
 		paginationDisplayMode: "pages",
 		columns,
 		data: data?.connection ?? [],
-		//pageCount: -1,
-		//rowCount: data?.count ?? undefined,
+		rowCount,
 		enableFilters: true,
 		enableHiding: true,
 		enableFacetedValues: true,
 		enableRowVirtualization: true,
 		paginateExpandedRows: true,
+		autoResetPageIndex: false,
+		manualFiltering: true,
+		manualPagination: true,
+		manualSorting: true,
+		muiPaginationProps: {
+			showLastButton: false,
+		},
 		state: {
 			isLoading: isLoading || isRefetching,
 			showAlertBanner: isError,
@@ -423,7 +445,7 @@ function AdminNetworkPlayersByCIDR() {
 				</Paper>
 			</Grid>
 			<Grid size={{ xs: 12 }}>
-				<SortableTable table={table} title={"Player Connection History"} />
+				<SortableTable unknownRowCount={true} table={table} title={"Player Connection History"} />
 			</Grid>
 		</Grid>
 	);

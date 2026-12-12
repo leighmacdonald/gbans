@@ -706,6 +706,8 @@ type QueryConnectionsRequest struct {
 	CountryName   *string                `protobuf:"bytes,5,opt,name=country_name,json=countryName" json:"country_name,omitempty"`
 	CityName      *string                `protobuf:"bytes,6,opt,name=city_name,json=cityName" json:"city_name,omitempty"`
 	ServerId      []int32                `protobuf:"varint,7,rep,packed,name=server_id,json=serverId" json:"server_id,omitempty"`
+	AsNum         *int32                 `protobuf:"varint,8,opt,name=as_num,json=asNum" json:"as_num,omitempty"`
+	AsName        *string                `protobuf:"bytes,9,opt,name=as_name,json=asName" json:"as_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -787,6 +789,20 @@ func (x *QueryConnectionsRequest) GetServerId() []int32 {
 		return x.ServerId
 	}
 	return nil
+}
+
+func (x *QueryConnectionsRequest) GetAsNum() int32 {
+	if x != nil && x.AsNum != nil {
+		return *x.AsNum
+	}
+	return 0
+}
+
+func (x *QueryConnectionsRequest) GetAsName() string {
+	if x != nil && x.AsName != nil {
+		return *x.AsName
+	}
+	return ""
 }
 
 type QueryConnectionsResponse struct {
@@ -1025,7 +1041,7 @@ const file_network_v1_network_proto_rawDesc = "" +
 	"\n" +
 	"\x1d\x00\x004C-\x00\x004\xc3R\tlongitude\"M\n" +
 	"\x14QueryNetworkResponse\x125\n" +
-	"\adetails\x18\x01 \x01(\v2\x13.network.v1.DetailsB\x06\xbaH\x03\xc8\x01\x01R\adetails\"\xa2\x02\n" +
+	"\adetails\x18\x01 \x01(\v2\x13.network.v1.DetailsB\x06\xbaH\x03\xc8\x01\x01R\adetails\"\xd2\x02\n" +
 	"\x17QueryConnectionsRequest\x121\n" +
 	"\x06filter\x18\x01 \x01(\v2\x19.database.query.v1.FilterR\x06filter\x12,\n" +
 	"\bsteam_id\x18\x02 \x01(\x03B\x11\xbaH\f\"\n" +
@@ -1034,7 +1050,9 @@ const file_network_v1_network_proto_rawDesc = "" +
 	"\fcountry_code\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x98\x01\x02R\vcountryCode\x12!\n" +
 	"\fcountry_name\x18\x05 \x01(\tR\vcountryName\x12\x1b\n" +
 	"\tcity_name\x18\x06 \x01(\tR\bcityName\x12\x1b\n" +
-	"\tserver_id\x18\a \x03(\x05R\bserverId\"`\n" +
+	"\tserver_id\x18\a \x03(\x05R\bserverId\x12\x15\n" +
+	"\x06as_num\x18\b \x01(\x05R\x05asNum\x12\x17\n" +
+	"\aas_name\x18\t \x01(\tR\x06asName\"`\n" +
 	"\x18QueryConnectionsResponse\x12D\n" +
 	"\n" +
 	"connection\x18\x01 \x03(\v2\x1c.network.v1.PersonConnectionB\x06\xbaH\x03\xc8\x01\x01R\n" +

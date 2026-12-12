@@ -133,6 +133,12 @@ func TestConnectionHistoryQuery_SteamID(t *testing.T) {
 	require.Empty(t, unfiltered.SourceID, "an unset steam id must not become the invalid steamid \"0\"")
 
 	const steamID = 76561198084134025
-	filtered := connectionHistoryQuery(&v1.QueryConnectionsRequest{SteamId: new(int64(steamID))})
+	filtered := connectionHistoryQuery(&v1.QueryConnectionsRequest{
+		SteamId: new(int64(steamID)),
+		AsNum:   new(int32(1234)),
+		AsName:  new("Example AS"),
+	})
 	require.Equal(t, strconv.FormatInt(steamID, 10), filtered.SourceID)
+	require.Equal(t, int32(1234), filtered.ASNum)
+	require.Equal(t, "Example AS", filtered.ASName)
 }

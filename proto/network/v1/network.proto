@@ -111,6 +111,8 @@ message QueryConnectionsRequest {
   string country_name = 5;
   string city_name = 6;
   repeated int32 server_id = 7;
+  int32 as_num = 8;
+  string as_name = 9;
 }
 
 message QueryConnectionsResponse {
