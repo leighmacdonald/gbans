@@ -50,15 +50,7 @@ func NewNetworkService(networks Networks, openGraph *opengraph.Repository, roleA
 }
 
 func (s *Service) QueryConnections(ctx context.Context, req *v1.QueryConnectionsRequest) (*v1.QueryConnectionsResponse, error) {
-	ipHist, errIPHist := s.networks.QueryConnectionHistory(ctx, ConnectionHistoryQuery{
-		Filter:      rpc.FromRPC(req.GetFilter()),
-		SourceID:    strconv.FormatInt(req.GetSteamId(), 10),
-		CIDR:        req.GetCidr(),
-		CountryCode: req.GetCountryCode(),
-		CountryName: req.GetCountryName(),
-		CityName:    req.GetCityName(),
-		ServerID:    req.GetServerId(),
-	})
+	ipHist, errIPHist := s.networks.QueryConnectionHistory(ctx, connectionHistoryQuery(req))
 	if errIPHist != nil && !errors.Is(errIPHist, database.ErrNoResult) {
 		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
 	}
@@ -71,8 +63,28 @@ func (s *Service) QueryConnections(ctx context.Context, req *v1.QueryConnections
 	return &resp, nil
 }
 
+// connectionHistoryQuery builds the filter for a connection lookup. An unset steam
+// id (0) must stay empty instead of becoming the invalid steamid "0", which made
+// an unfiltered lookup fail.
+func connectionHistoryQuery(req *v1.QueryConnectionsRequest) ConnectionHistoryQuery {
+	connectionQuery := ConnectionHistoryQuery{
+		Filter:      rpc.FromRPC(req.GetFilter()),
+		CIDR:        req.GetCidr(),
+		CountryCode: req.GetCountryCode(),
+		CountryName: req.GetCountryName(),
+		CityName:    req.GetCityName(),
+		ServerID:    req.GetServerId(),
+	}
+
+	if steamID := req.GetSteamId(); steamID > 0 {
+		connectionQuery.SourceID = strconv.FormatInt(steamID, 10)
+	}
+
+	return connectionQuery
+}
+
 func toPersonConnection(hist PersonConnection) *v1.PersonConnection {
-	return &v1.PersonConnection{
+	conn := &v1.PersonConnection{
 		PersonConnectionId: &hist.PersonConnectionID,
 		IpAddr:             new(hist.IPAddr.String()),
 		SteamId:            new(hist.SteamID.Int64()),
@@ -84,9 +96,16 @@ func toPersonConnection(hist PersonConnection) *v1.PersonConnection {
 		CountryCode:        &hist.CountryCode,
 		CountryName:        &hist.CountryName,
 		CityName:           &hist.CityName,
-		Location:           toLatLong(hist.LatLong),
 		CreatedOn:          timestamppb.New(hist.CreatedOn),
 	}
+
+	// Addresses without geo data must stay location-less, otherwise every one of
+	// them would be pinned to 0,0 on the map.
+	if hist.CountryCode != "" || hist.CityName != "" || hist.LatLong != (ip2location.LatLong{}) {
+		conn.Location = toLatLong(hist.LatLong)
+	}
+
+	return conn
 }
 
 func (s *Service) QueryNetwork(ctx context.Context, req *v1.QueryNetworkRequest) (*v1.QueryNetworkResponse, error) {

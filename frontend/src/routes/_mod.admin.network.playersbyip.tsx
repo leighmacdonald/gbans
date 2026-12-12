@@ -14,6 +14,9 @@ import { TextLink } from "../component/TextLink.tsx";
 import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import {
 	createDefaultTableOptions,
+	filterValue,
+	filterValueNumberArray,
+	filterValueString,
 	makeSchemaDefaults,
 	makeSchemaState,
 	type OnChangeFn,
@@ -24,8 +27,10 @@ import { renderTimestamp } from "../util/time.ts";
 import "leaflet/dist/leaflet.css";
 import { useQuery } from "@connectrpc/connect-query";
 import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
 import L from "leaflet";
 import * as markerIcon from "leaflet/dist/images/marker-icon.png";
 import * as markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
@@ -116,10 +121,26 @@ const cityNameCell = (search: IpSearch, { cell }: CellProps<string>) => (
 	</TextLink>
 );
 
-const locationCell = ({ row }: RowProps<PersonConnection>) =>
-	`${row.original.location?.latitude} / ${row.original.location?.longitude}`;
-const defaultValues = makeSchemaDefaults({ defaultColumn: "personConnectionId" });
-const validateSearch = makeSchemaState("personConnectionId");
+const locationCell = ({ row }: RowProps<PersonConnection>) => {
+	const location = row.original.location;
+	if (!location) {
+		return "-";
+	}
+
+	return `${location.latitude} / ${location.longitude}`;
+};
+const defaultValues = makeSchemaDefaults({ defaultColumn: "createdOn" });
+const validateSearch = makeSchemaState("createdOn");
+
+// The api expects a cidr, so a plain address filter needs the /32 suffix.
+const toCidr = (value: unknown): string => {
+	const raw = Array.isArray(value) ? value[0] : value;
+	if (typeof raw !== "string" || raw === "") {
+		return "";
+	}
+
+	return raw.includes("/") ? raw : `${raw}/32`;
+};
 
 export const Route = createFileRoute("/_mod/admin/network/playersbyip")({
 	component: AdminNetworkPlayersByCIDR,
@@ -137,32 +158,24 @@ function AdminNetworkPlayersByCIDR() {
 	const search = Route.useSearch();
 	const navigate = useNavigate();
 
-	const { data, isLoading, isError, isRefetching, error } = useQuery(queryConnections, {});
-	// {
-	// 	queryKey: ["playersByIP", { search }],
-	// 	queryFn: async ({ signal }) => {
-	// 		const server_id = filterValue<PersonConnection>("server_id", search.columnFilters);
-	// 		const sort = search.sorting ? sortValueDefault(search.sorting, "person_connection_id") : undefined;
-	//
-	// 		return await apiGetConnections(
-	// 			{
-	// 				desc: sort ? sort.desc : true,
-	// 				limit: search.pagination?.pageSize,
-	// 				offset: search.pagination ? search.pagination.pageIndex * search.pagination?.pageSize : 0,
-	// 				order_by: sort ? sort.id : "person_connection_id",
-	// 				source_id: filterValue<PersonConnection>("steam_id", search.columnFilters),
-	// 				server_id: Number(server_id) > 0 ? [Number(server_id)] : [],
-	// 				cidr: filterValue<PersonConnection>("ip_addr", search.columnFilters),
-	// 				as_name: filterValue<PersonConnection>("as_name", search.columnFilters),
-	// 				as_num: filterValueNumber<PersonConnection>("as_num", search.columnFilters),
-	// 				city_name: filterValue("city_name", search.columnFilters),
-	// 				country_code: filterValue("country_code", search.columnFilters),
-	// 				country_name: filterValue("country_name", search.columnFilters),
-	// 			},
-	// 			signal,
-	// 		);
-	// 	},
-	// });
+	const sort = search.sorting?.find((sort) => sort);
+	const pageIndex = search.pagination?.pageIndex ?? 0;
+	const pageSize = search.pagination?.pageSize ?? 25;
+
+	const { data, isLoading, isError, isRefetching, error } = useQuery(queryConnections, {
+		steamId: filterValueString<PersonConnection>("steamId", search.columnFilters),
+		cidr: toCidr(filterValue<PersonConnection>("ipAddr", search.columnFilters)) || undefined,
+		countryCode: filterValueString<PersonConnection>("countryCode", search.columnFilters),
+		countryName: filterValueString<PersonConnection>("countryName", search.columnFilters),
+		cityName: filterValueString<PersonConnection>("cityName", search.columnFilters),
+		serverId: filterValueNumberArray<PersonConnection, number>("serverId", search.columnFilters),
+		filter: {
+			limit: String(pageSize),
+			offset: String(pageIndex * pageSize),
+			orderBy: sort ? sort.id : "createdOn",
+			desc: sort ? sort.desc : true,
+		},
+	});
 
 	const setSorting: OnChangeFn<MRT_SortingState> = useCallback(
 		(updater) => {
@@ -375,10 +388,32 @@ function AdminNetworkPlayersByCIDR() {
 										}}
 									>
 										<Popup>
-											{JSON.stringify({
-												...row.original,
-												steamId: row.original.steamId.toString(),
-											})}
+											<Stack spacing={0.5}>
+												<Typography variant={"body2"}>
+													<strong>{row.original.ipAddr}</strong>
+												</Typography>
+												<Typography variant={"body2"}>
+													{row.original.personaName} ({row.original.steamId})
+												</Typography>
+												<Typography variant={"body2"}>
+													{row.original.serverNameShort}
+												</Typography>
+												<Typography variant={"body2"}>
+													{renderTimestamp(row.original.createdOn)}
+												</Typography>
+												{(row.original.cityName || row.original.countryCode) && (
+													<Typography variant={"body2"}>
+														{[row.original.cityName, row.original.countryCode]
+															.filter((part) => part !== "")
+															.join(", ")}
+													</Typography>
+												)}
+												{row.original.asName !== "" && (
+													<Typography variant={"body2"}>
+														AS{row.original.asNum} {row.original.asName}
+													</Typography>
+												)}
+											</Stack>
 										</Popup>
 									</Marker>
 								)
