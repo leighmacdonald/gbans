@@ -44,9 +44,14 @@ func useSecure(devMode bool, cspOrigin string) func(http.Handler) http.Handler {
 			cspbuilder.StyleSrc:   {"'self'", "'unsafe-inline'", "https://fonts.cdnfonts.com", "https://fonts.googleapis.com"},
 			cspbuilder.ScriptSrc:  {"'self'", "https://www.google-analytics.com", "https://browser.sentry-cdn.com/*", "https://static.cloudflareinsights.com/*"},
 			cspbuilder.FontSrc:    {"'self'", "data:", "https://fonts.gstatic.com", "https://fonts.cdnfonts.com"},
-			cspbuilder.ImgSrc:     append([]string{"'self'", "data:", "https://*.tile.openstreetmap.org", "https://*.steamstatic.com", "https://*.patreonusercontent.com", "http://localhost:9000"}, cspOrigin),
-			cspbuilder.BaseURI:    {"'self'"},
-			cspbuilder.ObjectSrc:  {"'none'"},
+			cspbuilder.ImgSrc: append([]string{
+				"'self'", "data:",
+				"https://server.arcgisonline.com",
+				"https://*.tile.openstreetmap.org", "https://*.steamstatic.com",
+				"https://*.patreonusercontent.com", "http://localhost:9000",
+			}, cspOrigin),
+			cspbuilder.BaseURI:   {"'self'"},
+			cspbuilder.ObjectSrc: {"'none'"},
 		},
 	}
 
