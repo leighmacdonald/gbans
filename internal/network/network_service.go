@@ -18,6 +18,7 @@ import (
 	rolesv1 "github.com/leighmacdonald/gbans/internal/roles/v1"
 	"github.com/leighmacdonald/gbans/internal/rpc"
 	"google.golang.org/protobuf/types/known/emptypb"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 // dbUpdateTimeout bounds a full geo database download and import. The RPC
@@ -64,16 +65,28 @@ func (s *Service) QueryConnections(ctx context.Context, req *v1.QueryConnections
 
 	resp := v1.QueryConnectionsResponse{Connection: make([]*v1.PersonConnection, len(ipHist))}
 	for idx, hist := range ipHist {
-		resp.Connection[idx] = &v1.PersonConnection{
-			PersonConnectionId: &hist.PersonConnectionID,
-			IpAddr:             new(hist.IPAddr.String()),
-			SteamId:            new(hist.SteamID.Int64()),
-			PersonaName:        &hist.PersonaName,
-			ServerId:           &hist.ServerID,
-		}
+		resp.Connection[idx] = toPersonConnection(hist)
 	}
 
 	return &resp, nil
+}
+
+func toPersonConnection(hist PersonConnection) *v1.PersonConnection {
+	return &v1.PersonConnection{
+		PersonConnectionId: &hist.PersonConnectionID,
+		IpAddr:             new(hist.IPAddr.String()),
+		SteamId:            new(hist.SteamID.Int64()),
+		PersonaName:        &hist.PersonaName,
+		ServerId:           &hist.ServerID,
+		ServerNameShort:    &hist.ServerNameShort,
+		AsNum:              &hist.ASNum,
+		AsName:             &hist.ASName,
+		CountryCode:        &hist.CountryCode,
+		CountryName:        &hist.CountryName,
+		CityName:           &hist.CityName,
+		Location:           toLatLong(hist.LatLong),
+		CreatedOn:          timestamppb.New(hist.CreatedOn),
+	}
 }
 
 func (s *Service) QueryNetwork(ctx context.Context, req *v1.QueryNetworkRequest) (*v1.QueryNetworkResponse, error) {

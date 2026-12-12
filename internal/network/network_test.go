@@ -3,10 +3,12 @@ package network
 
 import (
 	"context"
+	"net/netip"
 	"testing"
 	"time"
 
 	"github.com/leighmacdonald/gbans/internal/network/ip2location"
+	"github.com/leighmacdonald/steamid/v4/steamid"
 	"github.com/stretchr/testify/require"
 )
 
@@ -67,4 +69,43 @@ func TestStartGeoUpdater_ReturnsWhenDisabled(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestToPersonConnection_AllColumns(t *testing.T) {
+	t.Parallel()
+
+	createdOn := time.Date(2026, 2, 3, 4, 5, 6, 0, time.UTC)
+	hist := PersonConnection{
+		PersonConnectionID: 7,
+		IPAddr:             netip.MustParseAddr("10.1.2.3"),
+		SteamID:            steamid.New(76561198084134025),
+		PersonaName:        "Conn",
+		ServerID:           42,
+		CreatedOn:          createdOn,
+		ServerNameShort:    "atl-3",
+		ServerName:         "Uncletopia | Atlanta | 3",
+		ASNum:              1234,
+		ASName:             "Example AS",
+		CountryCode:        "US",
+		CountryName:        "United States",
+		CityName:           "Atlanta",
+		LatLong:            ip2location.LatLong{Latitude: 33.7, Longitude: -84.4},
+	}
+
+	conn := toPersonConnection(hist)
+
+	require.Equal(t, hist.PersonConnectionID, conn.GetPersonConnectionId())
+	require.Equal(t, hist.IPAddr.String(), conn.GetIpAddr())
+	require.Equal(t, hist.SteamID.Int64(), conn.GetSteamId())
+	require.Equal(t, hist.PersonaName, conn.GetPersonaName())
+	require.Equal(t, hist.ServerID, conn.GetServerId())
+	require.Equal(t, hist.ServerNameShort, conn.GetServerNameShort())
+	require.Equal(t, hist.ASNum, conn.GetAsNum())
+	require.Equal(t, hist.ASName, conn.GetAsName())
+	require.Equal(t, hist.CountryCode, conn.GetCountryCode())
+	require.Equal(t, hist.CountryName, conn.GetCountryName())
+	require.Equal(t, hist.CityName, conn.GetCityName())
+	require.InDelta(t, hist.LatLong.Latitude, conn.GetLocation().GetLatitude(), 0.0001)
+	require.InDelta(t, hist.LatLong.Longitude, conn.GetLocation().GetLongitude(), 0.0001)
+	require.Equal(t, createdOn, conn.GetCreatedOn().AsTime())
 }

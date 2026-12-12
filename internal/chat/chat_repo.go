@@ -254,9 +254,11 @@ func (r Repository) QueryChatHistory(ctx context.Context, filters HistoryQueryFi
 			"m.demo_id",
 			"m.demo_tick",
 			"m.match_id",
-			"p.avatarhash").
+			"p.avatarhash",
+			"COALESCE(s.short_name, '') AS server_name").
 		From("person_messages m").
-		LeftJoin("person p USING(steam_id)")
+		LeftJoin("person p USING(steam_id)").
+		LeftJoin("server s USING(server_id)")
 
 	// builder = filters.ApplySafeOrder(builder, map[string][]string{
 	// 	"m.": {"persona_name", "person_message_id"},
@@ -323,7 +325,8 @@ func (r Repository) QueryChatHistory(ctx context.Context, filters HistoryQueryFi
 			&message.DemoID,
 			&message.DemoTick,
 			&message.MatchID,
-			&message.AvatarHash); errScan != nil {
+			&message.AvatarHash,
+			&message.ServerName); errScan != nil {
 			return nil, database.Err(errScan)
 		}
 
@@ -356,9 +359,11 @@ func (r Repository) GetPersonMessage(ctx context.Context, messageID int64) (*Que
 			"m.demo_id",
 			"m.demo_tick",
 			"m.match_id",
-			"p.avatarhash").
+			"p.avatarhash",
+			"COALESCE(s.short_name, '') AS server_name").
 		From("person_messages m").
 		LeftJoin("person p USING(steam_id)").
+		LeftJoin("server s USING(server_id)").
 		Where(sq.Eq{"m.person_message_id": messageID})
 
 	msg := &QueryChatHistoryResult{}
@@ -367,7 +372,7 @@ func (r Repository) GetPersonMessage(ctx context.Context, messageID int64) (*Que
 		return nil, errRow
 	}
 	if errRow := row.Scan(&msg.PersonMessageID, &msg.SteamID, &msg.ServerID, &msg.Body, &msg.CreatedOn,
-		&msg.PersonaName, &msg.DemoID, &msg.DemoTick, &msg.MatchID, &msg.AvatarHash); errRow != nil {
+		&msg.PersonaName, &msg.DemoID, &msg.DemoTick, &msg.MatchID, &msg.AvatarHash, &msg.ServerName); errRow != nil {
 		return msg, database.Err(errRow)
 	}
 
