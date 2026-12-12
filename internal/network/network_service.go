@@ -74,6 +74,8 @@ func connectionHistoryQuery(req *v1.QueryConnectionsRequest) ConnectionHistoryQu
 		CountryName: req.GetCountryName(),
 		CityName:    req.GetCityName(),
 		ServerID:    req.GetServerId(),
+		ASNum:       req.GetAsNum(),
+		ASName:      req.GetAsName(),
 	}
 
 	if steamID := req.GetSteamId(); steamID > 0 {
