@@ -13,7 +13,8 @@ import { useMemo, useState } from "react";
 import type { PersonConnection } from "../../rpc/network/v1/network_pb.ts";
 import { queryConnections } from "../../rpc/network/v1/network-NetworkService_connectquery.ts";
 import { renderTimestamp } from "../../util/time.ts";
-import type { CellProps } from "./cellRenderers";
+import { IpCell } from "../IpCell.tsx";
+import type { CellProps, RowProps } from "./cellRenderers";
 import { createDefaultTableOptions } from "./options.ts";
 import { SortableTable } from "./SortableTable.tsx";
 
@@ -60,6 +61,12 @@ const FilterToggleCell = ({ cell }: FilterToggleCellProps) => {
 	);
 };
 
+const ipCell = ({ cell, row }: CellProps<string> & RowProps<PersonConnection>) => (
+	<IpCell ipAddr={cell.getValue()} countryCode={row.original.countryCode}>
+		<FilterToggleCell cell={cell} />
+	</IpCell>
+);
+
 export const IPHistoryTable = ({ steamId }: { steamId: string }) => {
 	const [columnFilters, setColumnFilters] = useState<MRT_ColumnFiltersState>([]);
 	const [globalFilter, setGlobalFilter] = useState("");
@@ -95,8 +102,8 @@ export const IPHistoryTable = ({ steamId }: { steamId: string }) => {
 			}),
 			columnHelper.accessor("ipAddr", {
 				header: "IP Address",
-				size: 140,
-				Cell: FilterToggleCell,
+				size: 190,
+				Cell: ipCell,
 			}),
 			columnHelper.accessor("serverNameShort", {
 				header: "Server",

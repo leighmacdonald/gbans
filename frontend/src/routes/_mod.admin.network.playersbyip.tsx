@@ -31,6 +31,7 @@ import * as markerIcon from "leaflet/dist/images/marker-icon.png";
 import * as markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import * as markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { IconButtonLink } from "../component/IconButtonLink.tsx";
+import { IpCell } from "../component/IpCell.tsx";
 import { RowActionContainer } from "../component/RowActionContainer.tsx";
 import { renderTableError } from "../error.tsx";
 import type { PersonConnection } from "../rpc/network/v1/network_pb.ts";
@@ -83,10 +84,12 @@ const SteamIdCell = ({ search, cell }: { search: IpSearch; cell: CellProps<strin
 
 const steamIdCell = (search: IpSearch, { cell }: CellProps<string>) => <SteamIdCell search={search} cell={cell} />;
 
-const ipCell = (search: IpSearch, { cell }: CellProps<string>) => (
-	<TextLink to={"/admin/network/playersbyip"} search={setColumnFilter(search, "ipAddr", [cell.getValue()])}>
-		{cell.getValue()}
-	</TextLink>
+const ipCell = (search: IpSearch, { cell, row }: CellProps<string> & RowProps<PersonConnection>) => (
+	<IpCell ipAddr={cell.getValue()} countryCode={row.original.countryCode}>
+		<TextLink to={"/admin/network/playersbyip"} search={setColumnFilter(search, "ipAddr", [cell.getValue()])}>
+			{cell.getValue()}
+		</TextLink>
+	</IpCell>
 );
 
 const asNumCell = (search: IpSearch, { cell }: CellProps<number>) => (

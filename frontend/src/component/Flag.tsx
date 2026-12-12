@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import type { ReactNode } from "react";
+import { getFlagEmoji } from "../util/emoji.ts";
 
 const br = (
 	<svg xmlns="http://www.w3.org/2000/svg" id="flag-icon-css-br" viewBox="0 0 640 480">
@@ -367,9 +368,14 @@ const flagMap: Record<string, ReactNode> = {
 };
 
 export const Flag = ({ countryCode }: FlagProps) => {
+	const code = countryCode.trim().toLowerCase();
+
+	// Countries without a bundled svg fall back to the regional indicator emoji.
+	const flag = flagMap[code] ?? (code === "" ? null : getFlagEmoji(code));
+
 	return (
-		<Box style={{ width: "28px", display: "inline-block" }}>
-			<div>{flagMap[countryCode]}</div>
+		<Box style={{ width: "28px", display: "inline-block", textAlign: "center", lineHeight: 1 }}>
+			<div title={code.toUpperCase()}>{flag}</div>
 		</Box>
 	);
 };
