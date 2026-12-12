@@ -78,6 +78,8 @@ func TestQueryChatHistoryMixedDemoMessages(t *testing.T) {
 	require.Len(t, messages, 2)
 
 	for _, message := range messages {
+		require.Equal(t, server.ShortName, message.ServerName)
+
 		if message.PersonMessageID == matchedMessage.PersonMessageID {
 			require.Equal(t, assetID, message.AssetID)
 

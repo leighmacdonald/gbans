@@ -2,8 +2,8 @@ import { type Timestamp, timestampDate } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
-import { createMRTColumnHelper, useMaterialReactTable } from "material-react-table";
-import { useMemo } from "react";
+import { createMRTColumnHelper, type MRT_ColumnFiltersState, useMaterialReactTable } from "material-react-table";
+import { useMemo, useState } from "react";
 import type { Message } from "../../rpc/chat/v1/chat_pb.ts";
 import { query } from "../../rpc/chat/v1/chat-ChatService_connectquery.ts";
 import { stringToColour } from "../../util/colours.ts";
@@ -15,16 +15,35 @@ import { TableCellRelativeDateField } from "./TableCellRelativeDateField.tsx";
 const columnHelper = createMRTColumnHelper<Message>();
 const defaultOptions = createDefaultTableOptions<Message>();
 
-const ServerCell = ({ row }: { row: { original: Message } }) => (
-	<Button
-		variant="text"
-		sx={{
-			color: stringToColour(row.original.serverName),
-		}}
-	>
-		{row.original.serverName}
-	</Button>
-);
+type ServerCellProps = {
+	cell: {
+		getValue: () => string | undefined;
+		column: {
+			getFilterValue: () => unknown;
+			setFilterValue: (value: string | undefined) => void;
+		};
+	};
+};
+
+const ServerCell = ({ cell }: ServerCellProps) => {
+	const serverName = cell.getValue() ?? "";
+	const isFilteredOnServer = cell.column.getFilterValue() === serverName;
+
+	return (
+		<Button
+			variant="text"
+			onClick={() => cell.column.setFilterValue(isFilteredOnServer ? undefined : serverName)}
+			sx={{
+				color: stringToColour(serverName),
+				textTransform: "none",
+				padding: 0,
+				minWidth: 0,
+			}}
+		>
+			{serverName}
+		</Button>
+	);
+};
 
 const CreatedOnCell = ({ cell }: { cell: { getValue: () => unknown } }) => (
 	<TableCellRelativeDateField date={timestampDate(cell.getValue() as Timestamp)} />
@@ -50,6 +69,8 @@ const BodyCell = ({ cell }: { cell: { getValue: () => unknown } }) => (
 );
 
 export const ChatTable = ({ steamId }: { steamId: string }) => {
+	const [columnFilters, setColumnFilters] = useState<MRT_ColumnFiltersState>([]);
+
 	const { data, isLoading, isError } = useQuery(query, {
 		steamId: steamId,
 		filter: { limit: "2500", orderBy: "person_message_id", desc: true },
@@ -57,15 +78,19 @@ export const ChatTable = ({ steamId }: { steamId: string }) => {
 
 	const columns = useMemo(
 		() => [
-			columnHelper.accessor("serverId", {
+			columnHelper.accessor("serverName", {
 				header: "Server",
 				grow: false,
+				size: 140,
+				filterVariant: "select",
+				filterFn: "equalsString",
 				Cell: ServerCell,
 			}),
 
 			columnHelper.accessor("createdOn", {
 				header: "Created",
 				grow: false,
+				enableColumnFilter: false,
 				Cell: CreatedOnCell,
 			}),
 
@@ -93,10 +118,12 @@ export const ChatTable = ({ steamId }: { steamId: string }) => {
 		state: {
 			isLoading,
 			showAlertBanner: isError,
+			columnFilters,
 		},
+		onColumnFiltersChange: setColumnFilters,
 		initialState: {
 			...defaultOptions.initialState,
-			sorting: [{ id: "personMessageId", desc: true }],
+			columnVisibility: { personaName: false },
 		},
 	});
 

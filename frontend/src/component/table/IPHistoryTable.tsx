@@ -1,5 +1,6 @@
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
+import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import {
 	createMRTColumnHelper,
@@ -12,27 +13,57 @@ import { useMemo, useState } from "react";
 import type { PersonConnection } from "../../rpc/network/v1/network_pb.ts";
 import { queryConnections } from "../../rpc/network/v1/network-NetworkService_connectquery.ts";
 import { renderTimestamp } from "../../util/time.ts";
-import type { CellProps, RowProps } from "./cellRenderers";
+import type { CellProps } from "./cellRenderers";
 import { createDefaultTableOptions } from "./options.ts";
 import { SortableTable } from "./SortableTable.tsx";
-
-``;
 
 const columnHelper = createMRTColumnHelper<PersonConnection>();
 const defaultOptions = createDefaultTableOptions<PersonConnection>();
 
 const createdCell = ({ cell }: CellProps<Timestamp>) => <Typography>{renderTimestamp(cell.getValue())}</Typography>;
 
-const nameCell = ({ cell }: CellProps<string>) => <Typography>{cell.getValue()}</Typography>;
+type FilterToggleCellProps = {
+	cell: {
+		getValue: () => string | undefined;
+		column: {
+			getFilterValue: () => unknown;
+			setFilterValue: (value: string | undefined) => void;
+		};
+	};
+};
 
-const ipCell = ({ cell }: CellProps<string>) => <Typography>{cell.getValue()}</Typography>;
+/** Renders the value as a button that toggles the column filter for that value. */
+const FilterToggleCell = ({ cell }: FilterToggleCellProps) => {
+	const value = cell.getValue() ?? "";
 
-const serverCell = ({ row }: RowProps<PersonConnection>) => <Typography>{row.original.serverNameShort}</Typography>;
+	if (value === "") {
+		return <Typography />;
+	}
+
+	const isFiltered = cell.column.getFilterValue() === value;
+
+	return (
+		<Button
+			variant="text"
+			onClick={() => cell.column.setFilterValue(isFiltered ? undefined : value)}
+			sx={{
+				padding: 0,
+				minWidth: 0,
+				justifyContent: "flex-start",
+				textAlign: "left",
+				textTransform: "none",
+				color: isFiltered ? "primary.main" : "text.primary",
+			}}
+		>
+			{value}
+		</Button>
+	);
+};
 
 export const IPHistoryTable = ({ steamId }: { steamId: string }) => {
 	const [columnFilters, setColumnFilters] = useState<MRT_ColumnFiltersState>([]);
 	const [globalFilter, setGlobalFilter] = useState("");
-	const [sorting, setSorting] = useState<MRT_SortingState>([]);
+	const [sorting, setSorting] = useState<MRT_SortingState>([{ id: "createdOn", desc: true }]);
 	const [pagination, setPagination] = useState<MRT_PaginationState>({
 		pageIndex: 0,
 		pageSize: 50,
@@ -46,7 +77,7 @@ export const IPHistoryTable = ({ steamId }: { steamId: string }) => {
 			limit: String(pagination.pageSize),
 			offset: String(pagination.pageIndex * pagination.pageSize),
 			orderBy: sort ? sort.id : "createdOn",
-			desc: sort ? sort.desc : false,
+			desc: sort ? sort.desc : true,
 		},
 	});
 
@@ -55,21 +86,24 @@ export const IPHistoryTable = ({ steamId }: { steamId: string }) => {
 			columnHelper.accessor("createdOn", {
 				header: "Created",
 				size: 120,
+				enableColumnFilter: false,
 				Cell: createdCell,
 			}),
 			columnHelper.accessor("personaName", {
 				header: "Name",
-				Cell: nameCell,
+				Cell: FilterToggleCell,
 			}),
 			columnHelper.accessor("ipAddr", {
 				header: "IP Address",
-				size: 120,
-				Cell: ipCell,
+				size: 140,
+				Cell: FilterToggleCell,
 			}),
-			columnHelper.accessor("serverId", {
+			columnHelper.accessor("serverNameShort", {
 				header: "Server",
 				size: 120,
-				Cell: serverCell,
+				filterVariant: "select",
+				filterFn: "equalsString",
+				Cell: FilterToggleCell,
 			}),
 		];
 	}, []);
@@ -96,10 +130,6 @@ export const IPHistoryTable = ({ steamId }: { steamId: string }) => {
 		onSortingChange: setSorting,
 		initialState: {
 			...defaultOptions.initialState,
-			sorting: [{ id: "banId", desc: true }],
-			columnVisibility: {
-				sourceId: false,
-			},
 		},
 	});
 
