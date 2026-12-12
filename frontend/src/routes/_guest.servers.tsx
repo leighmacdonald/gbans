@@ -23,10 +23,11 @@ import * as markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import * as markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { createMRTColumnHelper, type MRT_ColumnDef, useMaterialReactTable } from "material-react-table";
 import { type ChangeEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { MapContainer, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, useMap } from "react-leaflet";
 import z from "zod/v4";
 import { ContainerWithHeader } from "../component/ContainerWithHeader.tsx";
 import { Flag } from "../component/Flag.tsx";
+import { MapTileLayer } from "../component/MapTileLayer.tsx";
 import { RangeSlider } from "../component/RangeSlider.tsx";
 import { ServerMarkers } from "../component/ServerMarkers.tsx";
 import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
@@ -431,10 +432,7 @@ function Servers() {
 						minZoom={3}
 						worldCopyJump={true}
 					>
-						<TileLayer
-							url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-							attribution={"© OpenStreetMap contributors "}
-						/>
+						<MapTileLayer />
 
 						<UserPingRadius />
 						<ServerMarkers servers={selectedServers} />

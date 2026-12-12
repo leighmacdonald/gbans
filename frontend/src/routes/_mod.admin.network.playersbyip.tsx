@@ -10,7 +10,7 @@ import {
 	useMaterialReactTable,
 } from "material-react-table";
 import { useCallback, useMemo } from "react";
-import { CircleMarker, MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import { CircleMarker, MapContainer, Marker, Popup } from "react-leaflet";
 import { TextLink } from "../component/TextLink.tsx";
 import type { CellProps, RowProps } from "../component/table/cellRenderers.tsx";
 import {
@@ -39,6 +39,7 @@ import * as markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import * as markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { IconButtonLink } from "../component/IconButtonLink.tsx";
 import { IpCell } from "../component/IpCell.tsx";
+import { MapTileLayer } from "../component/MapTileLayer.tsx";
 import { PersonCell } from "../component/PersonCell.tsx";
 import RouterLink from "../component/RouterLink.tsx";
 import { RowActionContainer } from "../component/RowActionContainer.tsx";
@@ -381,11 +382,7 @@ function AdminNetworkPlayersByCIDR() {
 						minZoom={3}
 						worldCopyJump={true}
 					>
-						<TileLayer
-							url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-							attribution={"© OpenStreetMap contributors "}
-							detectRetina={true}
-						/>
+						<MapTileLayer />
 						{table.getRowModel().rows.map((row) =>
 							row.getIsSelected() ? (
 								<CircleMarker
