@@ -71,14 +71,15 @@ func (r Repository) QueryConnections(ctx context.Context, opts ConnectionHistory
 			"c.steam_id",
 			"c.created_on",
 			"c.server_id",
-			"s.short_name",
-			"s.name",
-			"l.country_code",
-			"l.country_name",
-			"l.city_name",
-			"ST_Y(l.location)", "ST_X(l.location)",
-			"a.as_num",
-			"a.as_name").
+			"COALESCE(s.short_name, '') AS short_name",
+			"COALESCE(s.name, '') AS name",
+			"COALESCE(l.country_code, '') AS country_code",
+			"COALESCE(l.country_name, '') AS country_name",
+			"COALESCE(l.city_name, '') AS city_name",
+			"COALESCE(ST_Y(l.location), 0) AS latitude",
+			"COALESCE(ST_X(l.location), 0) AS longitude",
+			"COALESCE(a.as_num, 0) AS as_num",
+			"COALESCE(a.as_name, '') AS as_name").
 		From("person_connections c").
 		LeftJoin("server s USING(server_id)").
 		LeftJoin("net_location l ON (l.ip_range >>= c.ip_addr)").
