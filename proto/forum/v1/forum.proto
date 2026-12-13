@@ -266,6 +266,8 @@ message Thread {
   int32 views = 8 [(buf.validate.field).required = true];
   google.protobuf.Timestamp created_on = 9 [(buf.validate.field).required = true];
   google.protobuf.Timestamp updated_on = 10 [(buf.validate.field).required = true];
+  string persona_name = 11;
+  string avatar_hash = 12;
 }
 
 message ThreadWithSource {

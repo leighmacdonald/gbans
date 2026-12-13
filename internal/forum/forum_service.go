@@ -544,6 +544,8 @@ func fromThread(thread Thread) *v1.Thread {
 		Locked:        &thread.Locked,
 		Replies:       &thread.Replies,
 		Views:         &thread.Views,
+		PersonaName:   &thread.Personaname,
+		AvatarHash:    &thread.Avatarhash,
 	}
 }
 

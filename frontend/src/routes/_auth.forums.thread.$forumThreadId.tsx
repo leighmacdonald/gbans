@@ -3,7 +3,7 @@ import NiceModal, { useModal } from "@ebay/nice-modal-react";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import ConstructionIcon from "@mui/icons-material/Construction";
 import LockIcon from "@mui/icons-material/Lock";
-import Person2Icon from "@mui/icons-material/Person2";
+import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import ButtonGroup from "@mui/material/ButtonGroup";
 import Grid from "@mui/material/Grid";
@@ -38,6 +38,7 @@ import {
 import { Permission } from "../rpc/roles/v1/roles_pb.ts";
 import { logErr } from "../util/errors.ts";
 import { useScrollToLocation } from "../util/history.ts";
+import { avatarHashToURL } from "../util/strings.ts";
 import { clampPageIndex, commonTableSearchSchema, paginateLocal, RowsPerPage } from "../util/table.ts";
 import { renderTimestamp } from "../util/time.ts";
 
@@ -278,8 +279,12 @@ function ForumThreadPage() {
 	return (
 		<Stack spacing={2}>
 			<ContainerWithHeaderAndButtons title={threadData?.thread?.title ?? ""} buttons={buttons} padding={2}>
-				<Stack direction={"row"} spacing={1}>
-					<Person2Icon />
+				<Stack direction={"row"} spacing={1} sx={{ alignItems: "center" }}>
+					<Avatar
+						alt={threadData?.thread?.personaName ?? ""}
+						src={avatarHashToURL(threadData?.thread?.avatarHash, "small")}
+						sx={{ width: 24, height: 24 }}
+					/>
 					<VCenterBox>
 						<Typography
 							variant={"body2"}
@@ -287,10 +292,10 @@ function ForumThreadPage() {
 							sx={{ color: (theme) => theme.palette.text.primary }}
 							to={`/profile/${threadData?.thread?.sourceId}`}
 						>
-							{"FIXME"}
+							{threadData?.thread?.personaName || String(threadData?.thread?.sourceId ?? "")}
 						</Typography>
 					</VCenterBox>
-					<AccessTimeIcon />
+					<AccessTimeIcon sx={{ fontSize: 16 }} color={"disabled"} />
 					<VCenterBox>
 						<Typography variant={"body2"}>{renderTimestamp(threadData?.thread?.createdOn)}</Typography>
 					</VCenterBox>

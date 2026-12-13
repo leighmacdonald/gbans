@@ -1469,6 +1469,8 @@ type Thread struct {
 	Views         *int32                 `protobuf:"varint,8,opt,name=views" json:"views,omitempty"`
 	CreatedOn     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_on,json=createdOn" json:"created_on,omitempty"`
 	UpdatedOn     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=updated_on,json=updatedOn" json:"updated_on,omitempty"`
+	PersonaName   *string                `protobuf:"bytes,11,opt,name=persona_name,json=personaName" json:"persona_name,omitempty"`
+	AvatarHash    *string                `protobuf:"bytes,12,opt,name=avatar_hash,json=avatarHash" json:"avatar_hash,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1571,6 +1573,20 @@ func (x *Thread) GetUpdatedOn() *timestamppb.Timestamp {
 		return x.UpdatedOn
 	}
 	return nil
+}
+
+func (x *Thread) GetPersonaName() string {
+	if x != nil && x.PersonaName != nil {
+		return *x.PersonaName
+	}
+	return ""
+}
+
+func (x *Thread) GetAvatarHash() string {
+	if x != nil && x.AvatarHash != nil {
+		return *x.AvatarHash
+	}
+	return ""
 }
 
 type ThreadWithSource struct {
@@ -2369,7 +2385,7 @@ const file_forum_v1_forum_proto_rawDesc = "" +
 	"\x0eThreadsRequest\x12!\n" +
 	"\bforum_id\x18\x01 \x01(\x05B\x06\xbaH\x03\xc8\x01\x01R\aforumId\"O\n" +
 	"\x0fThreadsResponse\x12<\n" +
-	"\athreads\x18\x01 \x03(\v2\x1a.forum.v1.ThreadWithSourceB\x06\xbaH\x03\xc8\x01\x01R\athreads\"\xb2\x03\n" +
+	"\athreads\x18\x01 \x03(\v2\x1a.forum.v1.ThreadWithSourceB\x06\xbaH\x03\xc8\x01\x01R\athreads\"\xf6\x03\n" +
 	"\x06Thread\x12!\n" +
 	"\bforum_id\x18\x01 \x01(\x05B\x06\xbaH\x03\xc8\x01\x01R\aforumId\x12.\n" +
 	"\x0fforum_thread_id\x18\x02 \x01(\x05B\x06\xbaH\x03\xc8\x01\x01R\rforumThreadId\x121\n" +
@@ -2384,7 +2400,10 @@ const file_forum_v1_forum_proto_rawDesc = "" +
 	"created_on\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tcreatedOn\x12A\n" +
 	"\n" +
 	"updated_on\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tupdatedOn\"\xb4\x03\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tupdatedOn\x12!\n" +
+	"\fpersona_name\x18\v \x01(\tR\vpersonaName\x12\x1f\n" +
+	"\vavatar_hash\x18\f \x01(\tR\n" +
+	"avatarHash\"\xb4\x03\n" +
 	"\x10ThreadWithSource\x120\n" +
 	"\x06thread\x18\x01 \x01(\v2\x10.forum.v1.ThreadB\x06\xbaH\x03\xc8\x01\x01R\x06thread\x12)\n" +
 	"\fpersona_name\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\vpersonaName\x12'\n" +
