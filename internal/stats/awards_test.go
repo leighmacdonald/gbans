@@ -159,7 +159,7 @@ func TestResolveAwards(t *testing.T) {
 	seenAwards := map[string]struct{}{}
 
 	for _, award := range playerAwards {
-		key := fmt.Sprintf("%s|%s|%d", award.Key, award.Scope, award.Rank)
+		key := fmt.Sprintf("%s|%s|%d|%d", award.Key, award.Scope, award.Rank, award.StatsBucketID)
 		_, duplicate := seenAwards[key]
 		require.False(t, duplicate, "grouped award %s repeated", key)
 
@@ -227,4 +227,44 @@ func awareBucketID(bucketID *int32) int32 {
 	}
 
 	return *bucketID
+}
+
+// TestPlayerAwardsSplitByStatsBucket ensures the profile grouping keeps the same
+// award won in different stats groups apart instead of merging their win counts.
+func TestPlayerAwardsSplitByStatsBucket(t *testing.T) {
+	t.Parallel()
+
+	testFixture := tests.NewFixture()
+	defer testFixture.Close()
+
+	ctx := t.Context()
+	player := testFixture.CreateTestPerson(ctx, tests.GuestSID)
+	repo := stats.NewRepository(testFixture.Database)
+
+	require.NoError(t, testFixture.Database.Exec(ctx, `
+		INSERT INTO award_definition (award_key, category, title, verb, metric)
+		VALUES ('most_kills', 'combat', 'Most Kills', 'kills', 'kills')`))
+
+	period := time.Date(2026, 9, 8, 0, 0, 0, 0, time.UTC)
+
+	for _, bucketID := range []int32{1, 2} {
+		require.NoError(t, testFixture.Database.Exec(ctx, `
+			INSERT INTO award_grant (award_key, scope, period_start, stats_bucket_id, rank, steam_id, count)
+			VALUES ('most_kills', 'daily', $1, $2, 1, $3, 10)`,
+			period, bucketID, player.SteamID.Int64()))
+	}
+
+	awards, errAwards := repo.PlayerAwards(ctx, player.SteamID.Int64(), 0)
+	require.NoError(t, errAwards)
+	require.Len(t, awards, 2, "the same award in two stats groups must be two entries")
+
+	bucketNames := map[int32]string{}
+
+	for _, award := range awards {
+		require.EqualValues(t, 1, award.Wins, "each group keeps its own win count")
+		bucketNames[award.StatsBucketID] = award.BucketName
+	}
+
+	require.Equal(t, "casual", bucketNames[1])
+	require.Equal(t, "1ku", bucketNames[2])
 }

@@ -150,6 +150,11 @@ message PlayerAward {
   // wins is how many periods of the scope the award was won in. Repeated daily
   // wins are grouped into one entry with this count.
   uint32 wins = 10;
+  // stats_bucket_id is the stats group the award was resolved for. The same
+  // award won in two groups is reported once per group.
+  int32 stats_bucket_id = 11;
+  // bucket_name is the display name of that stats group.
+  string bucket_name = 12;
 }
 
 message PlayerAwardsResponse {

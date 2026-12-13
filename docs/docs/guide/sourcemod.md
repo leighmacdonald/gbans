@@ -50,6 +50,8 @@ check cannot run. Bots, SourceTV and replay clients are created server-side and 
 | gb_stv_chat_forward             | 1                  | Relay SourceTV spectator chat to in-game players               |
 | gb_stv_path                     | stv_demos/active   | Path to store currently recording demos                        |
 | gb_stv_path_complete            | stv_demos/complete | Path to store complete demos                                   |
+| gb_first_player_restart         | 1                  | Restart the round when the first real player connects          |
+| gb_first_player_restart_delay   | 5.0                | Seconds to wait before the round restart                       |
 
 When a map ends or the plugin unloads, any active recording is stopped and all remaining demos in
 `gb_stv_path` are moved to `gb_stv_path_complete`. This preserves matches that end abruptly (map
@@ -59,6 +61,14 @@ as **Incomplete** and are excluded from skill/rating calculations.
 Before the server hibernates, the plugin disables `net_chan_limit_msec` so the first player can complete the slow
 cold-start handshake. It is restored to `gb_net_chan_limit_active` (default `192`) once a real player is fully in the
 server. Set that convar to a negative value to disable the behaviour entirely.
+
+Recording is checked as soon as a real player connects rather than only on the five minute status timer, so a demo
+starts at the beginning of a map instead of partway through a round. If the round is already in progress when recording
+starts, the first player to connect triggers a round restart (`gb_first_player_restart`, delayed by
+`gb_first_player_restart_delay`) so the demo contains a complete round. A demo that starts mid-round has no
+`round_start`/`setup_finished` event, which [speedruns](speedruns.md) require as the start of a run, so those rounds can
+never be timed. The restart is skipped when other real players are already on the server, so it never interrupts a live
+game.
 
 SourceTV spectator access is unrestricted — anyone who can connect to the broadcast may watch.
 

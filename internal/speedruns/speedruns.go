@@ -117,6 +117,19 @@ func (u *Speedruns) Save(ctx context.Context, details Speedrun) (Speedrun, error
 // RecordFromDemo derives and persists speedruns for an imported demo when the
 // server opted in and configured a category. Failures here never invalidate the
 // match import itself.
+// demoHasRoundStart reports whether the demo contains a round boundary event,
+// which is what speedrun extraction uses as its start marker. Demos recorded
+// from the middle of a round lack one and can never produce a run.
+func demoHasRoundStart(demo *demoparse.Demo) bool {
+	for _, event := range demo.Events {
+		if event.Type == demoparse.MatchEventRoundStarted || event.Type == demoparse.MatchEventSetupFinished {
+			return true
+		}
+	}
+
+	return false
+}
+
 func (u *Speedruns) RecordFromDemo(ctx context.Context, serverID int32, matchID uuid.UUID, demo *demoparse.Demo, startTime time.Time) error { //nolint:cyclop
 	settings, errSettings := u.repo.Settings(ctx, serverID)
 	if errSettings != nil {
@@ -139,6 +152,11 @@ func (u *Speedruns) RecordFromDemo(ctx context.Context, serverID int32, matchID 
 
 	runs := speedrunsFromDemo(demo, serverID, settings.Category, startTime)
 	if len(runs) == 0 {
+		slog.Warn("Demo produced no speedruns",
+			slog.Int("server_id", int(serverID)), slog.String("match_id", matchID.String()),
+			slog.String("map", demo.Map), slog.Int("rounds", len(demo.Rounds)),
+			slog.Bool("has_round_start", demoHasRoundStart(demo)))
+
 		return nil
 	}
 

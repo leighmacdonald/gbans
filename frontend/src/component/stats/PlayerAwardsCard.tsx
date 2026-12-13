@@ -12,7 +12,7 @@ import { useMemo } from "react";
 import type { PlayerAward } from "../../rpc/stats/v1/stats_pb.ts";
 import { AwardScope } from "../../rpc/stats/v1/stats_pb.ts";
 import { playerAwards } from "../../rpc/stats/v1/stats-StatsService_connectquery.ts";
-import { humanCount } from "../../util/strings.ts";
+import { humanCount, toTitleCase } from "../../util/strings.ts";
 import { friendlyWeaponName } from "../../util/weapons.ts";
 import { ContainerWithHeader } from "../ContainerWithHeader.tsx";
 import { hasMedal, MedalIcon } from "../MedalIcon.tsx";
@@ -66,41 +66,58 @@ function winsLabel(wins: number): string {
 export function PlayerAwardsCard({ steamId }: { steamId: string }) {
 	const { data, isLoading, isError } = useQuery(playerAwards, { steamId, limit: awardPreviewLimit });
 
-	// Group by the award window, widest first, with the best placings ahead of
-	// the rest inside each group.
-	const groups = useMemo(() => {
-		const byScope = new Map<AwardScope, PlayerAward[]>();
+	// Awards are resolved per stats group, so group by it first: the same award
+	// won in two groups is two entries, not one merged win count. Inside a group
+	// the award windows are ordered widest first, with the best placings ahead of
+	// the rest.
+	const bucketGroups = useMemo(() => {
+		const byBucket = new Map<number, { bucketName: string; awards: PlayerAward[] }>();
 
 		for (const award of data?.awards ?? []) {
-			const group = byScope.get(award.scope) ?? [];
-			group.push(award);
-			byScope.set(award.scope, group);
+			const group = byBucket.get(award.statsBucketId) ?? { bucketName: award.bucketName, awards: [] };
+			group.awards.push(award);
+			byBucket.set(award.statsBucketId, group);
 		}
 
-		return [...byScope.entries()]
-			.sort(([a], [b]) => scopeRank(a) - scopeRank(b))
-			.map(([scope, awards]) => ({
-				scope,
-				awards: awards.toSorted((a, b) => a.rank - b.rank || awardTitle(a).localeCompare(awardTitle(b))),
-				// Every period the awards were won in counts, not just the
-				// distinct awards, so a daily streak adds up.
-				wins: awards.reduce((sum, award) => sum + award.wins, 0),
-			}));
+		return [...byBucket.entries()]
+			.sort(([a], [b]) => a - b)
+			.map(([statsBucketId, { bucketName, awards }]) => {
+				const byScope = new Map<AwardScope, PlayerAward[]>();
+
+				for (const award of awards) {
+					const group = byScope.get(award.scope) ?? [];
+					group.push(award);
+					byScope.set(award.scope, group);
+				}
+
+				const scopes = [...byScope.entries()]
+					.sort(([a], [b]) => scopeRank(a) - scopeRank(b))
+					.map(([scope, scopeAwards]) => ({
+						scope,
+						awards: scopeAwards.toSorted(
+							(a, b) => a.rank - b.rank || awardTitle(a).localeCompare(awardTitle(b)),
+						),
+						// Every period the awards were won in counts, not just the
+						// distinct awards, so a daily streak adds up.
+						wins: scopeAwards.reduce((sum, award) => sum + award.wins, 0),
+					}));
+
+				return {
+					statsBucketId,
+					bucketName,
+					scopes,
+					wins: scopes.reduce((sum, scope) => sum + scope.wins, 0),
+				};
+			});
 	}, [data]);
 
 	if (isError) {
 		return null;
 	}
 
-	const total = groups.reduce((sum, group) => sum + group.wins, 0);
-
-	return (
-		<ContainerWithHeader
-			title={`Awards${total > 0 ? ` (${total})` : ""}`}
-			iconLeft={<EmojiEventsIcon />}
-			padding={2}
-		>
-			{isLoading ? (
+	if (isLoading) {
+		return (
+			<ContainerWithHeader title={"Awards"} iconLeft={<EmojiEventsIcon />} padding={2}>
 				<Grid container spacing={1.5}>
 					{Array.from({ length: 4 }).map((_, i) => (
 						// biome-ignore lint/suspicious/noArrayIndexKey: placeholder tiles
@@ -109,18 +126,44 @@ export function PlayerAwardsCard({ steamId }: { steamId: string }) {
 						</Grid>
 					))}
 				</Grid>
-			) : total === 0 ? (
+			</ContainerWithHeader>
+		);
+	}
+
+	if (bucketGroups.length === 0) {
+		return (
+			<ContainerWithHeader title={"Awards"} iconLeft={<EmojiEventsIcon />} padding={2}>
 				<Typography variant={"body2"} color={"textSecondary"} sx={{ padding: 2 }}>
 					No awards won yet.
 				</Typography>
-			) : (
-				<Stack spacing={2}>
-					{groups.map((group) => (
-						<AwardSection key={group.scope} scope={group.scope} awards={group.awards} wins={group.wins} />
-					))}
-				</Stack>
-			)}
-		</ContainerWithHeader>
+			</ContainerWithHeader>
+		);
+	}
+
+	// Every stats group gets its own container: its awards are resolved
+	// independently, so their win counts never belong in the same total.
+	return (
+		<Stack spacing={2}>
+			{bucketGroups.map((group) => (
+				<ContainerWithHeader
+					key={group.statsBucketId}
+					title={`${toTitleCase(group.bucketName) || "Stats group"} Awards (${group.wins})`}
+					iconLeft={<EmojiEventsIcon />}
+					padding={2}
+				>
+					<Stack spacing={1.5}>
+						{group.scopes.map((scope) => (
+							<AwardSection
+								key={`${group.statsBucketId}-${scope.scope}`}
+								scope={scope.scope}
+								awards={scope.awards}
+								wins={scope.wins}
+							/>
+						))}
+					</Stack>
+				</ContainerWithHeader>
+			))}
+		</Stack>
 	);
 }
 

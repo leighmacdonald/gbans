@@ -295,16 +295,18 @@ func (s Service) PlayerAwards(ctx context.Context, request *v1.PlayerAwardsReque
 
 	for idx, award := range awards {
 		resp.Awards[idx] = &v1.PlayerAward{
-			AwardKey:    new(award.Key),
-			Category:    new(award.Category),
-			Title:       new(award.Title),
-			Verb:        new(award.Verb),
-			Variant:     new(award.Variant),
-			Scope:       new(awardScopeToProto(award.Scope)),
-			PeriodStart: timestamppb.New(award.PeriodStart),
-			Rank:        new(uint32(award.Rank)),  //nolint:gosec // rank is 1..3.
-			Count:       new(uint64(award.Count)), //nolint:gosec // counts are non-negative.
-			Wins:        new(uint32(award.Wins)),  //nolint:gosec // wins is a small row count.
+			AwardKey:      new(award.Key),
+			Category:      new(award.Category),
+			Title:         new(award.Title),
+			Verb:          new(award.Verb),
+			Variant:       new(award.Variant),
+			Scope:         new(awardScopeToProto(award.Scope)),
+			PeriodStart:   timestamppb.New(award.PeriodStart),
+			Rank:          new(uint32(award.Rank)),  //nolint:gosec // rank is 1..3.
+			Count:         new(uint64(award.Count)), //nolint:gosec // counts are non-negative.
+			Wins:          new(uint32(award.Wins)),  //nolint:gosec // wins is a small row count.
+			StatsBucketId: new(award.StatsBucketID),
+			BucketName:    new(award.BucketName),
 		}
 	}
 
