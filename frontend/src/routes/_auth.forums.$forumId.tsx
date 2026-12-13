@@ -13,10 +13,11 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { ContainerWithHeaderAndButtons } from "../component/ContainerWithHeaderAndButtons.tsx";
 import { ErrorDetails } from "../component/ErrorDetails.tsx";
 import { ForumRowLink } from "../component/forum/ForumRowLink.tsx";
+import { type ForumSearch, forumPagingSearch, forumSearchSchema } from "../component/forum/forumSearch.ts";
 import { PaginatorLocal } from "../component/forum/PaginatorLocal.tsx";
 import { VCenteredElement } from "../component/Heading.tsx";
 import { ForumForumEditorModal } from "../component/modal/ForumForumEditorModal.tsx";
@@ -30,6 +31,7 @@ import { ForumService, type Thread, type ThreadWithSource } from "../rpc/forum/v
 import { forum, threads } from "../rpc/forum/v1/forum-ForumService_connectquery.ts";
 import { Permission } from "../rpc/roles/v1/roles_pb.ts";
 import { logErr } from "../util/errors.ts";
+import { useScrollOnPageChange } from "../util/history.ts";
 import { avatarHashToURL } from "../util/strings.ts";
 import { clampPageIndex, paginateLocal, RowsPerPage } from "../util/table.ts";
 import { renderTimestamp } from "../util/time.ts";
@@ -55,6 +57,7 @@ export const Route = createFileRoute("/_auth/forums/$forumId")({
 	// 	const threads = await context.queryClient.fetchQuery(threadsQueryOpts);
 	// 	return { forum, threads };
 	// },
+	validateSearch: (search) => forumSearchSchema.parse(search),
 	head: ({ match }) => ({
 		meta: match.context.meta({ title: `Forum #${match.params.forumId}`, description: "Forum discussions." }),
 	}),
@@ -76,19 +79,27 @@ function ForumPage() {
 	const { isAuthenticated, hasPermission } = useAuth();
 	const { sendFlash } = useUserFlashCtx();
 	const navigate = useNavigate();
+	const routeNavigate = Route.useNavigate();
 
-	const [pagination, setPagination] = useState({
-		pageIndex: 0, //initial page index
-		pageSize: RowsPerPage.TwentyFive, //default page size
-	});
+	// Paging lives in the URL so a page of the thread list can be linked to and shared.
+	// The generated route tree does not carry search schema types, so the validated
+	// search has to be asserted here.
+	const { pageIndex: searchPageIndex = 0, pageSize = RowsPerPage.TwentyFive } = Route.useSearch() as ForumSearch;
+	const setPagination = useCallback(
+		(next: { pageIndex: number; pageSize: number }) => {
+			void routeNavigate({ search: () => forumPagingSearch(next.pageIndex, next.pageSize) });
+		},
+		[routeNavigate],
+	);
 
 	const threadCount = threadsData?.threads.length ?? 0;
 	// The page index is kept in range so removing threads or shrinking the page
 	// size never leaves the list showing an empty page.
-	const pageIndex = clampPageIndex(pagination.pageIndex, threadCount, pagination.pageSize);
+	const pageIndex = clampPageIndex(searchPageIndex, threadCount, pageSize);
+	useScrollOnPageChange(pageIndex);
 	const pageThreads = useMemo(() => {
-		return paginateLocal(threadsData?.threads ?? [], pageIndex, pagination.pageSize);
-	}, [threadsData?.threads, pageIndex, pagination.pageSize]);
+		return paginateLocal(threadsData?.threads ?? [], pageIndex, pageSize);
+	}, [threadsData?.threads, pageIndex, pageSize]);
 
 	const onNewThread = useCallback(async () => {
 		try {
@@ -168,12 +179,10 @@ function ForumPage() {
 						setPagination({ pageIndex: 0, pageSize: rows });
 					}}
 					onPageChange={(page) => {
-						setPagination((prev) => {
-							return { ...prev, pageIndex: page };
-						});
+						setPagination({ pageIndex: page, pageSize });
 					}}
 					count={threadsData?.threads.length ?? 0}
-					rows={pagination.pageSize}
+					rows={pageSize}
 					page={pageIndex}
 				/>
 			</Stack>
