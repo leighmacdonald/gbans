@@ -67,23 +67,24 @@ func (category Category) NewForum(title string, description string) Forum {
 }
 
 type Forum struct {
-	ForumID             int32
-	ForumCategoryID     int32
-	LastThreadID        int32
-	Title               string
-	Description         string
-	Ordering            int32
-	CountThreads        int32
-	CountMessages       int32
-	RequiredPermission  rolesv1.Permission
-	RecentForumThreadID int32
-	RecentForumTitle    string
-	RecentSourceID      string
-	RecentPersonaname   string
-	RecentAvatarhash    string
-	RecentCreatedOn     time.Time
-	CreatedOn           time.Time
-	UpdatedOn           time.Time
+	ForumID              int32
+	ForumCategoryID      int32
+	LastThreadID         int32
+	Title                string
+	Description          string
+	Ordering             int32
+	CountThreads         int32
+	CountMessages        int32
+	RequiredPermission   rolesv1.Permission
+	RecentForumThreadID  int32
+	RecentForumMessageID int64
+	RecentForumTitle     string
+	RecentSourceID       string
+	RecentPersonaname    string
+	RecentAvatarhash     string
+	RecentCreatedOn      time.Time
+	CreatedOn            time.Time
+	UpdatedOn            time.Time
 }
 
 func (f Forum) Path() string {

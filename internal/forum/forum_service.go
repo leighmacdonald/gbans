@@ -48,11 +48,11 @@ func NewService(forums Forums, openGraph *opengraph.Repository, roleAuth *rpc.Ro
 	authMiddleware.UserRoute(forumv1connect.ForumServiceThreadDeleteProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_EDIT))
 	authMiddleware.UserRoute(forumv1connect.ForumServiceForumProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_READ))
 	authMiddleware.UserRoute(forumv1connect.ForumServiceThreadMessagesProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_READ))
-	authMiddleware.UserRoute(forumv1connect.ForumServiceThreadCreateProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_EDIT))
+	authMiddleware.UserRoute(forumv1connect.ForumServiceThreadCreateProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_WRITE))
 	authMiddleware.UserRoute(forumv1connect.ForumServiceThreadEditProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_EDIT))
-	authMiddleware.UserRoute(forumv1connect.ForumServiceThreadReplyCreateProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_EDIT))
-	authMiddleware.UserRoute(forumv1connect.ForumServiceThreadReplyEditProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_EDIT))
-	authMiddleware.UserRoute(forumv1connect.ForumServiceThreadMessageDeleteProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_EDIT))
+	authMiddleware.UserRoute(forumv1connect.ForumServiceThreadReplyCreateProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_WRITE))
+	authMiddleware.UserRoute(forumv1connect.ForumServiceThreadReplyEditProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_WRITE))
+	authMiddleware.UserRoute(forumv1connect.ForumServiceThreadMessageDeleteProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_WRITE))
 	authMiddleware.UserRoute(forumv1connect.ForumServiceCategoryCreateProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_EDIT))
 	authMiddleware.UserRoute(forumv1connect.ForumServiceCategoryEditProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_EDIT))
 	authMiddleware.UserRoute(forumv1connect.ForumServiceCategoryProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_EDIT))
@@ -72,17 +72,33 @@ func (s Service) canAccess(ctx context.Context, user *rpc.UserInfo, required rol
 	return s.roleAuth.HasPermission(ctx, *user, required)
 }
 
-func (s Service) ActiveUsers(_ context.Context, _ *emptypb.Empty) (*v1.ActiveUsersResponse, error) {
+func (s Service) ActiveUsers(ctx context.Context, _ *emptypb.Empty) (*v1.ActiveUsersResponse, error) {
 	current := s.forums.Current()
-	resp := v1.ActiveUsersResponse{UserActivity: make([]*v1.UserActivity, len(current))}
+	resp := v1.ActiveUsersResponse{UserActivity: make([]*v1.UserActivity, 0, len(current))}
 
-	for idx, act := range current {
+	for _, act := range current {
 		sid := act.Person.GetSteamID()
-		resp.UserActivity[idx] = &v1.UserActivity{
-			SteamId:     new(sid.Int64()),
-			PersonaName: new(act.Person.GetName()),
-			CreatedOn:   timestamppb.New(act.LastActivity),
+		if !sid.Valid() {
+			continue
 		}
+
+		// The tracker only stores the authenticated principal, whose name is usually
+		// unset, so read the stored profile to show the current name and avatar.
+		profile, errPerson := s.forums.persons.GetOrCreatePersonBySteamID(ctx, sid)
+		if errPerson != nil {
+			slog.Warn("Failed to load profile for active user",
+				slog.String("steam_id", sid.String()), slog.String("error", errPerson.Error()))
+
+			continue
+		}
+
+		avatarHash := string(profile.GetAvatar())
+		resp.UserActivity = append(resp.UserActivity, &v1.UserActivity{
+			SteamId:     new(profile.SteamID.Int64()),
+			PersonaName: new(profile.GetName()),
+			AvatarHash:  new(avatarHash),
+			CreatedOn:   timestamppb.New(act.LastActivity),
+		})
 	}
 
 	return &resp, nil
@@ -546,23 +562,24 @@ func fromThreadWithSource(thread ThreadWithSource) *v1.ThreadWithSource {
 
 func toForum(forum Forum) *v1.Forum {
 	return &v1.Forum{
-		ForumId:             &forum.ForumID,
-		ForumCategoryId:     &forum.ForumCategoryID,
-		LastThreadId:        &forum.LastThreadID,
-		Title:               &forum.Title,
-		Description:         &forum.Description,
-		Ordering:            &forum.Ordering,
-		CountThreads:        &forum.CountThreads,
-		CountMessages:       &forum.CountMessages,
-		RequiredPermission:  &forum.RequiredPermission,
-		RecentForumThreadId: &forum.RecentForumThreadID,
-		RecentForumTitle:    &forum.RecentForumTitle,
-		RecentSourceId:      &forum.RecentSourceID,
-		RecentPersonaName:   &forum.RecentPersonaname,
-		RecentAvatarHash:    &forum.RecentAvatarhash,
-		RecentCreatedOn:     timestamppb.New(forum.RecentCreatedOn),
-		CreatedOn:           timestamppb.New(forum.CreatedOn),
-		UpdatedOn:           timestamppb.New(forum.UpdatedOn),
+		ForumId:              &forum.ForumID,
+		ForumCategoryId:      &forum.ForumCategoryID,
+		LastThreadId:         &forum.LastThreadID,
+		Title:                &forum.Title,
+		Description:          &forum.Description,
+		Ordering:             &forum.Ordering,
+		CountThreads:         &forum.CountThreads,
+		CountMessages:        &forum.CountMessages,
+		RequiredPermission:   &forum.RequiredPermission,
+		RecentForumThreadId:  &forum.RecentForumThreadID,
+		RecentForumMessageId: &forum.RecentForumMessageID,
+		RecentForumTitle:     &forum.RecentForumTitle,
+		RecentSourceId:       &forum.RecentSourceID,
+		RecentPersonaName:    &forum.RecentPersonaname,
+		RecentAvatarHash:     &forum.RecentAvatarhash,
+		RecentCreatedOn:      timestamppb.New(forum.RecentCreatedOn),
+		CreatedOn:            timestamppb.New(forum.CreatedOn),
+		UpdatedOn:            timestamppb.New(forum.UpdatedOn),
 	}
 }
 

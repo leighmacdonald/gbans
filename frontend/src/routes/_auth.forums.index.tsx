@@ -153,7 +153,7 @@ const CategoryBlock = ({ category }: { category: Category }) => {
 											<ForumRowLink
 												variant={"body1"}
 												label={f.recentForumTitle ?? ""}
-												to={`/forums/thread/${f.recentForumThreadId}`}
+												to={`/forums/thread/${f.recentForumThreadId}${f.recentForumMessageId > 0 ? `#${f.recentForumMessageId}` : ""}`}
 											/>
 
 											<Stack

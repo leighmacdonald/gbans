@@ -91,14 +91,33 @@ func (f Repository) ForumCategoryDelete(ctx context.Context, categoryID int32) e
 }
 
 func (f Repository) Forums(ctx context.Context) ([]Forum, error) {
+	// The overview row summarizes the newest message in the forum, so replying to
+	// an existing thread updates it just like creating a new one does.
 	fromSelect := f.Builder().
-		Select("DISTINCT ON (s.forum_id) s.forum_id", "s.forum_category_id", "s.title", "s.description", "s.last_thread_id",
+		Select("s.forum_id", "s.forum_category_id", "s.title", "s.description", "s.last_thread_id",
 			"s.count_threads", "s.count_messages", "s.ordering", "s.created_on", "s.updated_on", "s.required_permission",
-			"t.forum_thread_id", "t.source_id", "p.personaname", "p.avatarhash", "t.created_on", "t.title").
+			"a.forum_message_id", "recent_thread.forum_thread_id", "a.created_on", "t.title", "p.personaname",
+			"p.avatarhash", "a.source_id").
 		From("forum s").
-		LeftJoin("forum_thread t ON s.last_thread_id = t.forum_thread_id").
-		LeftJoin("forum_message m ON t.forum_thread_id = m.forum_thread_id").
-		LeftJoin("person p ON p.steam_id = m.source_id")
+		// Newest thread by updated_on first (cheap: only the forum's threads are
+		// ordered), then the last message inside it, which avoids sorting the
+		// whole message table for every forum.
+		LeftJoin(`LATERAL (
+				SELECT lt.forum_thread_id
+				FROM forum_thread lt
+				WHERE lt.forum_id = s.forum_id
+				ORDER BY lt.updated_on DESC
+				LIMIT 1
+			) recent_thread ON TRUE`).
+		LeftJoin(`LATERAL (
+				SELECT m.forum_message_id, m.source_id, m.created_on
+				FROM forum_message m
+				WHERE m.forum_thread_id = recent_thread.forum_thread_id
+				ORDER BY m.created_on DESC, m.forum_message_id DESC
+				LIMIT 1
+			) a ON TRUE`).
+		LeftJoin("forum_thread t ON t.forum_thread_id = recent_thread.forum_thread_id").
+		LeftJoin("person p ON p.steam_id = a.source_id")
 
 	rows, errRows := f.QueryBuilder(ctx, f.Builder().
 		Select("x.*").
@@ -114,21 +133,22 @@ func (f Repository) Forums(ctx context.Context) ([]Forum, error) {
 
 	for rows.Next() {
 		var (
-			lastID           *int32
-			frm              Forum
-			lastForumTheadID *int32
-			lastSourceID     *steamid.SteamID
-			lastPersonaname  *string
-			lastAvatarhash   *string
-			lastCreatedOn    *time.Time
-			lastTitle        *string
+			lastID            *int32
+			frm               Forum
+			recentMessageID   *int64
+			recentThreadID    *int32
+			recentCreatedOn   *time.Time
+			recentThreadTitle *string
+			recentPersonaname *string
+			recentAvatarhash  *string
+			recentSourceID    *steamid.SteamID
 		)
 
 		if errScan := rows.Scan(&frm.ForumID, &frm.ForumCategoryID, &frm.Title, &frm.Description,
 			&lastID, &frm.CountThreads, &frm.CountMessages,
 			&frm.Ordering, &frm.CreatedOn, &frm.UpdatedOn, &frm.RequiredPermission,
-			&lastForumTheadID, &lastSourceID, &lastPersonaname, &lastAvatarhash,
-			&lastCreatedOn, &lastTitle); errScan != nil {
+			&recentMessageID, &recentThreadID, &recentCreatedOn, &recentThreadTitle,
+			&recentPersonaname, &recentAvatarhash, &recentSourceID); errScan != nil {
 			return nil, database.Err(errScan)
 		}
 
@@ -136,13 +156,23 @@ func (f Repository) Forums(ctx context.Context) ([]Forum, error) {
 			frm.LastThreadID = *lastID
 		}
 
-		if lastForumTheadID != nil && lastPersonaname != nil && lastAvatarhash != nil && lastCreatedOn != nil && lastTitle != nil {
-			frm.RecentForumThreadID = *lastForumTheadID
-			frm.RecentSourceID = lastSourceID.String()
-			frm.RecentPersonaname = *lastPersonaname
-			frm.RecentAvatarhash = *lastAvatarhash
-			frm.RecentCreatedOn = *lastCreatedOn
-			frm.RecentForumTitle = *lastTitle
+		if recentMessageID != nil && recentThreadID != nil && recentCreatedOn != nil && recentThreadTitle != nil {
+			frm.RecentForumMessageID = *recentMessageID
+			frm.RecentForumThreadID = *recentThreadID
+			frm.RecentForumTitle = *recentThreadTitle
+			frm.RecentCreatedOn = *recentCreatedOn
+
+			if recentSourceID != nil {
+				frm.RecentSourceID = recentSourceID.String()
+			}
+
+			if recentPersonaname != nil {
+				frm.RecentPersonaname = *recentPersonaname
+			}
+
+			if recentAvatarhash != nil {
+				frm.RecentAvatarhash = *recentAvatarhash
+			}
 		}
 
 		forums = append(forums, frm)

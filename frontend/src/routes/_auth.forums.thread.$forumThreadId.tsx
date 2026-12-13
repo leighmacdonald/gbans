@@ -93,6 +93,29 @@ function ForumThreadPage() {
 				input: { forumThreadId: Number(forumThreadId) },
 			}),
 		});
+
+		// The overview rows and thread list summarize the newest post, so a reply
+		// has to refresh them too.
+		queryClient.invalidateQueries({
+			queryKey: createConnectQueryKey({
+				schema: ForumService.method.overview,
+				cardinality: "finite",
+				transport,
+				input: {},
+			}),
+		});
+
+		const threadForumID = threadData?.thread?.forumId;
+		if (threadForumID) {
+			queryClient.invalidateQueries({
+				queryKey: createConnectQueryKey({
+					schema: ForumService.method.threads,
+					cardinality: "finite",
+					transport,
+					input: { forumId: threadForumID },
+				}),
+			});
+		}
 	};
 
 	const messageCount = (messagesData?.messages ?? []).length;
@@ -196,6 +219,10 @@ function ForumThreadPage() {
 					}}
 				/>
 			);
+		} else if (!hasPermission(Permission.FORUM_WRITE)) {
+			// Posting is gated on FORUM_WRITE; hiding the editor avoids a submit that
+			// the server would reject.
+			return null;
 		} else if (threadData?.thread?.forumThreadId && !threadData.thread.locked) {
 			return (
 				<Paper>
@@ -232,7 +259,7 @@ function ForumThreadPage() {
 		} else {
 			return null;
 		}
-	}, [isAuthenticated, threadData?.thread?.forumThreadId, threadData?.thread?.locked, form]);
+	}, [isAuthenticated, hasPermission, threadData?.thread?.forumThreadId, threadData?.thread?.locked, form]);
 
 	const buttons = useMemo(() => {
 		if (hasPermission(Permission.FORUM_EDIT)) {
