@@ -14,11 +14,12 @@ import { useTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { z } from "zod/v4";
 import { ContainerWithHeaderAndButtons } from "../component/ContainerWithHeaderAndButtons.tsx";
 import { mdEditorRef } from "../component/form/field/MarkdownField.tsx";
 import { ThreadMessageContainer } from "../component/forum/ForumThreadMessageContainer.tsx";
+import { type ForumSearch, forumPagingSearch, forumSearchSchema } from "../component/forum/forumSearch.ts";
 import { PaginatorLocal } from "../component/forum/PaginatorLocal.tsx";
 import { LoadingPlaceholder } from "../component/LoadingPlaceholder.tsx";
 import { ConfirmationModal } from "../component/modal/ConfirmationModal.tsx";
@@ -37,16 +38,14 @@ import {
 } from "../rpc/forum/v1/forum-ForumService_connectquery.ts";
 import { Permission } from "../rpc/roles/v1/roles_pb.ts";
 import { logErr } from "../util/errors.ts";
-import { useScrollToLocation } from "../util/history.ts";
+import { useScrollOnPageChange, useScrollToLocation } from "../util/history.ts";
 import { avatarHashToURL } from "../util/strings.ts";
-import { clampPageIndex, commonTableSearchSchema, paginateLocal, RowsPerPage } from "../util/table.ts";
+import { clampPageIndex, paginateLocal, RowsPerPage } from "../util/table.ts";
 import { renderTimestamp } from "../util/time.ts";
-
-const forumThreadSearchSchema = commonTableSearchSchema;
 
 export const Route = createFileRoute("/_auth/forums/thread/$forumThreadId")({
 	component: ForumThreadPage,
-	validateSearch: (search) => forumThreadSearchSchema.parse(search),
+	validateSearch: (search) => forumSearchSchema.parse(search),
 	head: ({ match }) => ({
 		meta: match.context.meta({
 			title: `Thread #${match.params.forumThreadId}`,
@@ -60,12 +59,15 @@ function ForumThreadPage() {
 	const { isAuthenticated, hasPermission } = useAuth();
 	const { forumThreadId } = Route.useParams();
 	const { appInfo } = Route.useRouteContext();
-	const { pageIndex } = Route.useSearch();
+	// The generated route tree does not carry search schema types (see forumSearch.ts),
+	// so the validated search has to be asserted here.
+	const { pageIndex = 0, pageSize = RowsPerPage.TwentyFive } = Route.useSearch() as ForumSearch;
 	const transport = useTransport();
 	const { sendFlash, sendError } = useUserFlashCtx();
 	const queryClient = useQueryClient();
 	const confirmModal = useModal(ConfirmationModal);
 	const navigate = useNavigate();
+	const routeNavigate = Route.useNavigate();
 	const theme = useTheme();
 
 	const { data: threadData, isLoading: isLoadingThread } = useQuery(thread, { forumThreadId: Number(forumThreadId) });
@@ -74,10 +76,13 @@ function ForumThreadPage() {
 		forumThreadId: Number(forumThreadId),
 	});
 
-	const [pagination, setPagination] = useState({
-		pageIndex: 0, //initial page index
-		pageSize: RowsPerPage.TwentyFive, //default page size
-	});
+	// Paging lives in the URL so a page of a thread can be linked to and shared.
+	const setPagination = useCallback(
+		(next: { pageIndex: number; pageSize: number }) => {
+			void routeNavigate({ search: () => forumPagingSearch(next.pageIndex, next.pageSize) });
+		},
+		[routeNavigate],
+	);
 
 	const onSave = async (_: Message) => {
 		refreshMessages();
@@ -120,10 +125,11 @@ function ForumThreadPage() {
 	};
 
 	const messageCount = (messagesData?.messages ?? []).length;
-	const currentPage = clampPageIndex(pagination.pageIndex, messageCount, pagination.pageSize);
+	const currentPage = clampPageIndex(pageIndex, messageCount, pageSize);
+	useScrollOnPageChange(currentPage);
 	const pageMessages = useMemo(() => {
-		return paginateLocal(messagesData?.messages ?? [], currentPage, pagination.pageSize);
-	}, [messagesData?.messages, currentPage, pagination.pageSize]);
+		return paginateLocal(messagesData?.messages ?? [], currentPage, pageSize);
+	}, [messagesData?.messages, currentPage, pageSize]);
 
 	const firstPostID = useMemo(() => {
 		if (Number(pageIndex) > 1 || !messagesData?.messages) {
@@ -319,12 +325,10 @@ function ForumThreadPage() {
 						setPagination({ pageIndex: 0, pageSize: rows });
 					}}
 					onPageChange={(page) => {
-						setPagination((prev) => {
-							return { ...prev, pageIndex: page };
-						});
+						setPagination({ pageIndex: page, pageSize });
 					}}
 					count={messageCount}
-					rows={pagination.pageSize}
+					rows={pageSize}
 					page={currentPage}
 				/>
 			</ContainerWithHeaderAndButtons>

@@ -48,6 +48,26 @@ export const useScrollToLocation = () => {
 	});
 };
 
+/**
+ * Scrolls back to the top of the page whenever the page index changes, so a new
+ * page of results is read from its beginning rather than from an offset that
+ * belonged to the previous page. The first render is skipped, leaving deep
+ * links and restored scroll positions alone.
+ */
+export const useScrollOnPageChange = (pageIndex: number) => {
+	const previousPage = useRef(pageIndex);
+
+	useEffect(() => {
+		if (previousPage.current === pageIndex) {
+			return;
+		}
+
+		previousPage.current = pageIndex;
+
+		window.scrollTo({ top: 0, behavior: "smooth" });
+	}, [pageIndex]);
+};
+
 export const createExternalLinks = (steamIdStr: string): LinkProps[] => {
 	const steamId = new SteamID(steamIdStr);
 
