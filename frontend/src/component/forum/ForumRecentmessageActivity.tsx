@@ -4,7 +4,7 @@ import { Person2 } from "@mui/icons-material";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import TodayIcon from "@mui/icons-material/Today";
 import Avatar from "@mui/material/Avatar";
-import Box from "@mui/material/Box";
+import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
@@ -12,87 +12,75 @@ import { recentMessages } from "../../rpc/forum/v1/forum-ForumService_connectque
 import { avatarHashToURL } from "../../util/strings.ts";
 import { renderTime, renderTimestamp } from "../../util/time.ts";
 import { ContainerWithHeader } from "../ContainerWithHeader.tsx";
-import { VCenteredElement } from "../Heading.tsx";
 import { LoadingPlaceholder } from "../LoadingPlaceholder.tsx";
 import RouterLink from "../RouterLink.tsx";
-import { VCenterBox } from "../VCenterBox.tsx";
 import { ForumRowLink } from "./ForumRowLink.tsx";
 
 export const ForumRecentMessageActivity = () => {
 	const { data, isLoading } = useQuery(recentMessages);
 
-	return (
-		<ContainerWithHeader title={"Latest Activity"} iconLeft={<TodayIcon />}>
-			<Stack spacing={1}>
-				{isLoading ? (
-					<LoadingPlaceholder />
-				) : (
-					(data?.messages ?? []).map((m) => {
-						return (
-							<Stack
-								direction={"row"}
-								key={`message-${m.forumMessageId}`}
-								spacing={1}
-								sx={{
-									overflow: "hidden",
-									textOverflow: "ellipsis",
-									whiteSpace: "nowrap",
-									width: "100%",
-								}}
-							>
-								<VCenteredElement
-									icon={<Avatar alt={m.personaName} src={avatarHashToURL(m.avatarHash, "medium")} />}
-								/>
-								<Stack>
-									<Box
-										sx={{
-											overflow: "hidden",
-											textOverflow: "ellipsis",
-											whiteSpace: "nowrap",
-											width: "100%",
-										}}
-									>
-										<ForumRowLink
-											variant={"body1"}
-											label={m.title ?? ""}
-											to={`/forums/thread/${m.forumThreadId}#${m.forumMessageId}`}
-										/>
-									</Box>
-									<Stack direction={"row"} spacing={1}>
-										<AccessTimeIcon scale={0.5} />
-										<VCenterBox>
-											<Tooltip title={renderTimestamp(m.createdOn)}>
-												<Typography variant={"body2"}>
-													{renderTime(m.createdOn ? timestampDate(m.createdOn) : new Date())}
-												</Typography>
-											</Tooltip>
-										</VCenterBox>
-										<Person2 scale={0.5} />
-										<VCenterBox>
-											<Typography
-												component={RouterLink}
-												to={`/profile/${m.sourceId}`}
-												variant={"body2"}
-												sx={{
-													overflow: "hidden",
-													color: (theme) => theme.palette.text.secondary,
-													textDecoration: "none",
+	const messages = data?.messages ?? [];
 
-													"&:hover": {
-														textDecoration: "underline",
-													},
-												}}
+	return (
+		<ContainerWithHeader title={"Latest Activity"} iconLeft={<TodayIcon />} padding={1.5}>
+			{isLoading ? (
+				<LoadingPlaceholder />
+			) : messages.length === 0 ? (
+				<Typography variant={"body2"} color={"text.secondary"}>
+					No posts yet.
+				</Typography>
+			) : (
+				<Stack divider={<Divider flexItem />} spacing={1.5}>
+					{messages.map((m) => {
+						return (
+							<Stack key={`message-${m.forumMessageId}`} direction={"row"} spacing={1.5}>
+								<Avatar
+									alt={m.personaName}
+									src={avatarHashToURL(m.avatarHash, "medium")}
+									sx={{ width: 30, height: 30, alignSelf: "flex-start" }}
+								/>
+								{/* minWidth keeps long unbroken titles from pushing the row wider than the card. */}
+								<Stack spacing={0.5} sx={{ minWidth: 0, flexGrow: 1 }}>
+									<ForumRowLink
+										variant={"body1"}
+										label={m.title ?? ""}
+										to={`/forums/thread/${m.forumThreadId}#${m.forumMessageId}`}
+									/>
+									<Stack direction={"row"} spacing={0.75} sx={{ alignItems: "center", minWidth: 0 }}>
+										<AccessTimeIcon sx={{ fontSize: 14, flexShrink: 0 }} color={"disabled"} />
+										<Tooltip title={renderTimestamp(m.createdOn)}>
+											<Typography
+												variant={"body2"}
+												color={"text.secondary"}
+												noWrap
+												sx={{ flexShrink: 0 }}
 											>
-												{m.personaName}
+												{renderTime(m.createdOn ? timestampDate(m.createdOn) : new Date())}
 											</Typography>
-										</VCenterBox>
+										</Tooltip>
+										<Person2 sx={{ fontSize: 14, flexShrink: 0 }} color={"disabled"} />
+										<Typography
+											component={RouterLink}
+											to={`/profile/${m.sourceId}`}
+											variant={"body2"}
+											noWrap
+											sx={{
+												color: (theme) => theme.palette.text.secondary,
+												textDecoration: "none",
+												"&:hover": {
+													textDecoration: "underline",
+												},
+											}}
+										>
+											{m.personaName}
+										</Typography>
 									</Stack>
 								</Stack>
 							</Stack>
 						);
-					})
-				)}
-			</Stack>
+					})}
+				</Stack>
+			)}
 		</ContainerWithHeader>
 	);
 };

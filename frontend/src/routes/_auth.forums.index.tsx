@@ -4,6 +4,7 @@ import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import CategoryIcon from "@mui/icons-material/Category";
 import ChatIcon from "@mui/icons-material/Chat";
 import ConstructionIcon from "@mui/icons-material/Construction";
+import ForumIcon from "@mui/icons-material/Forum";
 import Person2Icon from "@mui/icons-material/Person2";
 import Avatar from "@mui/material/Avatar";
 import Button from "@mui/material/Button";
@@ -70,7 +71,12 @@ const CategoryBlock = ({ category }: { category: Category }) => {
 	}, [category.forumCategoryId, hasPermission, onEdit]);
 
 	return (
-		<ContainerWithHeaderAndButtons title={category.title} iconLeft={<CategoryIcon />} buttons={buttons}>
+		<ContainerWithHeaderAndButtons
+			title={category.title}
+			iconLeft={<CategoryIcon />}
+			buttons={buttons}
+			padding={1.5}
+		>
 			<Stack
 				spacing={1}
 				sx={{
@@ -150,26 +156,30 @@ const CategoryBlock = ({ category }: { category: Category }) => {
 												to={`/forums/thread/${f.recentForumThreadId}`}
 											/>
 
-											<Stack direction={"row"} spacing={1}>
-												<AccessTimeIcon />
-												<VCenterBox>
-													<Typography variant={"body2"}>
-														{renderTimestamp(f.recentCreatedOn)}
-													</Typography>
-												</VCenterBox>
-												<Person2Icon fontSize="inherit" />
-												<VCenterBox>
-													<Typography
-														sx={{
-															color: (theme) => theme.palette.text.secondary,
-														}}
-														component={RouterLink}
-														to={`/profile/${f.recentSourceId}`}
-														variant={"body2"}
-													>
-														{f.recentPersonaName}
-													</Typography>
-												</VCenterBox>
+											<Stack
+												direction={"row"}
+												spacing={1}
+												sx={{ minWidth: 0, alignItems: "center" }}
+											>
+												<AccessTimeIcon
+													sx={{ fontSize: 14, flexShrink: 0 }}
+													color={"disabled"}
+												/>
+												<Typography variant={"body2"} noWrap sx={{ flexShrink: 0 }}>
+													{renderTimestamp(f.recentCreatedOn)}
+												</Typography>
+												<Person2Icon sx={{ fontSize: 14, flexShrink: 0 }} color={"disabled"} />
+												<Typography
+													sx={{
+														color: (theme) => theme.palette.text.secondary,
+													}}
+													component={RouterLink}
+													to={`/profile/${f.recentSourceId}`}
+													variant={"body2"}
+													noWrap
+												>
+													{f.recentPersonaName}
+												</Typography>
 											</Stack>
 										</Stack>
 									</Stack>
@@ -228,13 +238,39 @@ function ForumOverview() {
 					<ForumRecentMessageActivity />
 					<ForumRecentUserActivity />
 					{hasPermission(Permission.FORUM_EDIT) && (
-						<ContainerWithHeader title={"Mod Tools"} iconLeft={<ConstructionIcon />}>
-							<Button onClick={onNewCategory} variant={"contained"} color={"success"}>
-								New Category
-							</Button>
-							<Button onClick={onNewForum} variant={"contained"} color={"success"}>
-								New Forum
-							</Button>
+						<ContainerWithHeader
+							title={"Mod Tools"}
+							iconLeft={<ConstructionIcon />}
+							padding={1.5}
+							spacing={1.5}
+						>
+							<Typography variant={"body2"} color={"text.secondary"}>
+								Create a category to group forums, or add a forum to an existing category.
+							</Typography>
+							<Stack spacing={1}>
+								<Button
+									onClick={onNewCategory}
+									variant={"outlined"}
+									color={"success"}
+									size={"small"}
+									fullWidth
+									startIcon={<CategoryIcon />}
+									sx={{ justifyContent: "flex-start" }}
+								>
+									New Category
+								</Button>
+								<Button
+									onClick={onNewForum}
+									variant={"outlined"}
+									color={"success"}
+									size={"small"}
+									fullWidth
+									startIcon={<ForumIcon />}
+									sx={{ justifyContent: "flex-start" }}
+								>
+									New Forum
+								</Button>
+							</Stack>
 						</ContainerWithHeader>
 					)}
 				</Stack>
