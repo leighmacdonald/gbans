@@ -286,6 +286,7 @@ message UserActivity {
   ];
   string persona_name = 2 [(buf.validate.field).required = true];
   google.protobuf.Timestamp created_on = 4 [(buf.validate.field).required = true];
+  string avatar_hash = 5;
 }
 
 message ActiveUsersResponse {
@@ -361,6 +362,7 @@ message Forum {
   google.protobuf.Timestamp recent_created_on = 15;
   google.protobuf.Timestamp created_on = 16 [(buf.validate.field).required = true];
   google.protobuf.Timestamp updated_on = 17 [(buf.validate.field).required = true];
+  int64 recent_forum_message_id = 18;
 }
 
 message Category {

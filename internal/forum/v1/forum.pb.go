@@ -1678,6 +1678,7 @@ type UserActivity struct {
 	SteamId       *int64                 `protobuf:"varint,1,opt,name=steam_id,json=steamId" json:"steam_id,omitempty"`
 	PersonaName   *string                `protobuf:"bytes,2,opt,name=persona_name,json=personaName" json:"persona_name,omitempty"`
 	CreatedOn     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_on,json=createdOn" json:"created_on,omitempty"`
+	AvatarHash    *string                `protobuf:"bytes,5,opt,name=avatar_hash,json=avatarHash" json:"avatar_hash,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1731,6 +1732,13 @@ func (x *UserActivity) GetCreatedOn() *timestamppb.Timestamp {
 		return x.CreatedOn
 	}
 	return nil
+}
+
+func (x *UserActivity) GetAvatarHash() string {
+	if x != nil && x.AvatarHash != nil {
+		return *x.AvatarHash
+	}
+	return ""
 }
 
 type ActiveUsersResponse struct {
@@ -1946,26 +1954,27 @@ func (x *RecentMessagesResponse) GetMessages() []*Message {
 }
 
 type Forum struct {
-	state               protoimpl.MessageState `protogen:"open.v1"`
-	ForumId             *int32                 `protobuf:"varint,1,opt,name=forum_id,json=forumId" json:"forum_id,omitempty"`
-	ForumCategoryId     *int32                 `protobuf:"varint,2,opt,name=forum_category_id,json=forumCategoryId" json:"forum_category_id,omitempty"`
-	LastThreadId        *int32                 `protobuf:"varint,3,opt,name=last_thread_id,json=lastThreadId" json:"last_thread_id,omitempty"`
-	Title               *string                `protobuf:"bytes,4,opt,name=title" json:"title,omitempty"`
-	Description         *string                `protobuf:"bytes,5,opt,name=description" json:"description,omitempty"`
-	Ordering            *int32                 `protobuf:"varint,6,opt,name=ordering" json:"ordering,omitempty"`
-	CountThreads        *int32                 `protobuf:"varint,7,opt,name=count_threads,json=countThreads" json:"count_threads,omitempty"`
-	CountMessages       *int32                 `protobuf:"varint,8,opt,name=count_messages,json=countMessages" json:"count_messages,omitempty"`
-	RequiredPermission  *v1.Permission         `protobuf:"varint,9,opt,name=required_permission,json=requiredPermission,enum=roles.v1.Permission" json:"required_permission,omitempty"`
-	RecentForumThreadId *int32                 `protobuf:"varint,10,opt,name=recent_forum_thread_id,json=recentForumThreadId" json:"recent_forum_thread_id,omitempty"`
-	RecentForumTitle    *string                `protobuf:"bytes,11,opt,name=recent_forum_title,json=recentForumTitle" json:"recent_forum_title,omitempty"`
-	RecentSourceId      *string                `protobuf:"bytes,12,opt,name=recent_source_id,json=recentSourceId" json:"recent_source_id,omitempty"`
-	RecentPersonaName   *string                `protobuf:"bytes,13,opt,name=recent_persona_name,json=recentPersonaName" json:"recent_persona_name,omitempty"`
-	RecentAvatarHash    *string                `protobuf:"bytes,14,opt,name=recent_avatar_hash,json=recentAvatarHash" json:"recent_avatar_hash,omitempty"`
-	RecentCreatedOn     *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=recent_created_on,json=recentCreatedOn" json:"recent_created_on,omitempty"`
-	CreatedOn           *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=created_on,json=createdOn" json:"created_on,omitempty"`
-	UpdatedOn           *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=updated_on,json=updatedOn" json:"updated_on,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	ForumId              *int32                 `protobuf:"varint,1,opt,name=forum_id,json=forumId" json:"forum_id,omitempty"`
+	ForumCategoryId      *int32                 `protobuf:"varint,2,opt,name=forum_category_id,json=forumCategoryId" json:"forum_category_id,omitempty"`
+	LastThreadId         *int32                 `protobuf:"varint,3,opt,name=last_thread_id,json=lastThreadId" json:"last_thread_id,omitempty"`
+	Title                *string                `protobuf:"bytes,4,opt,name=title" json:"title,omitempty"`
+	Description          *string                `protobuf:"bytes,5,opt,name=description" json:"description,omitempty"`
+	Ordering             *int32                 `protobuf:"varint,6,opt,name=ordering" json:"ordering,omitempty"`
+	CountThreads         *int32                 `protobuf:"varint,7,opt,name=count_threads,json=countThreads" json:"count_threads,omitempty"`
+	CountMessages        *int32                 `protobuf:"varint,8,opt,name=count_messages,json=countMessages" json:"count_messages,omitempty"`
+	RequiredPermission   *v1.Permission         `protobuf:"varint,9,opt,name=required_permission,json=requiredPermission,enum=roles.v1.Permission" json:"required_permission,omitempty"`
+	RecentForumThreadId  *int32                 `protobuf:"varint,10,opt,name=recent_forum_thread_id,json=recentForumThreadId" json:"recent_forum_thread_id,omitempty"`
+	RecentForumTitle     *string                `protobuf:"bytes,11,opt,name=recent_forum_title,json=recentForumTitle" json:"recent_forum_title,omitempty"`
+	RecentSourceId       *string                `protobuf:"bytes,12,opt,name=recent_source_id,json=recentSourceId" json:"recent_source_id,omitempty"`
+	RecentPersonaName    *string                `protobuf:"bytes,13,opt,name=recent_persona_name,json=recentPersonaName" json:"recent_persona_name,omitempty"`
+	RecentAvatarHash     *string                `protobuf:"bytes,14,opt,name=recent_avatar_hash,json=recentAvatarHash" json:"recent_avatar_hash,omitempty"`
+	RecentCreatedOn      *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=recent_created_on,json=recentCreatedOn" json:"recent_created_on,omitempty"`
+	CreatedOn            *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=created_on,json=createdOn" json:"created_on,omitempty"`
+	UpdatedOn            *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=updated_on,json=updatedOn" json:"updated_on,omitempty"`
+	RecentForumMessageId *int64                 `protobuf:"varint,18,opt,name=recent_forum_message_id,json=recentForumMessageId" json:"recent_forum_message_id,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *Forum) Reset() {
@@ -2115,6 +2124,13 @@ func (x *Forum) GetUpdatedOn() *timestamppb.Timestamp {
 		return x.UpdatedOn
 	}
 	return nil
+}
+
+func (x *Forum) GetRecentForumMessageId() int64 {
+	if x != nil && x.RecentForumMessageId != nil {
+		return *x.RecentForumMessageId
+	}
+	return 0
 }
 
 type Category struct {
@@ -2379,13 +2395,15 @@ const file_forum_v1_forum_proto_rawDesc = "" +
 	"\x0frecent_steam_id\x18\a \x01(\x03B\x11\xbaH\f\"\n" +
 	"(\x81\x80\x80\x80\x90\x80\x80\x88\x010\x01R\rrecentSteamId\x12.\n" +
 	"\x13recent_persona_name\x18\b \x01(\tR\x11recentPersonaName\x12,\n" +
-	"\x12recent_avatar_hash\x18\t \x01(\tR\x10recentAvatarHash\"\xad\x01\n" +
+	"\x12recent_avatar_hash\x18\t \x01(\tR\x10recentAvatarHash\"\xce\x01\n" +
 	"\fUserActivity\x12/\n" +
 	"\bsteam_id\x18\x01 \x01(\x03B\x14\xbaH\x0f\xc8\x01\x01\"\n" +
 	"(\x81\x80\x80\x80\x90\x80\x80\x88\x010\x01R\asteamId\x12)\n" +
 	"\fpersona_name\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\vpersonaName\x12A\n" +
 	"\n" +
-	"created_on\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tcreatedOn\"Z\n" +
+	"created_on\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tcreatedOn\x12\x1f\n" +
+	"\vavatar_hash\x18\x05 \x01(\tR\n" +
+	"avatarHash\"Z\n" +
 	"\x13ActiveUsersResponse\x12C\n" +
 	"\ruser_activity\x18\x01 \x03(\v2\x16.forum.v1.UserActivityB\x06\xbaH\x03\xc8\x01\x01R\fuserActivity\"\x83\x04\n" +
 	"\aMessage\x126\n" +
@@ -2407,7 +2425,7 @@ const file_forum_v1_forum_proto_rawDesc = "" +
 	"\n" +
 	"updated_on\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tupdatedOn\"O\n" +
 	"\x16RecentMessagesResponse\x125\n" +
-	"\bmessages\x18\x01 \x03(\v2\x11.forum.v1.MessageB\x06\xbaH\x03\xc8\x01\x01R\bmessages\"\xef\x06\n" +
+	"\bmessages\x18\x01 \x03(\v2\x11.forum.v1.MessageB\x06\xbaH\x03\xc8\x01\x01R\bmessages\"\xaa\a\n" +
 	"\x05Forum\x12%\n" +
 	"\bforum_id\x18\x01 \x01(\x05B\n" +
 	"\xbaH\a\xc8\x01\x01\x1a\x02 \x00R\aforumId\x126\n" +
@@ -2432,7 +2450,8 @@ const file_forum_v1_forum_proto_rawDesc = "" +
 	"\n" +
 	"created_on\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tcreatedOn\x12A\n" +
 	"\n" +
-	"updated_on\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tupdatedOn\"\xf3\x02\n" +
+	"updated_on\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tupdatedOn\x129\n" +
+	"\x17recent_forum_message_id\x18\x12 \x01(\x03B\x020\x01R\x14recentForumMessageId\"\xf3\x02\n" +
 	"\bCategory\x126\n" +
 	"\x11forum_category_id\x18\x01 \x01(\x05B\n" +
 	"\xbaH\a\xc8\x01\x01\x1a\x02 \x00R\x0fforumCategoryId\x12#\n" +

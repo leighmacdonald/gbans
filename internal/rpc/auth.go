@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"connectrpc.com/authn"
+	"connectrpc.com/connect"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/leighmacdonald/gbans/internal/domain/person"
 	"github.com/leighmacdonald/gbans/pkg/stringutil"
@@ -223,10 +224,17 @@ func (m *Middleware) authServer(ctx context.Context, req *http.Request, procedur
 	info.ServerName = claims.Subject
 
 	if !authFn(ctx, req, info) {
-		return info, authn.Errorf("unauthorized")
+		return info, permissionDenied()
 	}
 
 	return info, nil
+}
+
+// permissionDenied reports a valid principal that lacks the permission a route
+// requires. Returning Unauthenticated here makes clients treat an authorization
+// failure as an expired session.
+func permissionDenied() error {
+	return connect.NewError(connect.CodePermissionDenied, ErrPermission)
 }
 
 func (m *Middleware) authUser(ctx context.Context, req *http.Request, procedure string) (UserInfo, error) {
@@ -272,7 +280,7 @@ func (m *Middleware) authUser(ctx context.Context, req *http.Request, procedure 
 	info.Permissions = m.permissionLoader.PermissionsBySteamID(ctx, sid)
 
 	if !authFn(ctx, req, info) {
-		return info, authn.Errorf("unauthorized")
+		return info, permissionDenied()
 	}
 
 	return info, nil

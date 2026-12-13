@@ -1,0 +1,77 @@
+//nolint:testpackage // Exercise the unexported service wiring for active users.
+package forum
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/leighmacdonald/gbans/internal/domain/person"
+	rolesv1 "github.com/leighmacdonald/gbans/internal/roles/v1"
+	"github.com/leighmacdonald/steamid/v4/steamid"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/emptypb"
+)
+
+// principal mimics the authenticated principal the tracker receives, which only
+// carries the steam id: GetName falls back to the id and the avatar is empty.
+type principal struct {
+	sid steamid.SteamID
+}
+
+func (p principal) GetName() string                      { return p.sid.String() }
+func (p principal) GetAvatar() person.Avatar             { return "" }
+func (p principal) GetSteamID() steamid.SteamID          { return p.sid }
+func (p principal) GetPermissions() []rolesv1.Permission { return nil }
+func (p principal) Path() string                         { return "/profile/" + p.sid.String() }
+
+type stubPersons struct {
+	profiles map[steamid.SteamID]person.Core
+}
+
+func (s stubPersons) GetOrCreatePersonBySteamID(_ context.Context, sid steamid.SteamID) (person.Core, error) {
+	profile, ok := s.profiles[sid]
+	if !ok {
+		return person.Core{}, errStubMissingProfile
+	}
+
+	return profile, nil
+}
+
+func (s stubPersons) EnsurePerson(context.Context, steamid.SteamID) error { return nil }
+
+var errStubMissingProfile = errors.New("missing profile")
+
+func TestActiveUsersUsesStoredProfile(t *testing.T) {
+	t.Parallel()
+
+	sid := steamid.New(76561198044052046)
+	service := Service{forums: Forums{
+		tracker: NewTracker(),
+		persons: stubPersons{profiles: map[steamid.SteamID]person.Core{
+			sid: {SteamID: sid, Name: "Kaiga", Avatarhash: "abchash"},
+		}},
+	}}
+	service.forums.Touch(principal{sid: sid})
+
+	resp, err := service.ActiveUsers(t.Context(), &emptypb.Empty{})
+	require.NoError(t, err)
+	require.Len(t, resp.GetUserActivity(), 1)
+
+	user := resp.GetUserActivity()[0]
+	require.Equal(t, sid.Int64(), user.GetSteamId())
+	require.Equal(t, "Kaiga", user.GetPersonaName())
+	require.Equal(t, "abchash", user.GetAvatarHash())
+	require.NotNil(t, user.GetCreatedOn())
+}
+
+func TestActiveUsersSkipsUnknownProfiles(t *testing.T) {
+	t.Parallel()
+
+	service := Service{forums: Forums{tracker: NewTracker(), persons: stubPersons{}}}
+	service.forums.Touch(principal{sid: steamid.New(76561198044052046)})
+
+	resp, err := service.ActiveUsers(t.Context(), &emptypb.Empty{})
+	require.NoError(t, err)
+	require.Empty(t, resp.GetUserActivity())
+}

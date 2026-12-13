@@ -17,6 +17,7 @@ vi.mock("@connectrpc/connect-query", () => ({
 				create(UserActivitySchema, {
 					steamId: u.steamId,
 					personaName: u.personaName,
+					avatarHash: "abchash",
 					createdOn: create(TimestampSchema, { seconds: 1n }),
 				}),
 			),
@@ -48,6 +49,8 @@ describe("ForumRecentUserActivity", () => {
 		expect(html).toContain("Alice");
 		expect(html).toContain("Bob");
 		expect(html).toContain("/profile/76561198000000001");
+		// Each entry shows the player's steam avatar next to their name.
+		expect(html).toContain("avatars.steamstatic.com/abchash.jpg");
 	});
 
 	it("shows an empty state when nobody is online", () => {

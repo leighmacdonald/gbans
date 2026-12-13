@@ -1,4 +1,4 @@
-import { useQuery } from "@connectrpc/connect-query";
+import { createConnectQueryKey, useQuery, useTransport } from "@connectrpc/connect-query";
 import NiceModal, { useModal } from "@ebay/nice-modal-react";
 import BuildIcon from "@mui/icons-material/Build";
 import LockIcon from "@mui/icons-material/Lock";
@@ -11,6 +11,7 @@ import ButtonGroup from "@mui/material/ButtonGroup";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import { ContainerWithHeaderAndButtons } from "../component/ContainerWithHeaderAndButtons.tsx";
@@ -25,7 +26,7 @@ import { VCenterBox } from "../component/VCenterBox.tsx";
 import { AppError } from "../error.tsx";
 import { useAuth } from "../hooks/useAuth.ts";
 import { useUserFlashCtx } from "../hooks/useUserFlashCtx.ts";
-import type { Thread, ThreadWithSource } from "../rpc/forum/v1/forum_pb.ts";
+import { ForumService, type Thread, type ThreadWithSource } from "../rpc/forum/v1/forum_pb.ts";
 import { forum, threads } from "../rpc/forum/v1/forum-ForumService_connectquery.ts";
 import { Permission } from "../rpc/roles/v1/roles_pb.ts";
 import { logErr } from "../util/errors.ts";
@@ -66,7 +67,8 @@ export const Route = createFileRoute("/_auth/forums/$forumId")({
 });
 
 function ForumPage() {
-	//const queryClient = useQueryClient();
+	const queryClient = useQueryClient();
+	const transport = useTransport();
 	const { forumId } = Route.useParams();
 	const { data: forumData, isLoading: isLoadingForum } = useQuery(forum, { forumId: Number(forumId) });
 	const { data: threadsData, isLoading: isLoadingThreads } = useQuery(threads, { forumId: Number(forumId) });
@@ -91,12 +93,21 @@ function ForumPage() {
 	const onNewThread = useCallback(async () => {
 		try {
 			const thread = (await modalCreate.show({ forum: forumData?.forum })) as Thread;
+			// The overview rows show the newest post, which is this thread's opening post.
+			await queryClient.invalidateQueries({
+				queryKey: createConnectQueryKey({
+					schema: ForumService.method.overview,
+					cardinality: "finite",
+					transport,
+					input: {},
+				}),
+			});
 			await navigate({ to: `/forums/thread/${thread.forumThreadId}` });
 			await modalCreate.hide();
 		} catch (e) {
 			sendFlash("error", `${e}`);
 		}
-	}, [modalCreate, navigate, sendFlash, forumData?.forum]);
+	}, [modalCreate, navigate, queryClient, sendFlash, forumData?.forum, transport]);
 
 	const onEditForum = useCallback(async () => {
 		try {
@@ -128,7 +139,7 @@ function ForumPage() {
 		}
 		buttons.push(
 			<Button
-				disabled={!isAuthenticated()}
+				disabled={!isAuthenticated() || !hasPermission(Permission.FORUM_WRITE)}
 				variant={"contained"}
 				color={"success"}
 				size={"small"}
