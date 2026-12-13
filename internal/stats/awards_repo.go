@@ -467,13 +467,19 @@ type PlayerAward struct {
 	// Wins is how many periods of the scope the player won the award in, so
 	// repeated daily wins collapse into one entry instead of one per day.
 	Wins int32
+	// StatsBucketID is the stats group the award was resolved for. The same award
+	// won in two groups is one entry per group.
+	StatsBucketID int32
+	// BucketName is the display name of that stats group.
+	BucketName string
 }
 
-// PlayerAwards returns the awards a player has won, grouped per award, scope
-// and placing so a run of daily wins is one entry with a win count. Best
-// placings come first, all-time wins outrank narrower windows of the same
-// placing, and ties fall back to the most recent period, so a profile shows the
-// headline awards first.
+// PlayerAwards returns the awards a player has won, grouped per stats group,
+// award, scope and placing so a run of daily wins is one entry with a win count.
+// Grouping by stats group keeps a casual win and a 1ku win of the same award
+// apart instead of merging their win counts. Best placings come first, all-time
+// wins outrank narrower windows of the same placing, and ties fall back to the
+// most recent period, so a profile shows the headline awards first.
 func (r Repository) PlayerAwards(ctx context.Context, steamID int64, limit uint64) ([]PlayerAward, error) {
 	if limit == 0 || limit > 100 {
 		limit = 25
@@ -481,12 +487,16 @@ func (r Repository) PlayerAwards(ctx context.Context, steamID int64, limit uint6
 
 	const query = `
 		select d.award_key, d.category, d.title, d.verb, d.variant, g.scope, g.rank,
-		       max(g.period_start) as period_start, max(g.count) as count, count(*) as wins
+		       max(g.period_start) as period_start, max(g.count) as count, count(*) as wins,
+		       g.stats_bucket_id, coalesce(b.bucket_name, '') as bucket_name
 		from award_grant g
 		join award_definition d using (award_key)
+		left join stats_bucket b on b.stats_bucket_id = g.stats_bucket_id
 		where g.steam_id = $1
-		group by d.award_key, d.category, d.title, d.verb, d.variant, g.scope, g.rank
-		order by g.rank asc, (g.scope = 'alltime') desc, max(g.period_start) desc, d.title asc
+		group by d.award_key, d.category, d.title, d.verb, d.variant, g.scope, g.rank,
+		         g.stats_bucket_id, b.bucket_name
+		order by g.stats_bucket_id asc, g.rank asc, (g.scope = 'alltime') desc,
+		         max(g.period_start) desc, d.title asc
 		limit $2`
 
 	rows, errRows := r.Database.Query(ctx, query, steamID, limit)
@@ -503,7 +513,8 @@ func (r Repository) PlayerAwards(ctx context.Context, steamID int64, limit uint6
 			scope string
 		)
 		if err := rows.Scan(&award.Key, &award.Category, &award.Title, &award.Verb, &award.Variant, &scope,
-			&award.Rank, &award.PeriodStart, &award.Count, &award.Wins); err != nil {
+			&award.Rank, &award.PeriodStart, &award.Count, &award.Wins, &award.StatsBucketID,
+			&award.BucketName); err != nil {
 			return nil, database.Err(err)
 		}
 

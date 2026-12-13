@@ -207,3 +207,13 @@ func TestSaveRejectsMissingCategory(t *testing.T) {
 	})
 	require.ErrorIs(t, err, ErrInvalidCategory)
 }
+
+func TestDemoHasRoundStart(t *testing.T) {
+	t.Parallel()
+
+	demo, _, _ := testDemo()
+	require.True(t, demoHasRoundStart(&demo))
+
+	demo.Events = []demoparse.MatchEvent{{Tick: 1, Type: demoparse.MatchEventKill}}
+	require.False(t, demoHasRoundStart(&demo))
+}

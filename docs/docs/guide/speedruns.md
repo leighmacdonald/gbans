@@ -26,6 +26,13 @@ following:
   `setup_finished` (falling back to the round start on older demos) and ends at
   the round win.
 
+A demo can only be timed for rounds it captured from the start. SourceTV copies
+only record from the tick `tv_record` ran, so a recording that begins partway
+through a round has no `round_start` for that round and it is skipped. The
+sourcemod plugin therefore starts recording as soon as a real player connects
+and restarts the round when recording starts mid-round, so imported demos always
+begin with a complete round.
+
 All qualifying rounds played by the same side are merged into a single run per
 match and side, so the recorded duration is the total time that side played on
 the map. The run stores its players, and one row per point capture across the

@@ -573,7 +573,12 @@ type PlayerAward struct {
 	Variant *string `protobuf:"bytes,9,opt,name=variant" json:"variant,omitempty"`
 	// wins is how many periods of the scope the award was won in. Repeated daily
 	// wins are grouped into one entry with this count.
-	Wins          *uint32 `protobuf:"varint,10,opt,name=wins" json:"wins,omitempty"`
+	Wins *uint32 `protobuf:"varint,10,opt,name=wins" json:"wins,omitempty"`
+	// stats_bucket_id is the stats group the award was resolved for. The same
+	// award won in two groups is reported once per group.
+	StatsBucketId *int32 `protobuf:"varint,11,opt,name=stats_bucket_id,json=statsBucketId" json:"stats_bucket_id,omitempty"`
+	// bucket_name is the display name of that stats group.
+	BucketName    *string `protobuf:"bytes,12,opt,name=bucket_name,json=bucketName" json:"bucket_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -676,6 +681,20 @@ func (x *PlayerAward) GetWins() uint32 {
 		return *x.Wins
 	}
 	return 0
+}
+
+func (x *PlayerAward) GetStatsBucketId() int32 {
+	if x != nil && x.StatsBucketId != nil {
+		return *x.StatsBucketId
+	}
+	return 0
+}
+
+func (x *PlayerAward) GetBucketName() string {
+	if x != nil && x.BucketName != nil {
+		return *x.BucketName
+	}
+	return ""
 }
 
 type PlayerAwardsResponse struct {
@@ -6608,7 +6627,7 @@ const file_stats_v1_stats_proto_rawDesc = "" +
 	"\x13PlayerAwardsRequest\x12/\n" +
 	"\bsteam_id\x18\x01 \x01(\x03B\x14\xbaH\x0f\xc8\x01\x01\"\n" +
 	"(\x81\x80\x80\x80\x90\x80\x80\x88\x010\x01R\asteamId\x12\x1d\n" +
-	"\x05limit\x18\x02 \x01(\rB\a\xbaH\x04*\x02\x18dR\x05limit\"\xb7\x02\n" +
+	"\x05limit\x18\x02 \x01(\rB\a\xbaH\x04*\x02\x18dR\x05limit\"\x80\x03\n" +
 	"\vPlayerAward\x12\x1b\n" +
 	"\taward_key\x18\x01 \x01(\tR\bawardKey\x12\x1a\n" +
 	"\bcategory\x18\x02 \x01(\tR\bcategory\x12\x14\n" +
@@ -6620,7 +6639,10 @@ const file_stats_v1_stats_proto_rawDesc = "" +
 	"\x05count\x18\b \x01(\x04B\x020\x01R\x05count\x12\x18\n" +
 	"\avariant\x18\t \x01(\tR\avariant\x12\x12\n" +
 	"\x04wins\x18\n" +
-	" \x01(\rR\x04wins\"E\n" +
+	" \x01(\rR\x04wins\x12&\n" +
+	"\x0fstats_bucket_id\x18\v \x01(\x05R\rstatsBucketId\x12\x1f\n" +
+	"\vbucket_name\x18\f \x01(\tR\n" +
+	"bucketName\"E\n" +
 	"\x14PlayerAwardsResponse\x12-\n" +
 	"\x06awards\x18\x01 \x03(\v2\x15.stats.v1.PlayerAwardR\x06awards\"\xbe\x01\n" +
 	"\x18AwardLeaderboardResponse\x127\n" +

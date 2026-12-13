@@ -18,9 +18,16 @@ const { PlayerAwardsCard } = await import("./PlayerAwardsCard.tsx");
 
 const period = (iso: string) => create(TimestampSchema, { seconds: BigInt(Date.parse(iso) / 1000) });
 
-const award = (rank: number, title: string, scope = AwardScope.DAILY, wins = 1) =>
+const award = (
+	rank: number,
+	title: string,
+	scope = AwardScope.DAILY,
+	wins = 1,
+	statsBucketId = 1,
+	bucketName = "casual",
+) =>
 	create(PlayerAwardSchema, {
-		awardKey: `${title}-${rank}-${scope}`,
+		awardKey: `${title}-${rank}-${scope}-${statsBucketId}`,
 		category: "combat",
 		title,
 		verb: "kills",
@@ -29,6 +36,8 @@ const award = (rank: number, title: string, scope = AwardScope.DAILY, wins = 1) 
 		rank,
 		count: BigInt(120 / rank),
 		wins,
+		statsBucketId,
+		bucketName,
 	});
 
 // React inserts comment separators between static and dynamic text nodes.
@@ -47,7 +56,7 @@ describe("PlayerAwardsCard", () => {
 
 		const html = render();
 
-		expect(html).toContain("Awards (4)");
+		expect(html).toContain("Casual Awards (4)");
 
 		// One section per period, widest window first.
 		const allTimeSection = html.indexOf("All time (1)");
@@ -72,6 +81,29 @@ describe("PlayerAwardsCard", () => {
 		expect(html).toContain("120");
 	});
 
+	it("gives each stats group its own container named after the group", () => {
+		state.awards = [
+			award(1, "Most Kills", AwardScope.DAILY, 3, 1, "casual"),
+			award(1, "Most Kills", AwardScope.DAILY, 2, 2, "1ku"),
+			award(2, "Most Healing", AwardScope.DAILY, 1, 2, "1ku"),
+		];
+		state.isLoading = false;
+		state.isError = false;
+
+		const html = render();
+
+		// One container per stats group, each with its own win total.
+		const casual = html.indexOf("Casual Awards (3)");
+		const competitive = html.indexOf("1ku Awards (3)");
+		expect(casual).toBeGreaterThan(-1);
+		expect(competitive).toBeGreaterThan(casual);
+
+		// The awards do not leak into the other group's container.
+		const casualContainer = html.slice(casual, competitive);
+		expect(casualContainer).toContain("Most Kills");
+		expect(casualContainer).not.toContain("Most Healing");
+	});
+
 	it("shows a win count for awards won across several periods", () => {
 		state.awards = [award(1, "Most Kills", AwardScope.DAILY, 9), award(1, "Healing Hands")];
 		state.isLoading = false;
@@ -83,7 +115,7 @@ describe("PlayerAwardsCard", () => {
 		expect(html).toContain("Won in 9 days");
 		// Section and card totals count every win, not just distinct awards.
 		expect(html).toContain("Daily (10)");
-		expect(html).toContain("Awards (10)");
+		expect(html).toContain("Casual Awards (10)");
 		// The group and the most recent win are shown alongside the count.
 		expect(html).toContain("Daily");
 		expect(html).toContain("Last won Oct 30, 2026");
