@@ -38,7 +38,7 @@ import {
 import { Permission } from "../rpc/roles/v1/roles_pb.ts";
 import { logErr } from "../util/errors.ts";
 import { useScrollToLocation } from "../util/history.ts";
-import { commonTableSearchSchema, RowsPerPage } from "../util/table.ts";
+import { clampPageIndex, commonTableSearchSchema, paginateLocal, RowsPerPage } from "../util/table.ts";
 import { renderTimestamp } from "../util/time.ts";
 
 const forumThreadSearchSchema = commonTableSearchSchema;
@@ -94,6 +94,12 @@ function ForumThreadPage() {
 			}),
 		});
 	};
+
+	const messageCount = (messagesData?.messages ?? []).length;
+	const currentPage = clampPageIndex(pagination.pageIndex, messageCount, pagination.pageSize);
+	const pageMessages = useMemo(() => {
+		return paginateLocal(messagesData?.messages ?? [], currentPage, pagination.pageSize);
+	}, [messagesData?.messages, currentPage, pagination.pageSize]);
 
 	const firstPostID = useMemo(() => {
 		if (Number(pageIndex) > 1 || !messagesData?.messages) {
@@ -263,7 +269,7 @@ function ForumThreadPage() {
 					</VCenterBox>
 				</Stack>
 				<Stack spacing={4}>
-					{(messagesData?.messages ?? []).map((m) => {
+					{pageMessages.map((m) => {
 						return (
 							<ThreadMessageContainer
 								assetURL={appInfo.assetUrl}
@@ -278,18 +284,16 @@ function ForumThreadPage() {
 				</Stack>
 				<PaginatorLocal
 					onRowsChange={(rows) => {
-						setPagination((prev) => {
-							return { ...prev, pageSize: rows };
-						});
+						setPagination({ pageIndex: 0, pageSize: rows });
 					}}
 					onPageChange={(page) => {
 						setPagination((prev) => {
 							return { ...prev, pageIndex: page };
 						});
 					}}
-					count={(messagesData?.messages ?? []).length}
+					count={messageCount}
 					rows={pagination.pageSize}
-					page={pagination.pageIndex}
+					page={currentPage}
 				/>
 			</ContainerWithHeaderAndButtons>
 			{threadData?.thread?.locked && (

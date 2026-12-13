@@ -30,7 +30,7 @@ import { forum, threads } from "../rpc/forum/v1/forum-ForumService_connectquery.
 import { Permission } from "../rpc/roles/v1/roles_pb.ts";
 import { logErr } from "../util/errors.ts";
 import { avatarHashToURL } from "../util/strings.ts";
-import { RowsPerPage } from "../util/table.ts";
+import { clampPageIndex, paginateLocal, RowsPerPage } from "../util/table.ts";
 import { renderTimestamp } from "../util/time.ts";
 
 export const Route = createFileRoute("/_auth/forums/$forumId")({
@@ -79,6 +79,14 @@ function ForumPage() {
 		pageIndex: 0, //initial page index
 		pageSize: RowsPerPage.TwentyFive, //default page size
 	});
+
+	const threadCount = threadsData?.threads.length ?? 0;
+	// The page index is kept in range so removing threads or shrinking the page
+	// size never leaves the list showing an empty page.
+	const pageIndex = clampPageIndex(pagination.pageIndex, threadCount, pagination.pageSize);
+	const pageThreads = useMemo(() => {
+		return paginateLocal(threadsData?.threads ?? [], pageIndex, pagination.pageSize);
+	}, [threadsData?.threads, pageIndex, pagination.pageSize]);
 
 	const onNewThread = useCallback(async () => {
 		try {
@@ -141,14 +149,12 @@ function ForumPage() {
 	return (
 		<ContainerWithHeaderAndButtons title={forumData.forum.title} iconLeft={<MessageIcon />} buttons={headerButtons}>
 			<Stack spacing={2}>
-				{threadsData?.threads.map((t) => {
+				{pageThreads.map((t) => {
 					return <ForumThreadRow thread={t} key={`ft-${t.thread?.forumThreadId}`} />;
 				})}
 				<PaginatorLocal
 					onRowsChange={(rows) => {
-						setPagination((prev) => {
-							return { ...prev, pageSize: rows };
-						});
+						setPagination({ pageIndex: 0, pageSize: rows });
 					}}
 					onPageChange={(page) => {
 						setPagination((prev) => {
@@ -157,7 +163,7 @@ function ForumPage() {
 					}}
 					count={threadsData?.threads.length ?? 0}
 					rows={pagination.pageSize}
-					page={pagination.pageIndex}
+					page={pageIndex}
 				/>
 			</Stack>
 		</ContainerWithHeaderAndButtons>
