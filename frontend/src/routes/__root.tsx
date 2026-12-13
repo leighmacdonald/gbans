@@ -111,18 +111,21 @@ function Root() {
 				<ColourModeContext.Provider value={colorMode}>
 					<ThemeProvider theme={theme}>
 						<Scripts />
-						<BackgroundImageProvider />
 						<NotificationsProvider>
 							<NiceModal.Provider>
 								<CssBaseline />
 								<HeadContent />
 								<Container maxWidth={"lg"}>
 									<TopBar appInfo={appInfo} />
+									{/* The background controls are anchored to this wrapper so they always line up with
+									    the top of the page content, whatever height the top bar ends up with. */}
 									<div
 										style={{
 											marginTop: 24,
+											position: "relative",
 										}}
 									>
+										<BackgroundImageProvider />
 										<Outlet />
 									</div>
 									<Footer appInfo={appInfo} />

@@ -71,30 +71,45 @@ export const BackgroundImageProvider = () => {
 
 	return (
 		<>
+			{/* Anchored to the content wrapper's top edge so the buttons line up with the page
+			    content, and stacked vertically in the right gutter where nothing covers them. */}
 			<div
 				style={{
 					position: "absolute",
-					top: 50,
-					right: 0,
+					top: 0,
+					left: "100%",
+					marginLeft: 2,
+					zIndex: 1100,
 				}}
 			>
-				<Stack direction={"row"} spacing={1}>
-					<Tooltip title={"Randomly select a background image"}>
+				<Stack direction={"column"} spacing={0.5}>
+					<Tooltip title={"Randomly select a background image"} placement={"left"}>
 						<IconButton
+							size={"small"}
+							aria-label={"Randomly select a background image"}
 							onClick={() => {
 								setBG(randBGNum());
 							}}
 						>
-							<RefreshIcon />
+							<RefreshIcon fontSize={"small"} />
 						</IconButton>
 					</Tooltip>
-					<Tooltip title={"Pause randomly selecting new backgrounds"}>
+					<Tooltip
+						title={
+							paused
+								? "Resume randomly selecting new backgrounds"
+								: "Pause randomly selecting new backgrounds"
+						}
+						placement={"left"}
+					>
 						<IconButton
+							size={"small"}
+							aria-label={paused ? "Resume random backgrounds" : "Pause random backgrounds"}
 							onClick={() => {
 								togglePaused();
 							}}
 						>
-							{paused ? <PlayArrowIcon /> : <PauseIcon />}
+							{paused ? <PlayArrowIcon fontSize={"small"} /> : <PauseIcon fontSize={"small"} />}
 						</IconButton>
 					</Tooltip>
 				</Stack>
