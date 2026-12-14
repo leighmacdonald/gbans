@@ -8,6 +8,13 @@ The **Forums** (`/forums`) are a lightweight community forum, enabled via
 - Players with the `forum_edit` permission can create and edit categories and threads, and
   moderate posts (delete, etc.).
 - Signed-in players can browse, read and reply where their permissions allow.
+- Posts are written in Markdown: images render inline, and a video link on its own line
+  becomes a player. YouTube (including `youtu.be` and Shorts) and Vimeo links are
+  embedded, as are direct `.mp4`, `.webm` and `.mov` links and video files uploaded to your
+  own asset storage. Labelled links, such as `[the clip](https://youtu.be/…)`, stay links,
+  and raw `<iframe>` markup is stripped — paste the video URL instead.
+- Paging is kept in the URL (`?pageIndex=…&pageSize=…`), so a page can be linked to or
+  bookmarked.
 
 New activity can be posted to Discord, and your [forum signature and profile-signing](settings.md#forums)
 are configured in your settings.
