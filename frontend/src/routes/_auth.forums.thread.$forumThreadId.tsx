@@ -1,5 +1,6 @@
 import { createConnectQueryKey, useMutation, useQuery, useTransport } from "@connectrpc/connect-query";
 import NiceModal, { useModal } from "@ebay/nice-modal-react";
+import type { MDXEditorMethods } from "@mdxeditor/editor";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import ConstructionIcon from "@mui/icons-material/Construction";
 import LockIcon from "@mui/icons-material/Lock";
@@ -14,13 +15,14 @@ import { useTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { z } from "zod/v4";
 import { ContainerWithHeaderAndButtons } from "../component/ContainerWithHeaderAndButtons.tsx";
 import { mdEditorRef } from "../component/form/field/MarkdownField.tsx";
 import { ThreadMessageContainer } from "../component/forum/ForumThreadMessageContainer.tsx";
 import { type ForumSearch, forumPagingSearch, forumSearchSchema } from "../component/forum/forumSearch.ts";
 import { PaginatorLocal } from "../component/forum/PaginatorLocal.tsx";
+import { buildQuoteBlock } from "../component/forum/quote.ts";
 import { LoadingPlaceholder } from "../component/LoadingPlaceholder.tsx";
 import { ConfirmationModal } from "../component/modal/ConfirmationModal.tsx";
 import { ForumThreadEditorModal } from "../component/modal/ForumThreadEditorModal.tsx";
@@ -83,6 +85,28 @@ function ForumThreadPage() {
 		},
 		[routeNavigate],
 	);
+
+	// The reply editor keeps its own handle: the per-message edit editors share
+	// `mdEditorRef`, and a quote must never be inserted into one of those.
+	const replyEditorRef = useRef<MDXEditorMethods | null>(null);
+	const replyBoxRef = useRef<HTMLDivElement | null>(null);
+
+	const canReply =
+		isAuthenticated() && hasPermission(Permission.FORUM_WRITE) && !!threadData?.thread && !threadData.thread.locked;
+
+	const onQuote = useCallback((message: Message) => {
+		replyEditorRef.current?.insertMarkdown(buildQuoteBlock(message));
+		// Focus without letting the browser scroll to the caret, so the container
+		// below decides where the view lands.
+		replyEditorRef.current?.focus(undefined, { preventScroll: true });
+		// The inserted quote grows the editor, so the scroll has to wait for the
+		// render that measures the taller page.
+		requestAnimationFrame(() => {
+			requestAnimationFrame(() => {
+				replyBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+			});
+		});
+	}, []);
 
 	const onSave = async (_: Message) => {
 		refreshMessages();
@@ -226,13 +250,13 @@ function ForumThreadPage() {
 					}}
 				/>
 			);
-		} else if (!hasPermission(Permission.FORUM_WRITE)) {
+		} else if (!canReply) {
 			// Posting is gated on FORUM_WRITE; hiding the editor avoids a submit that
 			// the server would reject.
 			return null;
-		} else if (threadData?.thread?.forumThreadId && !threadData.thread.locked) {
+		} else {
 			return (
-				<Paper>
+				<Paper ref={replyBoxRef} id={"reply-editor"}>
 					<Box sx={{ padding: 2 }}>
 						<form
 							onSubmit={async (e) => {
@@ -246,7 +270,13 @@ function ForumThreadPage() {
 									<form.AppField
 										name={"bodyMd"}
 										children={(field) => {
-											return <field.MarkdownField label={"Message"} minHeight={400} />;
+											return (
+												<field.MarkdownField
+													label={"Message"}
+													minHeight={400}
+													editorRef={replyEditorRef}
+												/>
+											);
 										}}
 									/>
 								</Grid>
@@ -263,10 +293,8 @@ function ForumThreadPage() {
 					</Box>
 				</Paper>
 			);
-		} else {
-			return null;
 		}
-	}, [isAuthenticated, hasPermission, threadData?.thread?.forumThreadId, threadData?.thread?.locked, form]);
+	}, [isAuthenticated, canReply, form]);
 
 	const buttons = useMemo(() => {
 		if (hasPermission(Permission.FORUM_EDIT)) {
@@ -315,6 +343,7 @@ function ForumThreadPage() {
 								message={m}
 								key={`thread-message-id-${m.forumMessageId}`}
 								onDelete={onMessageDeleted}
+								onQuote={canReply ? onQuote : undefined}
 								isFirstMessage={firstPostID === m.forumMessageId}
 							/>
 						);

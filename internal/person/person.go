@@ -697,7 +697,7 @@ func (u *Persons) SavePersonSettings(ctx context.Context, user person.BaseUser, 
 	settings.ForumProfileMessages = update.ForumProfileMessages
 	settings.StatsHidden = update.StatsHidden
 	settings.MatchNotifications = update.MatchNotifications
-	settings.ForumSignature = stringutil.SanitizeUGC(update.ForumSignature)
+	settings.ForumSignature = stringutil.SanitizeMarkdown(update.ForumSignature)
 
 	if errSave := u.repo.SaveSettings(ctx, &settings); errSave != nil {
 		return settings, errSave

@@ -384,7 +384,7 @@ func (s Service) ThreadReplyCreate(ctx context.Context, req *v1.ThreadReplyCreat
 		return nil, connect.NewError(connect.CodePermissionDenied, rpc.ErrPermission)
 	}
 
-	body := stringutil.SanitizeUGC(req.GetBodyMd())
+	body := stringutil.SanitizeMarkdown(req.GetBodyMd())
 	newMessage := thread.NewMessage(user.GetSteamID(), body)
 	if errSave := s.forums.MessageSave(ctx, &newMessage); errSave != nil {
 		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
@@ -414,7 +414,7 @@ func (s Service) ThreadReplyEdit(ctx context.Context, req *v1.ThreadReplyEditReq
 		return nil, connect.NewError(connect.CodePermissionDenied, rpc.ErrPermission)
 	}
 
-	message.BodyMD = stringutil.SanitizeUGC(req.GetBodyMd())
+	message.BodyMD = stringutil.SanitizeMarkdown(req.GetBodyMd())
 
 	if errSave := s.forums.MessageSave(ctx, &message); errSave != nil {
 		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)

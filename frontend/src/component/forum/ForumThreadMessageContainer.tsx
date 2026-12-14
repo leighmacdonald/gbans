@@ -2,6 +2,7 @@ import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { useMutation } from "@connectrpc/connect-query";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import EditIcon from "@mui/icons-material/Edit";
+import FormatQuoteIcon from "@mui/icons-material/FormatQuote";
 import Box from "@mui/material/Box";
 import ButtonGroup from "@mui/material/ButtonGroup";
 import Divider from "@mui/material/Divider";
@@ -10,6 +11,7 @@ import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { isAfter } from "date-fns/fp";
 import { useMemo, useState } from "react";
@@ -32,11 +34,14 @@ export const ThreadMessageContainer = ({
 	message,
 	onDelete,
 	onSave,
+	onQuote,
 	assetURL,
 }: {
 	message: Message;
 	onDelete: (message: Message) => Promise<void>;
 	onSave: (message: Message) => Promise<void>;
+	/** Absent when the viewer cannot reply, which also hides the quote button. */
+	onQuote?: (message: Message) => void;
 	isFirstMessage: boolean;
 	assetURL: string;
 }) => {
@@ -176,6 +181,20 @@ export const ThreadMessageContainer = ({
 											>
 												<EditIcon />
 											</IconButton>
+										)}
+										{onQuote && (
+											<Tooltip title={"Quote reply"}>
+												<IconButton
+													aria-label={"Quote reply"}
+													size={"small"}
+													color={"primary"}
+													onClick={() => {
+														onQuote(message);
+													}}
+												>
+													<FormatQuoteIcon fontSize={"small"} />
+												</IconButton>
+											</Tooltip>
 										)}
 										<Typography
 											component={RouterLink}

@@ -32,7 +32,7 @@ import Stack from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
 import type { TextFieldProps } from "@mui/material/TextField";
 import { useSelector } from "@tanstack/react-form";
-import { createRef, useCallback, useMemo } from "react";
+import { createRef, type RefObject, useCallback, useMemo } from "react";
 import { useFieldContext } from "../../../contexts/formContext.tsx";
 import { useUserFlashCtx } from "../../../hooks/useUserFlashCtx.ts";
 import { AssetService, CreateRequestSchema } from "../../../rpc/asset/v1/asset_pb.ts";
@@ -51,6 +51,11 @@ export type MDBodyFieldProps = {
 	rows?: number;
 	label: string;
 	placeholder?: string;
+	/**
+	 * Keeps this editor's handle separate from the shared `mdEditorRef`, so a
+	 * caller can insert text into one editor while another is open on the page.
+	 */
+	editorRef?: RefObject<MDXEditorMethods | null>;
 } & TextFieldProps;
 
 const assetClient = createClient(AssetService, finalTransport);
@@ -183,7 +188,7 @@ export const MarkdownField = (props: MDBodyFieldProps) => {
 				onChange={(v) => {
 					field.setValue(v);
 				}}
-				ref={mdEditorRef}
+				ref={props.editorRef ?? mdEditorRef}
 			/>
 			{errInfo}
 			{/*</Sentry.ErrorBoundary>*/}

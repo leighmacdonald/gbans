@@ -126,7 +126,7 @@ func (t Thread) NewMessage(sourceID steamid.SteamID, body string) Message {
 		ForumMessageID: 0,
 		ForumThreadID:  t.ForumThreadID,
 		SourceID:       sourceID,
-		BodyMD:         stringutil.SanitizeUGC(body),
+		BodyMD:         stringutil.SanitizeMarkdown(body),
 		CreatedOn:      time.Now(),
 		UpdatedOn:      time.Now(),
 	}

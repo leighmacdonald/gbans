@@ -3,6 +3,7 @@ package stringutil
 
 import (
 	"crypto/rand"
+	"html"
 	"log/slog"
 	"math/big"
 	"strings"
@@ -50,6 +51,15 @@ func StringChunkDelimited(data string, chunkSize int, sep ...string) []string {
 
 func SanitizeUGC(body string) string {
 	return bluemonday.UGCPolicy().Sanitize(body)
+}
+
+// SanitizeMarkdown cleans user markdown without breaking its syntax. The UGC
+// policy treats its input as HTML and escapes text nodes, which turns a
+// blockquote's ">" into "&gt;" and the quote renders as literal text. The tags
+// the policy rejects are dropped before the remaining entities are unescaped,
+// so disallowed markup still never reaches a renderer.
+func SanitizeMarkdown(body string) string {
+	return html.UnescapeString(SanitizeUGC(body))
 }
 
 func SecureRandomString(n int) string {
