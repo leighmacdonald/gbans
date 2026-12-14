@@ -10,7 +10,7 @@ import { renderHelpText } from "./renderHelpText.ts";
 
 type Props = {
 	label: string; // Make it required
-	/** Replaces the generated range hint. */
+	/** Shown before the generated range hint. */
 	helperText?: string;
 } & BaseNumberField.Root.Props;
 
@@ -34,6 +34,18 @@ export const NumberField = ({ label, id: idProp, min, max, helperText }: Props) 
 			return `Enter a number`;
 		}
 	}, [min, max]);
+
+	const hint = useMemo(() => {
+		if (!helperText) {
+			return message;
+		}
+
+		if (min === undefined && max === undefined) {
+			return helperText;
+		}
+
+		return `${helperText} ${message}.`;
+	}, [helperText, message, min, max]);
 
 	return (
 		<BaseNumberField.Root
@@ -96,9 +108,7 @@ export const NumberField = ({ label, id: idProp, min, max, helperText }: Props) 
 					/>
 				)}
 			/>
-			<FormHelperText sx={{ ml: 0, "&:empty": { mt: 0 } }}>
-				{renderHelpText(errors, helperText ?? message)}
-			</FormHelperText>
+			<FormHelperText sx={{ ml: 0, "&:empty": { mt: 0 } }}>{renderHelpText(errors, hint)}</FormHelperText>
 		</BaseNumberField.Root>
 	);
 };
