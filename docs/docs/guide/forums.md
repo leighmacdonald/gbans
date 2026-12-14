@@ -16,6 +16,10 @@ The **Forums** (`/forums`) are a lightweight community forum, enabled via
   embedded, as are direct `.mp4`, `.webm` and `.mov` links and video files uploaded to your
   own asset storage. Labelled links, such as `[the clip](https://youtu.be/…)`, stay links,
   and raw `<iframe>` markup is stripped — paste the video URL instead.
+- A player's profile page shows their **Recent Forum Activity**: the last five threads they posted
+  in, one row per thread, newest first, each linking to their post in that thread. Threads the
+  viewer is not allowed to read are left out, and the list is hidden when forums are disabled or
+  the viewer has no forum read permission.
 - Paging is kept in the URL (`?pageIndex=…&pageSize=…`), so a page can be linked to or
   bookmarked.
 

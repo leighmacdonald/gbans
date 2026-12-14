@@ -23,6 +23,30 @@ type PlayerStats struct {
 	HitBlip     int32
 }
 
+// normalizeOrderBy maps the column names the API receives (snake_cased from the
+// web column ids) onto the mgemod_* column names, which omit the inner
+// underscores.
+func normalizeOrderBy(orderBy string) string {
+	switch orderBy {
+	case "game_time":
+		return "gametime"
+	case "winner_score":
+		return "winnerscore"
+	case "loser_score":
+		return "loserscore"
+	case "win_limit":
+		return "winlimit"
+	case "map_name":
+		return "mapname"
+	case "arena_name":
+		return "arenaname"
+	case "last_played":
+		return "lastplayed"
+	default:
+		return orderBy
+	}
+}
+
 type QueryOpts struct {
 	query.Filter
 
@@ -43,13 +67,14 @@ func (r Repository) Query(ctx context.Context, opts QueryOpts) ([]PlayerStats, u
 			"coalesce(p.personaname, s.name)", "coalesce(p.avatarhash, '')").
 		From("mgemod_stats s").
 		LeftJoin("person p ON s.steamid = p.steam_id")
+	opts.OrderBy = normalizeOrderBy(opts.OrderBy)
 	builder = opts.ApplySafeOrder(opts.ApplyLimitOffsetDefault(builder), map[string][]string{
 		"s.": {"rating", "name", "wins", "losses", "lastplayed", "hitblip"},
 	}, "s.rating")
 
 	var constraints sq.And
-	if opts.SteamID != "" {
-		sid := steamid.New(opts.SteamID)
+	// A zero or malformed id must not become a filter: it would match nothing.
+	if sid := steamid.New(opts.SteamID); sid.Valid() {
 		constraints = append(constraints, sq.Eq{"s.steamid": sid.Int64()})
 	}
 
@@ -178,7 +203,18 @@ func (r Repository) History(ctx context.Context, opts HistoryOpts) ([]Duels, uin
 		}
 	}
 
-	rows, errRows := r.QueryBuilder(ctx, builder.Where(constraints))
+	opts.OrderBy = normalizeOrderBy(opts.OrderBy)
+	builder = opts.ApplySafeOrder(builder, map[string][]string{
+		"m.": {"gametime", "winnerscore", "loserscore", "winlimit", "mapname", "arenaname", "duel_id"},
+	}, "m.gametime")
+	builder = opts.ApplyLimitOffset(builder, query.MaxResultsDefault)
+
+	// An empty sq.Or renders as "1=0", which would filter out every duel.
+	if len(constraints) > 0 {
+		builder = builder.Where(constraints)
+	}
+
+	rows, errRows := r.QueryBuilder(ctx, builder)
 	if errRows != nil {
 		return nil, 0, database.Err(errRows)
 	}
@@ -217,7 +253,11 @@ func (r Repository) History(ctx context.Context, opts HistoryOpts) ([]Duels, uin
 			LeftJoin("person l2 ON m.loser2 = l2.steam_id")
 	}
 
-	count, errCount := r.GetCount(ctx, countBuilder.Where(constraints))
+	if len(constraints) > 0 {
+		countBuilder = countBuilder.Where(constraints)
+	}
+
+	count, errCount := r.GetCount(ctx, countBuilder)
 	if errCount != nil {
 		return nil, 0, database.Err(errCount)
 	}

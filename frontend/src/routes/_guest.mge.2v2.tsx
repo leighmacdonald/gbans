@@ -23,14 +23,15 @@ import {
 	type setColumnFilter,
 } from "../component/table/options.ts";
 import { SortableTable } from "../component/table/SortableTable.tsx";
-import type { Duel } from "../rpc/mge/v1/mge_pb.ts";
+import { type Duel, DuelMode } from "../rpc/mge/v1/mge_pb.ts";
 import { getHistory } from "../rpc/mge/v1/mge-MGEService_connectquery.ts";
+import { mgeFilter, mgePlayerFilter } from "../util/mge.ts";
 import { renderTimestamp } from "../util/time.ts";
 
 const columnHelper = createMRTColumnHelper<Duel>();
 const defaultOptions = createDefaultTableOptions<Duel>();
-const defaultValues = makeSchemaDefaults({ defaultColumn: "rating" });
-const validateSearch = makeSchemaState("rating");
+const defaultValues = makeSchemaDefaults({ defaultColumn: "gameTime" });
+const validateSearch = makeSchemaState("gameTime");
 
 const ratingCell = ({ cell }: CellProps) => <Typography>{cell.getValue()}</Typography>;
 
@@ -96,7 +97,19 @@ function MGEOverall() {
 	const navigate = useNavigate();
 	const search = Route.useSearch();
 
-	const { data, isLoading, isError, isRefetching } = useQuery(getHistory);
+	// This page shows team duels: without the mode the request defaults to 1v1.
+	const winnerFilter = mgePlayerFilter(search, "winner");
+	const winner2Filter = mgePlayerFilter(search, "winner2");
+	const loserFilter = mgePlayerFilter(search, "loser");
+	const loser2Filter = mgePlayerFilter(search, "loser2");
+	const { data, isLoading, isError, isRefetching } = useQuery(getHistory, {
+		mode: DuelMode.TWO_VS_TWO,
+		filter: mgeFilter(search),
+		...(winnerFilter ? { winner: winnerFilter } : {}),
+		...(winner2Filter ? { winner2: winner2Filter } : {}),
+		...(loserFilter ? { loser: loserFilter } : {}),
+		...(loser2Filter ? { loser2: loser2Filter } : {}),
+	});
 
 	const setSorting: OnChangeFn<MRT_SortingState> = useCallback(
 		(updater) => {

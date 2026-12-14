@@ -32,6 +32,7 @@ import prettyMilliseconds from "pretty-ms";
 import { useMemo, useState } from "react";
 import { ButtonLink } from "../component/ButtonLink.tsx";
 import { ContainerWithHeader } from "../component/ContainerWithHeader.tsx";
+import { ForumRecentThreadsCard } from "../component/forum/ForumRecentThreadsCard.tsx";
 import { LoadingPlaceholder } from "../component/LoadingPlaceholder.tsx";
 import { PersonCell } from "../component/PersonCell.tsx";
 import { SteamIDList } from "../component/SteamIDList.tsx";
@@ -246,6 +247,7 @@ function ProfilePage() {
 	const { hasPermission } = useAuth();
 	const canReadBans = hasPermission(Permission.BAN_READ);
 	const canReadSpeedruns = hasPermission(Permission.SPEEDRUN_READ);
+	const canReadForums = hasPermission(Permission.FORUM_READ);
 	const { data } = useQuery(profile, { steamId });
 
 	const friendIds = useMemo(() => {
@@ -320,6 +322,9 @@ function ProfilePage() {
 					{statsVisible && appInfo.awardsEnabled && <PlayerAwardsCard steamId={String(player.steamId)} />}
 					{appInfo.speedrunsEnabled && canReadSpeedruns && (
 						<PlayerSpeedrunsCard steamId={String(player.steamId)} />
+					)}
+					{appInfo.forumsEnabled && canReadForums && (
+						<ForumRecentThreadsCard steamId={String(player.steamId)} />
 					)}
 				</Stack>
 			</Grid>

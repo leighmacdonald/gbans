@@ -20,6 +20,11 @@ export const overview = ForumService.method.overview;
 export const recentMessages = ForumService.method.recentMessages;
 
 /**
+ * @generated from rpc forum.v1.ForumService.UserRecentThreads
+ */
+export const userRecentThreads = ForumService.method.userRecentThreads;
+
+/**
  * @generated from rpc forum.v1.ForumService.Thread
  */
 export const thread = ForumService.method.thread;
