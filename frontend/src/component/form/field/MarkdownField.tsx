@@ -128,6 +128,9 @@ export const MarkdownField = (props: MDBodyFieldProps) => {
 			// match the toolbar buttons, instead of the editor's base page bg.
 			`.mdxeditor-toolbar [role="combobox"] { color: #fff !important; }`,
 			`.mdxeditor-select-content { background-color: ${primary.main} !important; color: #fff !important; }`,
+			// The quote bar is the theme accent, so quoted blocks read as quoted at a
+			// glance instead of relying on the background tint alone.
+			`.md-content-editable blockquote { border-inline-start-color: ${primary.main} !important; }`,
 			`.mdxeditor-select-content [data-highlighted], .mdxeditor-select-content [data-state="checked"] { background-color: ${primary.dark} !important; color: #fff !important; }`,
 		];
 		if (theme.mode === "light") {

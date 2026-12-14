@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import { alpha } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { MuiMarkdown, type Options } from "mui-markdown";
 import { type JSX, type ReactNode, useMemo } from "react";
@@ -58,7 +59,8 @@ const MDLink = ({ children, href, title }: MDLnkProps) => {
 };
 
 // mui-markdown leaves blockquotes unstyled, so a quoted reply reads as plain
-// text. A rule and a muted colour make the quoted region obvious.
+// text. This mirrors the quote treatment inside the markdown editor
+// (MarkdownField.css) so a quote looks the same while writing and after posting.
 const MDBlockquote = ({ children }: { children?: ReactNode }) => {
 	return (
 		<Box
@@ -66,10 +68,17 @@ const MDBlockquote = ({ children }: { children?: ReactNode }) => {
 			sx={{
 				margin: 0,
 				marginY: 1.5,
+				paddingY: 0.75,
 				paddingLeft: 2,
+				paddingRight: 1,
 				borderLeft: "3px solid",
-				borderColor: "divider",
+				borderColor: "primary.main",
+				borderRadius: "0 6px 6px 0",
 				color: "text.secondary",
+				backgroundColor: (theme) => alpha(theme.palette.text.primary, 0.12),
+				// A nested quote inherits the already tinted surface above it, so it
+				// adds no second tint and keeps only the marker bar.
+				"& blockquote": { backgroundColor: "transparent" },
 			}}
 		>
 			{children}
