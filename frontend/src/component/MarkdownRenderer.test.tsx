@@ -34,6 +34,14 @@ describe("MarkDownRenderer video embeds", () => {
 		expect(html).toContain('href="https://youtu.be/dQw4w9WgXcQ"');
 	});
 
+	it("renders a quoted reply as a blockquote", () => {
+		const html = render("> **dreamki** wrote ([#246](/forums/thread/105#246)):\n>\n> quoted text");
+
+		expect(html).toContain("<blockquote");
+		expect(html).toContain('href="/forums/thread/105#246"');
+		expect(html).toContain("quoted text");
+	});
+
 	it("leaves non video links and images alone", () => {
 		const html = render("https://example.com/page\n\n![shot](https://example.com/a.png)");
 

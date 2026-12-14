@@ -8,6 +8,9 @@ The **Forums** (`/forums`) are a lightweight community forum, enabled via
 - Players with the `forum_edit` permission can create and edit categories and threads, and
   moderate posts (delete, etc.).
 - Signed-in players can browse, read and reply where their permissions allow.
+- To reply to a specific post, use the **quote** button on that post: it inserts the quoted
+  message as a blockquote in the reply editor, with a link back to the original, and scrolls
+  the editor into view. Very long posts are trimmed in the quote.
 - Posts are written in Markdown: images render inline, and a video link on its own line
   becomes a player. YouTube (including `youtu.be` and Shorts) and Vimeo links are
   embedded, as are direct `.mp4`, `.webm` and `.mov` links and video files uploaded to your

@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { MuiMarkdown, type Options } from "mui-markdown";
-import { type JSX, useMemo } from "react";
+import { type JSX, type ReactNode, useMemo } from "react";
 import { ImageBox } from "./ImageBox.tsx";
 import RouterLink from "./RouterLink.tsx";
 import { parseVideoUrl, VideoEmbed } from "./VideoEmbed.tsx";
@@ -57,6 +57,26 @@ const MDLink = ({ children, href, title }: MDLnkProps) => {
 	);
 };
 
+// mui-markdown leaves blockquotes unstyled, so a quoted reply reads as plain
+// text. A rule and a muted colour make the quoted region obvious.
+const MDBlockquote = ({ children }: { children?: ReactNode }) => {
+	return (
+		<Box
+			component={"blockquote"}
+			sx={{
+				margin: 0,
+				marginY: 1.5,
+				paddingLeft: 2,
+				borderLeft: "3px solid",
+				borderColor: "divider",
+				color: "text.secondary",
+			}}
+		>
+			{children}
+		</Box>
+	);
+};
+
 const mdRenderOpts: Options = {
 	// Stored wiki content contains inline HTML (e.g. <b>, <u>, <br />) which
 	// must be rendered, not shown as literal text. Wiki editing requires
@@ -73,6 +93,9 @@ const mdRenderOpts: Options = {
 		},
 		img: {
 			component: MDImg,
+		},
+		blockquote: {
+			component: MDBlockquote,
 		},
 		h1: {
 			props: {
