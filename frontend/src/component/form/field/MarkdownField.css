@@ -100,6 +100,24 @@
 .mdxeditor-root-contenteditable-light {
 	background-color: #dabdab;
 }
+
+/* Quoted text in the editor is markdown material the user did not write, so it
+ * gets its own surface instead of blending into the reply being composed.
+ * currentColor keeps the tint readable on both the beige and brown backgrounds. */
+.md-content-editable blockquote {
+	background-color: color-mix(in srgb, currentColor 20%, transparent);
+	/* mdxeditor's own rule resolves to no border because its --baseBorder theme
+	 * variable is not defined at this scope, so set the full rule here. */
+	border-inline-start: 3px solid;
+	border-radius: 0 6px 6px 0;
+	padding-block: 0.35rem;
+	padding-inline-end: 0.6rem;
+}
+
+/* Nested quotes keep stacking, just with a lighter tint than their parent. */
+.md-content-editable blockquote blockquote {
+	background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
 .mdxeditor-popup-container {
 	z-index: 1600;
 }
