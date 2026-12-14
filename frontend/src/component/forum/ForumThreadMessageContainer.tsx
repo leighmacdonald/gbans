@@ -1,6 +1,7 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { useMutation } from "@connectrpc/connect-query";
 import type { MDXEditorMethods } from "@mdxeditor/editor";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import EditIcon from "@mui/icons-material/Edit";
 import FormatQuoteIcon from "@mui/icons-material/FormatQuote";
@@ -14,7 +15,6 @@ import Stack from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { isAfter } from "date-fns/fp";
 import { useMemo, useRef, useState } from "react";
 import { z } from "zod/v4";
 import { useAppForm } from "../../contexts/formContext.tsx";
@@ -24,7 +24,7 @@ import type { Message } from "../../rpc/forum/v1/forum_pb.ts";
 import { threadReplyEdit } from "../../rpc/forum/v1/forum-ForumService_connectquery.ts";
 import { Permission } from "../../rpc/roles/v1/roles_pb.ts";
 import { avatarHashToURL } from "../../util/strings.ts";
-import { renderTimestamp } from "../../util/time.ts";
+import { renderTimeDistance, renderTimestamp } from "../../util/time.ts";
 import { MarkDownRenderer } from "../MarkdownRenderer.tsx";
 import RouterLink from "../RouterLink.tsx";
 import { ForumAvatar } from "./ForumAvatar.tsx";
@@ -68,6 +68,16 @@ export const ThreadMessageContainer = ({
 		onError: sendError,
 	});
 
+	// A message counts as edited only when it was saved again after posting.
+	// Compared explicitly: date-fns/fp's isAfter takes its arguments reversed.
+	const edited = useMemo(() => {
+		if (!message.createdOn || !message.updatedOn) {
+			return false;
+		}
+
+		return timestampDate(message.updatedOn).getTime() > timestampDate(message.createdOn).getTime();
+	}, [message.createdOn, message.updatedOn]);
+
 	const form = useAppForm({
 		onSubmit: async ({ value }) => {
 			mutation.mutate({
@@ -106,6 +116,26 @@ export const ThreadMessageContainer = ({
 							to={`/profile/${message.sourceId}`}
 							align={"center"}
 						/>
+
+						<Stack spacing={0.25} sx={{ alignItems: "center", marginTop: 1 }}>
+							<Tooltip title={renderTimestamp(message.createdOn)}>
+								<Stack
+									direction={"row"}
+									spacing={0.5}
+									sx={{ alignItems: "center", color: "text.secondary" }}
+								>
+									<AccessTimeIcon sx={{ fontSize: 14 }} />
+									<Typography variant={"caption"} noWrap>
+										{message.createdOn ? renderTimeDistance(timestampDate(message.createdOn)) : ""}
+									</Typography>
+								</Stack>
+							</Tooltip>
+							{edited && message.updatedOn && (
+								<Typography variant={"caption"} color={"text.secondary"} noWrap>
+									{`Edited ${renderTimeDistance(timestampDate(message.updatedOn))}`}
+								</Typography>
+							)}
+						</Stack>
 					</Stack>
 				</Grid>
 				<Grid size={{ xs: 10 }}>
@@ -147,26 +177,12 @@ export const ThreadMessageContainer = ({
 					) : (
 						<Box>
 							<Grid container direction="row">
-								<Grid size={{ xs: 6 }}>
-									<Stack direction={"row"}>
-										<Typography variant={"body2"}>{renderTimestamp(message.createdOn)}</Typography>
-										{message.updatedOn &&
-											message.createdOn &&
-											isAfter(
-												timestampDate(message.createdOn),
-												timestampDate(message.updatedOn),
-											) && (
-												<Typography variant={"body2"}>
-													{`Edited: ${renderTimestamp(message.updatedOn)}`}
-												</Typography>
-											)}
-									</Stack>
-								</Grid>
-								<Grid size={{ xs: 6 }}>
+								<Grid size={{ xs: 12 }}>
 									<Stack
 										direction="row"
 										sx={{
 											justifyContent: "end",
+											alignItems: "center",
 										}}
 									>
 										<IconButton
