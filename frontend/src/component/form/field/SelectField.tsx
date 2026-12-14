@@ -22,11 +22,17 @@ export const SelectField = <TData,>(props: Props<TData>) => {
 	// (form.setFieldValue, e.g. filling the default stats bucket once it
 	// loads) never re-render the select and the dropdown stays blank.
 	const value = useSelector(field.store, (state) => state.value);
+	const labelId = `select-label-${props.name}`;
 
 	return (
 		<FormControl fullWidth error={errors.length > 0}>
-			<InputLabel id={`select-label-${props.name}`}>{props.label}</InputLabel>
+			{/* The outline only notches around the label when the select is told which
+			    label belongs to it, otherwise the label is drawn through the border
+			    and reads as cut off. */}
+			<InputLabel id={labelId}>{props.label}</InputLabel>
 			<Select
+				labelId={labelId}
+				label={props.label}
 				disabled={props.disabled}
 				color={field.state.meta.isValid ? "success" : props.color}
 				onClick={props.onClick}
