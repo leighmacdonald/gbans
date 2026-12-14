@@ -10,9 +10,11 @@ import { renderHelpText } from "./renderHelpText.ts";
 
 type Props = {
 	label: string; // Make it required
+	/** Replaces the generated range hint. */
+	helperText?: string;
 } & BaseNumberField.Root.Props;
 
-export const NumberField = ({ label, id: idProp, min, max }: Props) => {
+export const NumberField = ({ label, id: idProp, min, max, helperText }: Props) => {
 	const field = useFieldContext<number>();
 	const errors = useSelector(field.store, (state) => state.meta.errors);
 
@@ -94,7 +96,9 @@ export const NumberField = ({ label, id: idProp, min, max }: Props) => {
 					/>
 				)}
 			/>
-			<FormHelperText sx={{ ml: 0, "&:empty": { mt: 0 } }}>{renderHelpText(errors, message)}</FormHelperText>
+			<FormHelperText sx={{ ml: 0, "&:empty": { mt: 0 } }}>
+				{renderHelpText(errors, helperText ?? message)}
+			</FormHelperText>
 		</BaseNumberField.Root>
 	);
 };

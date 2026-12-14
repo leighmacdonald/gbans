@@ -237,7 +237,7 @@ func TestBanService_Query(t *testing.T) {
 		client := harness.banClient(t, harness.newPlainUser(t))
 
 		_, err := client.Query(t.Context(), &v1.QueryRequest{TargetId: new(target.SteamID.Int64())})
-		requireCode(t, connect.CodeUnauthenticated, err)
+		requireCode(t, connect.CodePermissionDenied, err)
 	})
 }
 
@@ -416,7 +416,7 @@ func TestBanService_Create(t *testing.T) {
 			TargetId: new(targetSID.Int64()),
 			Reason:   new(v1.BanReason_BAN_REASON_SPAM),
 		})
-		requireCode(t, connect.CodeUnauthenticated, err)
+		requireCode(t, connect.CodePermissionDenied, err)
 	})
 }
 
@@ -479,7 +479,7 @@ func TestBanService_Update(t *testing.T) {
 		client := h.banClient(t, h.newPlainUser(t))
 
 		_, err := client.Update(t.Context(), &v1.UpdateRequest{BanId: &created.BanID})
-		requireCode(t, connect.CodeUnauthenticated, err)
+		requireCode(t, connect.CodePermissionDenied, err)
 	})
 }
 
@@ -521,7 +521,7 @@ func TestBanService_Delete(t *testing.T) {
 		client := h.banClient(t, h.newPlainUser(t))
 
 		_, err := client.Delete(t.Context(), &v1.DeleteRequest{BanId: &created.BanID})
-		requireCode(t, connect.CodeUnauthenticated, err)
+		requireCode(t, connect.CodePermissionDenied, err)
 	})
 }
 
@@ -728,7 +728,7 @@ func TestAppealService_Appeals(t *testing.T) {
 		client := h.appealClient(t, h.newPlainUser(t))
 
 		_, err := client.Appeals(t.Context(), &v1.AppealsRequest{})
-		requireCode(t, connect.CodeUnauthenticated, err)
+		requireCode(t, connect.CodePermissionDenied, err)
 	})
 }
 
@@ -995,7 +995,7 @@ func TestReportService_Report(t *testing.T) {
 		client := h.reportClient(t, author)
 
 		_, err := client.Report(t.Context(), &v1.ReportRequest{ReportId: &report.ReportID})
-		requireCode(t, connect.CodeUnauthenticated, err)
+		requireCode(t, connect.CodePermissionDenied, err)
 	})
 
 	t.Run("report admin can read", func(t *testing.T) {
@@ -1152,7 +1152,7 @@ func TestReportService_Reports(t *testing.T) {
 		client := h.reportClient(t, reader)
 
 		_, err := client.Reports(t.Context(), &emptypb.Empty{})
-		requireCode(t, connect.CodeUnauthenticated, err)
+		requireCode(t, connect.CodePermissionDenied, err)
 	})
 
 	t.Run("anonymous is denied", func(t *testing.T) {
@@ -1220,7 +1220,7 @@ func TestReportService_ReportMessages(t *testing.T) {
 		client := h.reportClient(t, noReadAuthor)
 
 		_, err := client.ReportMessages(t.Context(), &v1.ReportMessagesRequest{ReportId: &reportByNoRead.ReportID})
-		requireCode(t, connect.CodeUnauthenticated, err)
+		requireCode(t, connect.CodePermissionDenied, err)
 	})
 
 	t.Run("author with report read can read own messages", func(t *testing.T) {

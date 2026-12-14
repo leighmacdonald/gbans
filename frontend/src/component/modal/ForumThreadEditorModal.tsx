@@ -1,5 +1,7 @@
 import { createConnectQueryKey, useMutation, useTransport } from "@connectrpc/connect-query";
 import NiceModal, { muiDialogV5, useModal } from "@ebay/nice-modal-react";
+import CloseIcon from "@mui/icons-material/Close";
+import Button from "@mui/material/Button";
 import ButtonGroup from "@mui/material/ButtonGroup";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -31,6 +33,12 @@ export const ForumThreadEditorModal = NiceModal.create(({ thread }: { thread: Th
 			logErr(err);
 		},
 	});
+
+	// Resolve so the caller's `await show()` finishes when nothing is saved.
+	const close = useCallback(async () => {
+		modal.resolve(undefined);
+		await modal.hide();
+	}, [modal]);
 
 	const onDelete = useCallback(async () => {
 		try {
@@ -104,12 +112,21 @@ export const ForumThreadEditorModal = NiceModal.create(({ thread }: { thread: Th
 				<DialogTitle>{`Edit Thread #${thread.forumThreadId}`}</DialogTitle>
 
 				<DialogContent>
-					<Grid container spacing={2}>
+					{/* MUI drops the content's top padding when a DialogTitle precedes
+					    it, which clipped the floating label of the first field. */}
+					<Grid container spacing={3} sx={{ marginTop: 1 }}>
 						<Grid size={{ xs: 12 }}>
 							<form.AppField
 								name={"title"}
 								children={(field) => {
-									return <field.TextField label={"Title"} />;
+									return (
+										<field.TextField
+											label={"Title"}
+											helperText={
+												"Shown at the top of the thread and in the forum's thread list (2-256 characters)."
+											}
+										/>
+									);
 								}}
 							/>
 						</Grid>
@@ -117,7 +134,14 @@ export const ForumThreadEditorModal = NiceModal.create(({ thread }: { thread: Th
 							<form.AppField
 								name={"sticky"}
 								children={(field) => {
-									return <field.CheckboxField label={"Stickied"} />;
+									return (
+										<field.CheckboxField
+											label={"Stickied"}
+											helperText={
+												"Pins the thread to the top of the forum, above the regular threads."
+											}
+										/>
+									);
 								}}
 							/>
 						</Grid>
@@ -125,7 +149,14 @@ export const ForumThreadEditorModal = NiceModal.create(({ thread }: { thread: Th
 							<form.AppField
 								name={"locked"}
 								children={(field) => {
-									return <field.CheckboxField label={"Locked"} />;
+									return (
+										<field.CheckboxField
+											label={"Locked"}
+											helperText={
+												"Stops new replies. Forum editors can still post in a locked thread."
+											}
+										/>
+									);
 								}}
 							/>
 						</Grid>
@@ -137,6 +168,14 @@ export const ForumThreadEditorModal = NiceModal.create(({ thread }: { thread: Th
 						<Grid size={{ xs: 12 }}>
 							<form.AppForm>
 								<ButtonGroup>
+									<Button
+										key={"close-button"}
+										color={"error"}
+										startIcon={<CloseIcon />}
+										onClick={close}
+									>
+										Close
+									</Button>
 									<form.ClearButton onClick={onDelete} />
 									<form.ResetButton />
 									<form.SubmitButton />

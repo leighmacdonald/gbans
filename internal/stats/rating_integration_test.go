@@ -366,11 +366,11 @@ func TestPlayerRatings(t *testing.T) { //nolint:tparallel // subtests share one 
 		_, errAnonymous := anonymousClient().PlayerRating(ctx, request)
 		require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(errAnonymous))
 
-		// The auth middleware intentionally reports a missing permission the
-		// same way as a missing token.
+		// A missing permission is reported as permission denied, separately from
+		// a missing token.
 		deniedMiddleware, deniedClient := newRatingRPC(t, testFixture, nil)
 		_, errDenied := deniedClient(ratingAuthOptions(t, deniedMiddleware, requester)...).PlayerRating(ctx, request)
-		require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(errDenied))
+		require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(errDenied))
 
 		middleware, clientFor := newRatingRPC(t, testFixture, []rolesv1.Permission{rolesv1.Permission_PERMISSION_STATS_READ})
 		client := clientFor(ratingAuthOptions(t, middleware, requester)...)

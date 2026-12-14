@@ -8,7 +8,7 @@ describe("tileServer", () => {
 		expect(tiles.url).toContain("World_Light_Gray_Base");
 		expect(tiles.url).toContain("{z}/{y}/{x}");
 		expect(tiles.attribution).toContain("Esri");
-		expect(tiles.attribution).toContain("OpenStreetMap");
+		expect(tiles.attribution).not.toContain("OpenStreetMap");
 	});
 
 	it("uses Esri's dark canvas in dark mode", () => {

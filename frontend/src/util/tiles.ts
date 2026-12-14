@@ -1,7 +1,6 @@
 export type TileMode = "dark" | "light";
 
-const esriAttribution =
-	'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const esriAttribution = 'Tiles &copy; <a href="https://www.esri.com/">Esri</a>';
 
 // Both modes use the same Esri canvas family so they line up with each other. The
 // CARTO dark basemap that used to be here now answers every request with an

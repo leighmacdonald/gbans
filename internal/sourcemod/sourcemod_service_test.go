@@ -249,12 +249,12 @@ func TestSourcemodServiceAuth(t *testing.T) {
 	sid := steamid.RandSID64()
 	person := fixture.CreateTestPerson(ctx, sid)
 
-	// The middleware maps a permission denial to an unauthenticated error.
+	// A signed-in caller without the permission is rejected outright.
 	_, err = harness.webClient(t, person).DeleteImmunity(ctx, &sourcemodv1.DeleteImmunityRequest{ImmunityId: &missingImmunityID})
-	requireCode(t, connect.CodeUnauthenticated, err)
+	requireCode(t, connect.CodePermissionDenied, err)
 
 	_, err = harness.webClient(t, person).Groups(ctx, &emptypb.Empty{})
-	requireCode(t, connect.CodeUnauthenticated, err)
+	requireCode(t, connect.CodePermissionDenied, err)
 
 	harness.grantRole(t, sid, "PERMISSION_GAMEADMIN_READ")
 
@@ -267,10 +267,10 @@ func TestSourcemodServiceAuth(t *testing.T) {
 
 	// Read permission alone must not allow write operations.
 	_, err = harness.webClient(t, person).DeleteImmunity(ctx, &sourcemodv1.DeleteImmunityRequest{ImmunityId: &missingImmunityID})
-	requireCode(t, connect.CodeUnauthenticated, err)
+	requireCode(t, connect.CodePermissionDenied, err)
 
 	_, err = harness.webClient(t, person).CreateGroup(ctx, &sourcemodv1.CreateGroupRequest{Name: new("svc-auth")})
-	requireCode(t, connect.CodeUnauthenticated, err)
+	requireCode(t, connect.CodePermissionDenied, err)
 
 	harness.grantRole(t, sid, "PERMISSION_GAMEADMIN_WRITE")
 

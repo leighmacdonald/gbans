@@ -380,7 +380,7 @@ func TestServersServiceExecCommand(t *testing.T) {
 
 		var connectErr *connect.Error
 		require.ErrorAs(t, errExec, &connectErr)
-		require.Equal(t, connect.CodeUnauthenticated, connectErr.Code())
+		require.Equal(t, connect.CodePermissionDenied, connectErr.Code())
 	})
 }
 
@@ -425,7 +425,7 @@ func TestServersServiceSTVServers(t *testing.T) {
 		_, errSTV := client.STVServers(t.Context(), &emptypb.Empty{})
 		var connectErr *connect.Error
 		require.ErrorAs(t, errSTV, &connectErr)
-		require.Equal(t, connect.CodeUnauthenticated, connectErr.Code())
+		require.Equal(t, connect.CodePermissionDenied, connectErr.Code())
 	})
 
 	t.Run("dns only servers are omitted", func(t *testing.T) {
@@ -492,6 +492,6 @@ func TestServersServiceClearLogs(t *testing.T) {
 
 		var connectErr *connect.Error
 		require.ErrorAs(t, errClear, &connectErr)
-		require.Equal(t, connect.CodeUnauthenticated, connectErr.Code())
+		require.Equal(t, connect.CodePermissionDenied, connectErr.Code())
 	})
 }

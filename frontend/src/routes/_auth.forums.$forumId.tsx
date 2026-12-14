@@ -27,8 +27,8 @@ import { VCenterBox } from "../component/VCenterBox.tsx";
 import { AppError } from "../error.tsx";
 import { useAuth } from "../hooks/useAuth.ts";
 import { useUserFlashCtx } from "../hooks/useUserFlashCtx.ts";
-import { ForumService, type Thread, type ThreadWithSource } from "../rpc/forum/v1/forum_pb.ts";
-import { forum, threads } from "../rpc/forum/v1/forum-ForumService_connectquery.ts";
+import { type Forum, ForumService, type Thread, type ThreadWithSource } from "../rpc/forum/v1/forum_pb.ts";
+import { forum, overview, threads } from "../rpc/forum/v1/forum-ForumService_connectquery.ts";
 import { Permission } from "../rpc/roles/v1/roles_pb.ts";
 import { logErr } from "../util/errors.ts";
 import { useScrollOnPageChange } from "../util/history.ts";
@@ -75,6 +75,8 @@ function ForumPage() {
 	const { forumId } = Route.useParams();
 	const { data: forumData, isLoading: isLoadingForum } = useQuery(forum, { forumId: Number(forumId) });
 	const { data: threadsData, isLoading: isLoadingThreads } = useQuery(threads, { forumId: Number(forumId) });
+	// Only needed to populate the category list of the forum editor.
+	const { data: overviewData } = useQuery(overview);
 	const modalCreate = useModal(ForumThreadCreatorModal);
 	const { isAuthenticated, hasPermission } = useAuth();
 	const { sendFlash } = useUserFlashCtx();
@@ -103,7 +105,11 @@ function ForumPage() {
 
 	const onNewThread = useCallback(async () => {
 		try {
-			const thread = (await modalCreate.show({ forum: forumData?.forum })) as Thread;
+			// Cancelling resolves undefined, so there is nothing to open.
+			const thread = (await modalCreate.show({ forum: forumData?.forum })) as Thread | undefined;
+			if (!thread) {
+				return;
+			}
 			// The overview rows show the newest post, which is this thread's opening post.
 			await queryClient.invalidateQueries({
 				queryKey: createConnectQueryKey({
@@ -122,14 +128,35 @@ function ForumPage() {
 
 	const onEditForum = useCallback(async () => {
 		try {
-			await NiceModal.show(ForumForumEditorModal, {
+			const edited = (await NiceModal.show(ForumForumEditorModal, {
 				forum: forumData?.forum,
+				categories: overviewData?.categories ?? [],
+			})) as Forum | undefined;
+			if (!edited) {
+				return;
+			}
+
+			await queryClient.invalidateQueries({
+				queryKey: createConnectQueryKey({
+					schema: ForumService.method.forum,
+					cardinality: "finite",
+					transport,
+					input: { forumId: Number(forumId) },
+				}),
 			});
-			// queryClient.setQueryData(forumQueryKey(forum_id), editedForum);
+			await queryClient.invalidateQueries({
+				queryKey: createConnectQueryKey({
+					schema: ForumService.method.overview,
+					cardinality: "finite",
+					transport,
+					input: {},
+				}),
+			});
+			sendFlash("success", "Updated forum successfully");
 		} catch (e) {
 			logErr(e);
 		}
-	}, [forumData?.forum]);
+	}, [forumData?.forum, overviewData?.categories, queryClient, transport, forumId, sendFlash]);
 
 	const headerButtons = useMemo(() => {
 		const buttons = [];

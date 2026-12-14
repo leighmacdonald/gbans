@@ -1,5 +1,7 @@
 import { useMutation } from "@connectrpc/connect-query";
 import NiceModal, { muiDialogV5, useModal } from "@ebay/nice-modal-react";
+import CloseIcon from "@mui/icons-material/Close";
+import Button from "@mui/material/Button";
 import ButtonGroup from "@mui/material/ButtonGroup";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -29,28 +31,6 @@ export const ForumThreadCreatorModal = NiceModal.create(({ forum }: { forum: For
 	const fullScreen = useMediaQuery(theme.breakpoints.down("md"));
 	const { hasPermission } = useAuth();
 
-	const onClose = useCallback(
-		async (_: unknown, reason: "escapeKeyDown" | "backdropClick") => {
-			if (reason === "backdropClick") {
-				try {
-					const confirmed = await confirmModal.show({
-						title: "Cancel thread creation?",
-						children: "All progress will be lost",
-					});
-					if (confirmed) {
-						await confirmModal.hide();
-						await threadModal.hide();
-					} else {
-						await confirmModal.hide();
-					}
-				} catch (e) {
-					logErr(e);
-				}
-			}
-		},
-		[confirmModal, threadModal],
-	);
-
 	const mutation = useMutation(threadCreate, {
 		onSuccess: async (editedThread) => {
 			modal.resolve(editedThread.thread);
@@ -73,6 +53,37 @@ export const ForumThreadCreatorModal = NiceModal.create(({ forum }: { forum: For
 		},
 	});
 
+	// Closing resolves with undefined so the caller's `await show()` finishes
+	// instead of hanging on a modal that will never submit.
+	const closeModal = useCallback(async () => {
+		modal.resolve(undefined);
+		await threadModal.hide();
+	}, [modal, threadModal]);
+
+	const requestClose = useCallback(async () => {
+		try {
+			if (form.state.isDirty) {
+				const confirmed = await confirmModal.show({
+					title: "Cancel thread creation?",
+					children: "All progress will be lost",
+				});
+				if (!confirmed) {
+					return;
+				}
+			}
+
+			await closeModal();
+		} catch (e) {
+			logErr(e);
+		}
+	}, [confirmModal, closeModal, form]);
+
+	// MUI only raises this for Escape and backdrop clicks; both are close
+	// requests, and ignoring Escape left the dialog with no way out.
+	const onClose = useCallback(() => {
+		void requestClose();
+	}, [requestClose]);
+
 	return (
 		<Dialog
 			{...muiDialogV5(threadModal)}
@@ -91,7 +102,9 @@ export const ForumThreadCreatorModal = NiceModal.create(({ forum }: { forum: For
 			>
 				<DialogTitle>Create New Thread</DialogTitle>
 				<DialogContent>
-					<Grid container spacing={2}>
+					{/* MUI drops the content's top padding when a DialogTitle precedes
+					    it, which clipped the floating label of the first field. */}
+					<Grid container spacing={2} sx={{ marginTop: 1.5 }}>
 						<Grid size={{ xs: 12 }}>
 							<form.AppField
 								validators={{
@@ -147,6 +160,14 @@ export const ForumThreadCreatorModal = NiceModal.create(({ forum }: { forum: For
 						<Grid size={{ xs: 12 }}>
 							<form.AppForm>
 								<ButtonGroup>
+									<Button
+										key={"close-button"}
+										color={"error"}
+										startIcon={<CloseIcon />}
+										onClick={requestClose}
+									>
+										Close
+									</Button>
 									<form.ResetButton />
 									<form.SubmitButton />
 								</ButtonGroup>
