@@ -1,5 +1,6 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { useMutation } from "@connectrpc/connect-query";
+import type { MDXEditorMethods } from "@mdxeditor/editor";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import EditIcon from "@mui/icons-material/Edit";
 import FormatQuoteIcon from "@mui/icons-material/FormatQuote";
@@ -14,7 +15,7 @@ import { useTheme } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { isAfter } from "date-fns/fp";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { z } from "zod/v4";
 import { useAppForm } from "../../contexts/formContext.tsx";
 import { useAuth } from "../../hooks/useAuth.ts";
@@ -24,7 +25,6 @@ import { threadReplyEdit } from "../../rpc/forum/v1/forum-ForumService_connectqu
 import { Permission } from "../../rpc/roles/v1/roles_pb.ts";
 import { avatarHashToURL } from "../../util/strings.ts";
 import { renderTimestamp } from "../../util/time.ts";
-import { mdEditorRef } from "../form/field/MarkdownField.tsx";
 import { MarkDownRenderer } from "../MarkdownRenderer.tsx";
 import RouterLink from "../RouterLink.tsx";
 import { ForumAvatar } from "./ForumAvatar.tsx";
@@ -46,6 +46,8 @@ export const ThreadMessageContainer = ({
 	assetURL: string;
 }) => {
 	const [edit, setEdit] = useState(false);
+	// This edit box must not share the reply editor's handle.
+	const editEditorRef = useRef<MDXEditorMethods | null>(null);
 	const { hasPermission, profile } = useAuth();
 	const { sendError } = useUserFlashCtx();
 	const theme = useTheme();
@@ -59,7 +61,7 @@ export const ThreadMessageContainer = ({
 			if (!data.message) {
 				return;
 			}
-			mdEditorRef.current?.setMarkdown("");
+			editEditorRef.current?.setMarkdown("");
 			setEdit(false);
 			await onSave(data.message);
 		},
@@ -126,7 +128,12 @@ export const ThreadMessageContainer = ({
 										onChange: z.string().min(4).max(50_000, "Maximum 50000 characters"),
 									}}
 									children={(field) => {
-										return <field.MarkdownField label={"Message (Markdown)"} />;
+										return (
+											<field.MarkdownField
+												label={"Message (Markdown)"}
+												editorRef={editEditorRef}
+											/>
+										);
 									}}
 								/>
 								<form.AppForm>

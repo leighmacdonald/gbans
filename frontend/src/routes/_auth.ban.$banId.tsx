@@ -17,15 +17,16 @@ import { z } from "zod/v4";
 import { AppealMessageView } from "../component/AppealMessageView.tsx";
 import { BanModPanel } from "../component/BanModPanel.tsx";
 import { ContainerWithHeader } from "../component/ContainerWithHeader.tsx";
-import { MarkdownField, mdEditorRef } from "../component/form/field/MarkdownField.tsx";
+import { MarkdownField } from "../component/form/field/MarkdownField.tsx";
 import { MarkDownRenderer } from "../component/MarkdownRenderer.tsx";
 import { ProfileInfoBox } from "../component/ProfileInfoBox.tsx";
 import { SourceBansList } from "../component/SourceBansList.tsx";
 import { SteamIDList } from "../component/SteamIDList.tsx";
 import { useAppForm } from "../contexts/formContext.tsx";
 import { useAuth } from "../hooks/useAuth.ts";
+import { useQuoteReply } from "../hooks/useQuoteReply.ts";
 import { useUserFlashCtx } from "../hooks/useUserFlashCtx.ts";
-import { AppealService } from "../rpc/ban/v1/appeal_pb.ts";
+import { type AppealMessage, AppealService } from "../rpc/ban/v1/appeal_pb.ts";
 import { deleteAppealMessage, messages, reply } from "../rpc/ban/v1/appeal-AppealService_connectquery.ts";
 import { AppealState, BanReason, BanType } from "../rpc/ban/v1/ban_pb.ts";
 import { get } from "../rpc/ban/v1/ban-BanService_connectquery.ts";
@@ -83,6 +84,17 @@ function BanPage() {
 		);
 	}, [banData?.ban, hasPermission, profile.steamId]);
 
+	const {
+		editorRef: replyEditorRef,
+		boxRef: replyBoxRef,
+		onQuote,
+	} = useQuoteReply((message: AppealMessage) => ({
+		author: message.personaName,
+		bodyMd: message.messageMd,
+		reference: `#${message.banMessageId}`,
+		url: `/ban/${message.banId}#msg-${message.banMessageId}`,
+	}));
+
 	const onDelete = useCallback(
 		async (banMessageId: string) => {
 			return await deleteMessageMutation.mutateAsync({ banMessageId });
@@ -101,7 +113,7 @@ function BanPage() {
 				messages: [...banMessages.messages, newMessage],
 			});
 			sendFlash("success", "Created a message successfully");
-			mdEditorRef.current?.setMarkdown("");
+			replyEditorRef.current?.setMarkdown("");
 			form.reset();
 		},
 		onError: sendError,
@@ -154,13 +166,14 @@ function BanPage() {
 					{(banMessages?.messages ?? []).map((m) => (
 						<AppealMessageView
 							onDelete={onDelete}
+							onQuote={canPost ? onQuote : undefined}
 							message={m}
 							key={`ban-appeal-msg-${m.banMessageId}`}
 							assetURL={appInfo.assetUrl}
 						/>
 					))}
 					{canPost && (
-						<Paper elevation={1}>
+						<Paper elevation={1} ref={replyBoxRef} id={"appeal-reply-editor"}>
 							<form
 								onSubmit={async (e) => {
 									e.preventDefault();
@@ -186,6 +199,7 @@ function BanPage() {
 													<MarkdownField
 														{...props}
 														value={props.state.value}
+														editorRef={replyEditorRef}
 														label={"Message"}
 													/>
 												);

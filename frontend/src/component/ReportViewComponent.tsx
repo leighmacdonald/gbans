@@ -23,13 +23,13 @@ import { type JSX, type SyntheticEvent, useState } from "react";
 import { z } from "zod/v4";
 import { useAppForm } from "../contexts/formContext.tsx";
 import { useAuth } from "../hooks/useAuth.ts";
+import { useQuoteReply } from "../hooks/useQuoteReply.ts";
 import { useUserFlashCtx } from "../hooks/useUserFlashCtx.ts";
-import { ReportService, type ReportWithAuthor } from "../rpc/ban/v1/report_pb.ts";
+import { type ReportMessage, ReportService, type ReportWithAuthor } from "../rpc/ban/v1/report_pb.ts";
 import { reportMessageCreate, reportMessages } from "../rpc/ban/v1/report-ReportService_connectquery.ts";
 import { Permission } from "../rpc/roles/v1/roles_pb.ts";
 import { ContainerWithHeader } from "./ContainerWithHeader";
 import { ContainerWithHeaderAndButtons } from "./ContainerWithHeaderAndButtons.tsx";
-import { mdEditorRef } from "./form/field/MarkdownField.tsx";
 import { LoadingPlaceholder } from "./LoadingPlaceholder.tsx";
 import { MarkDownRenderer } from "./MarkdownRenderer";
 import { PlayerMessageContext } from "./PlayerMessageContext";
@@ -65,6 +65,17 @@ export const ReportViewComponent = ({
 		setValue(newValue);
 	};
 
+	const {
+		editorRef: replyEditorRef,
+		boxRef: replyBoxRef,
+		onQuote,
+	} = useQuoteReply((message: ReportMessage) => ({
+		author: message.personaName,
+		bodyMd: message.messageMd,
+		reference: `#${message.reportMessageId}`,
+		url: `/report/${message.reportId}#msg-${message.reportMessageId}`,
+	}));
+
 	const createMessageMutation = useMutation(reportMessageCreate, {
 		onSuccess: (message) => {
 			if (!message.reportMessage || !messageData) {
@@ -82,7 +93,7 @@ export const ReportViewComponent = ({
 					messages: [...messageData.messages, message.reportMessage],
 				},
 			);
-			mdEditorRef.current?.setMarkdown("");
+			replyEditorRef.current?.setMarkdown("");
 			form.reset();
 		},
 		onError: sendError,
@@ -207,9 +218,10 @@ export const ReportViewComponent = ({
 									message={m}
 									key={`report-msg-${m.reportMessageId}`}
 									assetURL={assetURL}
+									onQuote={onQuote}
 								/>
 							))}
-						<Paper elevation={1}>
+						<Paper elevation={1} ref={replyBoxRef} id={"report-reply-editor"}>
 							<Box sx={{ padding: 2 }}>
 								<form
 									onSubmit={async (e) => {
@@ -226,7 +238,12 @@ export const ReportViewComponent = ({
 													onChange: z.string().min(2).max(50_000, "Maximum 50000 characters"),
 												}}
 												children={(field) => {
-													return <field.MarkdownField label={"Message"} />;
+													return (
+														<field.MarkdownField
+															label={"Message"}
+															editorRef={replyEditorRef}
+														/>
+													);
 												}}
 											/>
 										</Grid>

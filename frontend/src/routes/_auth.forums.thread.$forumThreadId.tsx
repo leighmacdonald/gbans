@@ -1,6 +1,5 @@
 import { createConnectQueryKey, useMutation, useQuery, useTransport } from "@connectrpc/connect-query";
 import NiceModal, { useModal } from "@ebay/nice-modal-react";
-import type { MDXEditorMethods } from "@mdxeditor/editor";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import ConstructionIcon from "@mui/icons-material/Construction";
 import LockIcon from "@mui/icons-material/Lock";
@@ -15,14 +14,12 @@ import { useTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import { z } from "zod/v4";
 import { ContainerWithHeaderAndButtons } from "../component/ContainerWithHeaderAndButtons.tsx";
-import { mdEditorRef } from "../component/form/field/MarkdownField.tsx";
 import { ThreadMessageContainer } from "../component/forum/ForumThreadMessageContainer.tsx";
 import { type ForumSearch, forumPagingSearch, forumSearchSchema } from "../component/forum/forumSearch.ts";
 import { PaginatorLocal } from "../component/forum/PaginatorLocal.tsx";
-import { buildQuoteBlock } from "../component/forum/quote.ts";
 import { LoadingPlaceholder } from "../component/LoadingPlaceholder.tsx";
 import { ConfirmationModal } from "../component/modal/ConfirmationModal.tsx";
 import { ForumThreadEditorModal } from "../component/modal/ForumThreadEditorModal.tsx";
@@ -30,6 +27,7 @@ import RouterLink from "../component/RouterLink.tsx";
 import { VCenterBox } from "../component/VCenterBox.tsx";
 import { useAppForm } from "../contexts/formContext.tsx";
 import { useAuth } from "../hooks/useAuth.ts";
+import { useQuoteReply } from "../hooks/useQuoteReply.ts";
 import { useUserFlashCtx } from "../hooks/useUserFlashCtx.ts";
 import { ForumService, type Message, type Thread } from "../rpc/forum/v1/forum_pb.ts";
 import {
@@ -86,27 +84,19 @@ function ForumThreadPage() {
 		[routeNavigate],
 	);
 
-	// The reply editor keeps its own handle: the per-message edit editors share
-	// `mdEditorRef`, and a quote must never be inserted into one of those.
-	const replyEditorRef = useRef<MDXEditorMethods | null>(null);
-	const replyBoxRef = useRef<HTMLDivElement | null>(null);
-
 	const canReply =
 		isAuthenticated() && hasPermission(Permission.FORUM_WRITE) && !!threadData?.thread && !threadData.thread.locked;
 
-	const onQuote = useCallback((message: Message) => {
-		replyEditorRef.current?.insertMarkdown(buildQuoteBlock(message));
-		// Focus without letting the browser scroll to the caret, so the container
-		// below decides where the view lands.
-		replyEditorRef.current?.focus(undefined, { preventScroll: true });
-		// The inserted quote grows the editor, so the scroll has to wait for the
-		// render that measures the taller page.
-		requestAnimationFrame(() => {
-			requestAnimationFrame(() => {
-				replyBoxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-			});
-		});
-	}, []);
+	const {
+		editorRef: replyEditorRef,
+		boxRef: replyBoxRef,
+		onQuote,
+	} = useQuoteReply((message: Message) => ({
+		author: message.personaName,
+		bodyMd: message.bodyMd,
+		reference: `#${message.forumMessageId}`,
+		url: `/forums/thread/${message.forumThreadId}#${message.forumMessageId}`,
+	}));
 
 	const onSave = async (_: Message) => {
 		refreshMessages();
@@ -220,7 +210,9 @@ function ForumThreadPage() {
 	const createMessageMutation = useMutation(threadReplyCreate, {
 		onSuccess: (message) => {
 			refreshMessages();
-			mdEditorRef.current?.setMarkdown("");
+			// The reply editor has its own handle; mdEditorRef may belong to an
+			// open edit box, which must keep its content.
+			replyEditorRef.current?.setMarkdown("");
 			form.reset();
 			sendFlash("success", `New message created (#${message.message?.forumMessageId})`);
 		},
@@ -294,7 +286,7 @@ function ForumThreadPage() {
 				</Paper>
 			);
 		}
-	}, [isAuthenticated, canReply, form]);
+	}, [isAuthenticated, canReply, form, replyBoxRef, replyEditorRef]);
 
 	const buttons = useMemo(() => {
 		if (hasPermission(Permission.FORUM_EDIT)) {

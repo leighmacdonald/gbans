@@ -26,9 +26,11 @@ interface AppealMessageViewProps {
 	message: AppealMessage;
 	assetURL: string;
 	onDelete: (reportMessageId: string) => void;
+	/** Absent when the viewer has no reply box to quote into. */
+	onQuote?: (message: AppealMessage) => void;
 }
 
-export const AppealMessageView = ({ message, onDelete, assetURL }: AppealMessageViewProps) => {
+export const AppealMessageView = ({ message, onDelete, onQuote, assetURL }: AppealMessageViewProps) => {
 	const theme = useTheme();
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const open = Boolean(anchorEl);
@@ -190,6 +192,15 @@ export const AppealMessageView = ({ message, onDelete, assetURL }: AppealMessage
 					transformOrigin={{ horizontal: "right", vertical: "top" }}
 					anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
 				>
+					{onQuote && (
+						<MenuItem
+							onClick={() => {
+								onQuote(message);
+							}}
+						>
+							Quote
+						</MenuItem>
+					)}
 					<MenuItem
 						onClick={() => {
 							setEditing(true);
