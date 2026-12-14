@@ -13,12 +13,18 @@ Players can report another player from **Report** (`/report`). A report captures
 Moderators triage reports from **Admin → Reports**, where they can act on them (for
 example issue a ban) or close them.
 
+Reports and ban appeals are threaded: everyone who can post replies on the same message
+list, and each message's menu has a **Quote** item. Quoting inserts the message as a
+blockquote in the reply box, with a link back to it, so a long thread stays easy to
+follow.
+
 ## Ban appeals
 
 A banned player can appeal their ban. The **Appeal** item (or the ban page
 `/ban/<id>`) shows the ban details alongside an appeal message thread. The player starts
 an appeal by replying on the thread; staff respond in the same thread and can change the
-ban's state.
+ban's state. The **Quote** item in a message's menu quotes it into the reply box, the same
+way [forum posts](forums.md) do.
 
 :::tip
 Appealing requires no moderator role: a banned player can open their own ban page, read

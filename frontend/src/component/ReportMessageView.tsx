@@ -1,5 +1,6 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { useMutation } from "@connectrpc/connect-query";
+import type { MDXEditorMethods } from "@mdxeditor/editor";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
@@ -14,22 +15,23 @@ import Paper from "@mui/material/Paper";
 import { useTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { formatDistance } from "date-fns";
-import { type MouseEvent, useState } from "react";
+import { type MouseEvent, useRef, useState } from "react";
 import { z } from "zod/v4";
 import { useAppForm } from "../contexts/formContext.tsx";
 import { useUserFlashCtx } from "../hooks/useUserFlashCtx.ts";
 import type { ReportMessage } from "../rpc/ban/v1/report_pb.ts";
 import { reportMessageDelete, reportMessageEdit } from "../rpc/ban/v1/report-ReportService_connectquery.ts";
 import { avatarHashToURL } from "../util/strings.ts";
-import { mdEditorRef } from "./form/field/MarkdownField.tsx";
 import { MarkDownRenderer } from "./MarkdownRenderer";
 
 export interface ReportMessageViewProps {
 	message: ReportMessage;
 	assetURL: string;
+	/** Absent when the viewer has no reply box to quote into. */
+	onQuote?: (message: ReportMessage) => void;
 }
 
-export const ReportMessageView = ({ message, assetURL }: ReportMessageViewProps) => {
+export const ReportMessageView = ({ message, assetURL, onQuote }: ReportMessageViewProps) => {
 	const theme = useTheme();
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const open = Boolean(anchorEl);
@@ -37,6 +39,8 @@ export const ReportMessageView = ({ message, assetURL }: ReportMessageViewProps)
 
 	const [editing, setEditing] = useState<boolean>(false);
 	const [deleted, setDeleted] = useState<boolean>(false);
+	// This edit box must not share the reply editor's handle.
+	const editEditorRef = useRef<MDXEditorMethods | null>(null);
 
 	const deleteMessageMutation = useMutation(reportMessageDelete, {
 		onSuccess: () => {
@@ -63,7 +67,7 @@ export const ReportMessageView = ({ message, assetURL }: ReportMessageViewProps)
 			// 		});
 			// 	},
 			// );
-			mdEditorRef.current?.setMarkdown("");
+			editEditorRef.current?.setMarkdown("");
 			setEditing(false);
 			sendFlash("success", "Edited message successfully");
 		},
@@ -111,7 +115,7 @@ export const ReportMessageView = ({ message, assetURL }: ReportMessageViewProps)
 									onChange: z.string().min(3).max(50_000, "Maximum 50000 characters"),
 								}}
 								children={(field) => {
-									return <field.MarkdownField label={"Message"} />;
+									return <field.MarkdownField label={"Message"} editorRef={editEditorRef} />;
 								}}
 							/>
 						</Grid>
@@ -132,7 +136,7 @@ export const ReportMessageView = ({ message, assetURL }: ReportMessageViewProps)
 			addSuffix: true,
 		});
 		return (
-			<Card elevation={1}>
+			<Card elevation={1} id={`msg-${message.reportMessageId}`}>
 				<CardHeader
 					sx={{
 						backgroundColor: theme.palette.background.paper,
@@ -209,6 +213,15 @@ export const ReportMessageView = ({ message, assetURL }: ReportMessageViewProps)
 					transformOrigin={{ horizontal: "right", vertical: "top" }}
 					anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
 				>
+					{onQuote && (
+						<MenuItem
+							onClick={() => {
+								onQuote(message);
+							}}
+						>
+							Quote
+						</MenuItem>
+					)}
 					<MenuItem
 						onClick={() => {
 							setEditing(true);
