@@ -1,6 +1,7 @@
 import PauseIcon from "@mui/icons-material/Pause";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import RefreshIcon from "@mui/icons-material/Refresh";
+import Box from "@mui/material/Box";
 import GlobalStyles from "@mui/material/GlobalStyles";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
@@ -73,13 +74,15 @@ export const BackgroundImageProvider = () => {
 		<>
 			{/* Anchored to the content wrapper's top edge so the buttons line up with the page
 			    content, and stacked vertically in the right gutter where nothing covers them. */}
-			<div
-				style={{
+			<Box
+				sx={{
 					position: "absolute",
 					top: 0,
 					left: "100%",
-					marginLeft: 2,
+					marginLeft: 0.25,
 					zIndex: 1100,
+					// The gutter beside the content only exists on wide screens.
+					display: { xs: "none", md: "block" },
 				}}
 			>
 				<Stack direction={"column"} spacing={0.5}>
@@ -113,7 +116,7 @@ export const BackgroundImageProvider = () => {
 						</IconButton>
 					</Tooltip>
 				</Stack>
-			</div>
+			</Box>
 			<GlobalStyles
 				styles={{
 					body: {

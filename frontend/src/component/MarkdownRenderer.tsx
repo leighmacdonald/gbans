@@ -4,6 +4,7 @@ import { MuiMarkdown, type Options } from "mui-markdown";
 import { type JSX, useMemo } from "react";
 import { ImageBox } from "./ImageBox.tsx";
 import RouterLink from "./RouterLink.tsx";
+import { parseVideoUrl, VideoEmbed } from "./VideoEmbed.tsx";
 
 const renderLinks = (bodyMd: string, assetUrl: string): string => {
 	return bodyMd
@@ -30,6 +31,14 @@ interface MDLnkProps {
 }
 
 const MDLink = ({ children, href, title }: MDLnkProps) => {
+	const label = (Array.isArray(children) ? children.join("") : String(children ?? "")).trim();
+	// Only bare URLs are embedded: a labelled markdown link stays a link so the
+	// author keeps control over what is inline in their message.
+	const video = label === (href ?? "").trim() ? parseVideoUrl(href) : null;
+	if (video) {
+		return <VideoEmbed source={video} title={title} />;
+	}
+
 	return (
 		<Typography
 			variant={"body1"}
@@ -107,6 +116,9 @@ export const MarkDownRenderer = ({
 				paddingRight: 2,
 				paddingBottom: 2,
 				maxWidth: "100%",
+				// Pasting a long url or embed snippet should wrap instead of
+				// widening the page on narrow screens.
+				overflowWrap: "anywhere",
 				minHeight: minHeight,
 			}}
 		>
