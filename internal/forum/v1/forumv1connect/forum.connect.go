@@ -42,6 +42,9 @@ const (
 	// ForumServiceRecentMessagesProcedure is the fully-qualified name of the ForumService's
 	// RecentMessages RPC.
 	ForumServiceRecentMessagesProcedure = "/forum.v1.ForumService/RecentMessages"
+	// ForumServiceUserRecentThreadsProcedure is the fully-qualified name of the ForumService's
+	// UserRecentThreads RPC.
+	ForumServiceUserRecentThreadsProcedure = "/forum.v1.ForumService/UserRecentThreads"
 	// ForumServiceThreadProcedure is the fully-qualified name of the ForumService's Thread RPC.
 	ForumServiceThreadProcedure = "/forum.v1.ForumService/Thread"
 	// ForumServiceThreadsProcedure is the fully-qualified name of the ForumService's Threads RPC.
@@ -88,6 +91,7 @@ type ForumServiceClient interface {
 	ActiveUsers(context.Context, *emptypb.Empty) (*v1.ActiveUsersResponse, error)
 	Overview(context.Context, *emptypb.Empty) (*v1.OverviewResponse, error)
 	RecentMessages(context.Context, *emptypb.Empty) (*v1.RecentMessagesResponse, error)
+	UserRecentThreads(context.Context, *v1.UserRecentThreadsRequest) (*v1.UserRecentThreadsResponse, error)
 	Thread(context.Context, *v1.ThreadRequest) (*v1.ThreadResponse, error)
 	Threads(context.Context, *v1.ThreadsRequest) (*v1.ThreadsResponse, error)
 	ThreadDelete(context.Context, *v1.ThreadDeleteRequest) (*emptypb.Empty, error)
@@ -132,6 +136,12 @@ func NewForumServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			httpClient,
 			baseURL+ForumServiceRecentMessagesProcedure,
 			connect.WithSchema(forumServiceMethods.ByName("RecentMessages")),
+			connect.WithClientOptions(opts...),
+		),
+		userRecentThreads: connect.NewClient[v1.UserRecentThreadsRequest, v1.UserRecentThreadsResponse](
+			httpClient,
+			baseURL+ForumServiceUserRecentThreadsProcedure,
+			connect.WithSchema(forumServiceMethods.ByName("UserRecentThreads")),
 			connect.WithClientOptions(opts...),
 		),
 		thread: connect.NewClient[v1.ThreadRequest, v1.ThreadResponse](
@@ -232,6 +242,7 @@ type forumServiceClient struct {
 	activeUsers         *connect.Client[emptypb.Empty, v1.ActiveUsersResponse]
 	overview            *connect.Client[emptypb.Empty, v1.OverviewResponse]
 	recentMessages      *connect.Client[emptypb.Empty, v1.RecentMessagesResponse]
+	userRecentThreads   *connect.Client[v1.UserRecentThreadsRequest, v1.UserRecentThreadsResponse]
 	thread              *connect.Client[v1.ThreadRequest, v1.ThreadResponse]
 	threads             *connect.Client[v1.ThreadsRequest, v1.ThreadsResponse]
 	threadDelete        *connect.Client[v1.ThreadDeleteRequest, emptypb.Empty]
@@ -270,6 +281,15 @@ func (c *forumServiceClient) Overview(ctx context.Context, req *emptypb.Empty) (
 // RecentMessages calls forum.v1.ForumService.RecentMessages.
 func (c *forumServiceClient) RecentMessages(ctx context.Context, req *emptypb.Empty) (*v1.RecentMessagesResponse, error) {
 	response, err := c.recentMessages.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// UserRecentThreads calls forum.v1.ForumService.UserRecentThreads.
+func (c *forumServiceClient) UserRecentThreads(ctx context.Context, req *v1.UserRecentThreadsRequest) (*v1.UserRecentThreadsResponse, error) {
+	response, err := c.userRecentThreads.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -416,6 +436,7 @@ type ForumServiceHandler interface {
 	ActiveUsers(context.Context, *emptypb.Empty) (*v1.ActiveUsersResponse, error)
 	Overview(context.Context, *emptypb.Empty) (*v1.OverviewResponse, error)
 	RecentMessages(context.Context, *emptypb.Empty) (*v1.RecentMessagesResponse, error)
+	UserRecentThreads(context.Context, *v1.UserRecentThreadsRequest) (*v1.UserRecentThreadsResponse, error)
 	Thread(context.Context, *v1.ThreadRequest) (*v1.ThreadResponse, error)
 	Threads(context.Context, *v1.ThreadsRequest) (*v1.ThreadsResponse, error)
 	ThreadDelete(context.Context, *v1.ThreadDeleteRequest) (*emptypb.Empty, error)
@@ -456,6 +477,12 @@ func NewForumServiceHandler(svc ForumServiceHandler, opts ...connect.HandlerOpti
 		ForumServiceRecentMessagesProcedure,
 		svc.RecentMessages,
 		connect.WithSchema(forumServiceMethods.ByName("RecentMessages")),
+		connect.WithHandlerOptions(opts...),
+	)
+	forumServiceUserRecentThreadsHandler := connect.NewUnaryHandlerSimple(
+		ForumServiceUserRecentThreadsProcedure,
+		svc.UserRecentThreads,
+		connect.WithSchema(forumServiceMethods.ByName("UserRecentThreads")),
 		connect.WithHandlerOptions(opts...),
 	)
 	forumServiceThreadHandler := connect.NewUnaryHandlerSimple(
@@ -556,6 +583,8 @@ func NewForumServiceHandler(svc ForumServiceHandler, opts ...connect.HandlerOpti
 			forumServiceOverviewHandler.ServeHTTP(w, r)
 		case ForumServiceRecentMessagesProcedure:
 			forumServiceRecentMessagesHandler.ServeHTTP(w, r)
+		case ForumServiceUserRecentThreadsProcedure:
+			forumServiceUserRecentThreadsHandler.ServeHTTP(w, r)
 		case ForumServiceThreadProcedure:
 			forumServiceThreadHandler.ServeHTTP(w, r)
 		case ForumServiceThreadsProcedure:
@@ -605,6 +634,10 @@ func (UnimplementedForumServiceHandler) Overview(context.Context, *emptypb.Empty
 
 func (UnimplementedForumServiceHandler) RecentMessages(context.Context, *emptypb.Empty) (*v1.RecentMessagesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("forum.v1.ForumService.RecentMessages is not implemented"))
+}
+
+func (UnimplementedForumServiceHandler) UserRecentThreads(context.Context, *v1.UserRecentThreadsRequest) (*v1.UserRecentThreadsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("forum.v1.ForumService.UserRecentThreads is not implemented"))
 }
 
 func (UnimplementedForumServiceHandler) Thread(context.Context, *v1.ThreadRequest) (*v1.ThreadResponse, error) {

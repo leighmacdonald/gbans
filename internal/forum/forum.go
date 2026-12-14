@@ -22,6 +22,7 @@ import (
 
 var (
 	ErrInvalidThread = errors.New("invalid thread id")
+	ErrInvalidSID    = errors.New("invalid steam id")
 	ErrThreadLocked  = errors.New("thread is locked")
 )
 
@@ -390,6 +391,23 @@ func (f Forums) MessageSave(ctx context.Context, fMessage *Message) error {
 
 func (f Forums) RecentActivity(ctx context.Context, limit uint64) ([]Message, error) {
 	return f.repo.ForumRecentActivity(ctx, limit)
+}
+
+// UserThreadActivity is one thread a player has posted in, carrying their own
+// most recent post in it. A player appears at most once per thread.
+type UserThreadActivity struct {
+	ForumThreadID      int32
+	ForumID            int32
+	ForumTitle         string
+	ThreadTitle        string
+	ForumMessageID     int64
+	LastActivity       time.Time
+	Excerpt            string
+	RequiredPermission rolesv1.Permission
+}
+
+func (f Forums) UserRecentThreads(ctx context.Context, sourceID steamid.SteamID, limit uint64) ([]UserThreadActivity, error) {
+	return f.repo.ForumUserRecentThreads(ctx, sourceID, limit)
 }
 
 func (f Forums) Message(ctx context.Context, messageID int64, forumMessage *Message) error {

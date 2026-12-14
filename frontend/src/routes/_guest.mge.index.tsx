@@ -31,6 +31,7 @@ import { SortableTable } from "../component/table/SortableTable.tsx";
 import type { PlayerStats } from "../rpc/mge/v1/mge_pb.ts";
 import { getRatingsOverall } from "../rpc/mge/v1/mge-MGEService_connectquery.ts";
 import { ensureFeatureEnabled } from "../util/features.ts";
+import { mgeFilter, mgePlayerFilter } from "../util/mge.ts";
 import { renderTimestamp } from "../util/time.ts";
 
 const columnHelper = createMRTColumnHelper<PlayerStats>();
@@ -55,7 +56,7 @@ export const Route = createFileRoute("/_guest/mge/")({
 		middlewares: [stripSearchParams(defaultValues)],
 	},
 	beforeLoad: ({ context }) => {
-		ensureFeatureEnabled(context.appInfo.demosEnabled);
+		ensureFeatureEnabled(context.appInfo.mgeEnabled);
 	},
 	head: ({ match }) => ({
 		meta: match.context.meta({ title: "MGE Standings", description: "MGE duel rankings and standings." }),
@@ -66,12 +67,17 @@ function MGEOverall() {
 	const navigate = useNavigate();
 	const search = Route.useSearch();
 
-	const { data, isLoading, isError, isRefetching } = useQuery(getRatingsOverall);
+	// Paging, sorting and the player filter are all applied server side.
+	const steamIdFilter = mgePlayerFilter(search, "steamId");
+	const { data, isLoading, isError, isRefetching } = useQuery(getRatingsOverall, {
+		filter: mgeFilter(search),
+		...(steamIdFilter ? { steamId: steamIdFilter } : {}),
+	});
 
 	const setSorting: OnChangeFn<MRT_SortingState> = useCallback(
 		async (updater) => {
 			await navigate({
-				to: "/mge/1v1",
+				to: "/mge",
 				search: {
 					...search,
 					sorting: typeof updater === "function" ? updater(search.sorting ?? []) : updater,

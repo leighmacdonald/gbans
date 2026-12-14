@@ -3,6 +3,8 @@ package forum
 import (
 	"context"
 	"errors"
+	"regexp"
+	"strings"
 	"time"
 
 	sq "github.com/Masterminds/squirrel"
@@ -493,6 +495,75 @@ func (f Repository) ForumRecentActivity(ctx context.Context, limit uint64) ([]Me
 	}
 
 	return messages, nil
+}
+
+// forumUserRecentThreadsQuery picks each thread the player posted in once, using
+// their newest message in that thread, then orders the threads by that message.
+const forumUserRecentThreadsQuery = `
+SELECT t.forum_thread_id, t.forum_id, f.title, t.title,
+       m.forum_message_id, m.created_on, m.body_md, f.required_permission
+FROM forum_thread t
+INNER JOIN forum f ON f.forum_id = t.forum_id
+INNER JOIN LATERAL (
+    SELECT m.forum_message_id, m.created_on, m.body_md
+    FROM forum_message m
+    WHERE m.forum_thread_id = t.forum_thread_id AND m.source_id = $1
+    ORDER BY m.created_on DESC, m.forum_message_id DESC
+    LIMIT 1
+) m ON TRUE
+ORDER BY m.created_on DESC, m.forum_message_id DESC
+LIMIT $2`
+
+func (f Repository) ForumUserRecentThreads(ctx context.Context, sourceID steamid.SteamID, limit uint64) ([]UserThreadActivity, error) {
+	if !sourceID.Valid() {
+		return nil, ErrInvalidSID
+	}
+
+	rows, errRows := f.Query(ctx, forumUserRecentThreadsQuery, sourceID.Int64(), limit)
+	if errRows != nil {
+		return nil, database.Err(errRows)
+	}
+
+	defer rows.Close()
+
+	activities := make([]UserThreadActivity, 0, limit)
+
+	for rows.Next() {
+		var (
+			activity UserThreadActivity
+			bodyMD   string
+		)
+
+		if errScan := rows.Scan(&activity.ForumThreadID, &activity.ForumID, &activity.ForumTitle, &activity.ThreadTitle,
+			&activity.ForumMessageID, &activity.LastActivity, &bodyMD, &activity.RequiredPermission); errScan != nil {
+			return nil, database.Err(errScan)
+		}
+
+		activity.Excerpt = forumExcerpt(bodyMD)
+		activities = append(activities, activity)
+	}
+
+	return activities, nil
+}
+
+// forumExcerptLimit is the character budget for the profile activity preview.
+const forumExcerptLimit = 160
+
+// markdownLinkPattern matches markdown links and images, keeping the label.
+var markdownLinkPattern = regexp.MustCompile(`!?\[([^\]]*)\]\([^)]*\)`)
+
+// forumExcerpt flattens a message into a short single line preview: markdown
+// emphasis, links, code fences and block markers are dropped and every
+// whitespace run collapses.
+func forumExcerpt(body string) string {
+	text := markdownLinkPattern.ReplaceAllString(body, "$1")
+	text = strings.NewReplacer("**", "", "__", "", "`", "", ">", "", "#", "").Replace(text)
+	text = strings.Join(strings.Fields(text), " ")
+	if len([]rune(text)) <= forumExcerptLimit {
+		return text
+	}
+
+	return strings.TrimSpace(string([]rune(text)[:forumExcerptLimit])) + "…"
 }
 
 func (f Repository) ForumMessage(ctx context.Context, messageID int64, forumMessage *Message) error {

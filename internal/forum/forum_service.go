@@ -17,6 +17,7 @@ import (
 	rolesv1 "github.com/leighmacdonald/gbans/internal/roles/v1"
 	"github.com/leighmacdonald/gbans/internal/rpc"
 	"github.com/leighmacdonald/gbans/pkg/stringutil"
+	"github.com/leighmacdonald/steamid/v4/steamid"
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -43,6 +44,8 @@ func NewService(forums Forums, openGraph *opengraph.Repository, roleAuth *rpc.Ro
 	authMiddleware.PublicRoute(forumv1connect.ForumServiceActiveUsersProcedure)
 	authMiddleware.PublicRoute(forumv1connect.ForumServiceOverviewProcedure)
 	authMiddleware.PublicRoute(forumv1connect.ForumServiceRecentMessagesProcedure)
+	authMiddleware.UserRoute(forumv1connect.ForumServiceUserRecentThreadsProcedure,
+		roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_READ))
 	authMiddleware.PublicRoute(forumv1connect.ForumServiceThreadsProcedure)
 	authMiddleware.UserRoute(forumv1connect.ForumServiceThreadProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_READ))
 	authMiddleware.UserRoute(forumv1connect.ForumServiceThreadDeleteProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_FORUM_EDIT))
@@ -162,6 +165,65 @@ func (s Service) RecentMessages(ctx context.Context, _ *emptypb.Empty) (*v1.Rece
 	}
 
 	return &resp, nil
+}
+
+// userRecentThreadLimit is how many threads the profile page shows. The query
+// over-fetches because threads in forums the viewer cannot read are dropped
+// afterwards.
+const userRecentThreadLimit = 5
+
+func (s Service) UserRecentThreads(ctx context.Context, req *v1.UserRecentThreadsRequest) (*v1.UserRecentThreadsResponse, error) {
+	user := rpc.UserInfoFromCtx(ctx)
+	s.forums.Touch(user)
+
+	sourceID := steamid.New(req.GetSteamId())
+	activities, errActivities := s.forums.UserRecentThreads(ctx, sourceID, userRecentThreadLimit*5)
+	if errActivities != nil {
+		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
+	}
+
+	visible := visibleUserThreads(activities, func(required rolesv1.Permission) bool {
+		return s.canAccess(ctx, user, required)
+	}, userRecentThreadLimit)
+
+	resp := v1.UserRecentThreadsResponse{Threads: make([]*v1.UserThreadActivity, len(visible))}
+	for idx, activity := range visible {
+		resp.Threads[idx] = &v1.UserThreadActivity{
+			ForumThreadId:  &activity.ForumThreadID,
+			ForumId:        &activity.ForumID,
+			ForumTitle:     &activity.ForumTitle,
+			ThreadTitle:    &activity.ThreadTitle,
+			ForumMessageId: &activity.ForumMessageID,
+			LastActivity:   timestamppb.New(activity.LastActivity),
+			Excerpt:        &activity.Excerpt,
+		}
+	}
+
+	return &resp, nil
+}
+
+// visibleUserThreads keeps the threads the viewer may read, up to limit, so an
+// over-fetched page still fills up when some threads are gated.
+func visibleUserThreads(
+	activities []UserThreadActivity,
+	canRead func(required rolesv1.Permission) bool,
+	limit int,
+) []UserThreadActivity {
+	visible := make([]UserThreadActivity, 0, limit)
+
+	for _, activity := range activities {
+		if !canRead(activity.RequiredPermission) {
+			continue
+		}
+
+		visible = append(visible, activity)
+
+		if len(visible) == limit {
+			break
+		}
+	}
+
+	return visible
 }
 
 func toMessage(msg Message) *v1.Message {

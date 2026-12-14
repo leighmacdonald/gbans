@@ -34,10 +34,21 @@ func NewService(mge MGE, openGraph *opengraph.Repository, _ *rpc.RoleAuth, authM
 	return rpc.Service{Pattern: pattern, Handler: handler}
 }
 
+// steamIDFilter renders the optional steam id filter. An unset id must stay
+// empty: formatting the zero value yields "0", which the repository would
+// treat as a real filter and match no rows.
+func steamIDFilter(sid int64) string {
+	if sid <= 0 {
+		return ""
+	}
+
+	return strconv.FormatInt(sid, 10)
+}
+
 func (s Service) GetRatingsOverall(ctx context.Context, req *v1.GetRatingsOverallRequest) (*v1.GetRatingsOverallResponse, error) {
 	history, count, errChat := s.mge.Query(ctx, QueryOpts{
 		Filter:  rpc.FromRPC(req.GetFilter()),
-		SteamID: strconv.FormatInt(req.GetSteamId(), 10),
+		SteamID: steamIDFilter(req.GetSteamId()),
 	})
 	if errChat != nil && !errors.Is(errChat, database.ErrNoResult) {
 		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)

@@ -4,6 +4,7 @@ package forum
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/leighmacdonald/gbans/internal/domain/person"
@@ -74,4 +75,37 @@ func TestActiveUsersSkipsUnknownProfiles(t *testing.T) {
 	resp, err := service.ActiveUsers(t.Context(), &emptypb.Empty{})
 	require.NoError(t, err)
 	require.Empty(t, resp.GetUserActivity())
+}
+
+func TestVisibleUserThreadsDropsForbiddenAndStopsAtLimit(t *testing.T) {
+	t.Parallel()
+
+	activities := []UserThreadActivity{
+		{ForumThreadID: 1, RequiredPermission: rolesv1.Permission_PERMISSION_FORUM_READ},
+		{ForumThreadID: 2, RequiredPermission: rolesv1.Permission_PERMISSION_FORUM_EDIT},
+		{ForumThreadID: 3, RequiredPermission: rolesv1.Permission_PERMISSION_FORUM_READ},
+		{ForumThreadID: 4, RequiredPermission: rolesv1.Permission_PERMISSION_UNSPECIFIED},
+		{ForumThreadID: 5, RequiredPermission: rolesv1.Permission_PERMISSION_FORUM_EDIT},
+		{ForumThreadID: 6, RequiredPermission: rolesv1.Permission_PERMISSION_FORUM_READ},
+	}
+	canRead := func(required rolesv1.Permission) bool {
+		return required != rolesv1.Permission_PERMISSION_FORUM_EDIT
+	}
+
+	visible := visibleUserThreads(activities, canRead, 3)
+	require.Len(t, visible, 3)
+
+	for idx, expectedID := range []int32{1, 3, 4} {
+		require.Equal(t, expectedID, visible[idx].ForumThreadID)
+	}
+}
+
+func TestForumExcerptFlattensMarkdown(t *testing.T) {
+	t.Parallel()
+
+	require.Equal(t, "hello there", forumExcerpt("> **hello**\n\nthere"))
+	require.Len(t, []rune(forumExcerpt(strings.Repeat("a", 500))), 161) // 160 chars + ellipsis
+	require.Equal(t, "short", forumExcerpt("  short  "))
+	require.Equal(t, "Failed to authenticate", forumExcerpt("```\nFailed to authenticate\n```"))
+	require.Equal(t, "see the clip", forumExcerpt("see the [clip](https://example.com/x.mp4)"))
 }

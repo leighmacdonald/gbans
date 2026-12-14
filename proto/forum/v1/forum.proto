@@ -11,6 +11,7 @@ service ForumService {
   rpc ActiveUsers(google.protobuf.Empty) returns (ActiveUsersResponse) {}
   rpc Overview(google.protobuf.Empty) returns (OverviewResponse) {}
   rpc RecentMessages(google.protobuf.Empty) returns (RecentMessagesResponse) {}
+  rpc UserRecentThreads(UserRecentThreadsRequest) returns (UserRecentThreadsResponse) {}
 
   rpc Thread(ThreadRequest) returns (ThreadResponse) {}
   rpc Threads(ThreadsRequest) returns (ThreadsResponse) {}
@@ -323,6 +324,37 @@ message Message {
 
 message RecentMessagesResponse {
   repeated Message messages = 1 [(buf.validate.field).required = true];
+}
+
+message UserRecentThreadsRequest {
+  int64 steam_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).int64 = {gte: 76561197960265729}
+  ];
+}
+
+// A thread the player has posted in, with their most recent post in that thread.
+message UserThreadActivity {
+  int32 forum_thread_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).int32.gt = 0
+  ];
+  int32 forum_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).int32.gt = 0
+  ];
+  string forum_title = 3 [(buf.validate.field).required = true];
+  string thread_title = 4 [(buf.validate.field).required = true];
+  int64 forum_message_id = 5 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).int64.gt = 0
+  ];
+  google.protobuf.Timestamp last_activity = 6 [(buf.validate.field).required = true];
+  string excerpt = 7;
+}
+
+message UserRecentThreadsResponse {
+  repeated UserThreadActivity threads = 1 [(buf.validate.field).required = true];
 }
 
 message Forum {

@@ -1969,6 +1969,187 @@ func (x *RecentMessagesResponse) GetMessages() []*Message {
 	return nil
 }
 
+type UserRecentThreadsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SteamId       *int64                 `protobuf:"varint,1,opt,name=steam_id,json=steamId" json:"steam_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserRecentThreadsRequest) Reset() {
+	*x = UserRecentThreadsRequest{}
+	mi := &file_forum_v1_forum_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserRecentThreadsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserRecentThreadsRequest) ProtoMessage() {}
+
+func (x *UserRecentThreadsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_forum_v1_forum_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserRecentThreadsRequest.ProtoReflect.Descriptor instead.
+func (*UserRecentThreadsRequest) Descriptor() ([]byte, []int) {
+	return file_forum_v1_forum_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *UserRecentThreadsRequest) GetSteamId() int64 {
+	if x != nil && x.SteamId != nil {
+		return *x.SteamId
+	}
+	return 0
+}
+
+// A thread the player has posted in, with their most recent post in that thread.
+type UserThreadActivity struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ForumThreadId  *int32                 `protobuf:"varint,1,opt,name=forum_thread_id,json=forumThreadId" json:"forum_thread_id,omitempty"`
+	ForumId        *int32                 `protobuf:"varint,2,opt,name=forum_id,json=forumId" json:"forum_id,omitempty"`
+	ForumTitle     *string                `protobuf:"bytes,3,opt,name=forum_title,json=forumTitle" json:"forum_title,omitempty"`
+	ThreadTitle    *string                `protobuf:"bytes,4,opt,name=thread_title,json=threadTitle" json:"thread_title,omitempty"`
+	ForumMessageId *int64                 `protobuf:"varint,5,opt,name=forum_message_id,json=forumMessageId" json:"forum_message_id,omitempty"`
+	LastActivity   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=last_activity,json=lastActivity" json:"last_activity,omitempty"`
+	Excerpt        *string                `protobuf:"bytes,7,opt,name=excerpt" json:"excerpt,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *UserThreadActivity) Reset() {
+	*x = UserThreadActivity{}
+	mi := &file_forum_v1_forum_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserThreadActivity) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserThreadActivity) ProtoMessage() {}
+
+func (x *UserThreadActivity) ProtoReflect() protoreflect.Message {
+	mi := &file_forum_v1_forum_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserThreadActivity.ProtoReflect.Descriptor instead.
+func (*UserThreadActivity) Descriptor() ([]byte, []int) {
+	return file_forum_v1_forum_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *UserThreadActivity) GetForumThreadId() int32 {
+	if x != nil && x.ForumThreadId != nil {
+		return *x.ForumThreadId
+	}
+	return 0
+}
+
+func (x *UserThreadActivity) GetForumId() int32 {
+	if x != nil && x.ForumId != nil {
+		return *x.ForumId
+	}
+	return 0
+}
+
+func (x *UserThreadActivity) GetForumTitle() string {
+	if x != nil && x.ForumTitle != nil {
+		return *x.ForumTitle
+	}
+	return ""
+}
+
+func (x *UserThreadActivity) GetThreadTitle() string {
+	if x != nil && x.ThreadTitle != nil {
+		return *x.ThreadTitle
+	}
+	return ""
+}
+
+func (x *UserThreadActivity) GetForumMessageId() int64 {
+	if x != nil && x.ForumMessageId != nil {
+		return *x.ForumMessageId
+	}
+	return 0
+}
+
+func (x *UserThreadActivity) GetLastActivity() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastActivity
+	}
+	return nil
+}
+
+func (x *UserThreadActivity) GetExcerpt() string {
+	if x != nil && x.Excerpt != nil {
+		return *x.Excerpt
+	}
+	return ""
+}
+
+type UserRecentThreadsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Threads       []*UserThreadActivity  `protobuf:"bytes,1,rep,name=threads" json:"threads,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserRecentThreadsResponse) Reset() {
+	*x = UserRecentThreadsResponse{}
+	mi := &file_forum_v1_forum_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserRecentThreadsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserRecentThreadsResponse) ProtoMessage() {}
+
+func (x *UserRecentThreadsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_forum_v1_forum_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserRecentThreadsResponse.ProtoReflect.Descriptor instead.
+func (*UserRecentThreadsResponse) Descriptor() ([]byte, []int) {
+	return file_forum_v1_forum_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *UserRecentThreadsResponse) GetThreads() []*UserThreadActivity {
+	if x != nil {
+		return x.Threads
+	}
+	return nil
+}
+
 type Forum struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	ForumId              *int32                 `protobuf:"varint,1,opt,name=forum_id,json=forumId" json:"forum_id,omitempty"`
@@ -1995,7 +2176,7 @@ type Forum struct {
 
 func (x *Forum) Reset() {
 	*x = Forum{}
-	mi := &file_forum_v1_forum_proto_msgTypes[34]
+	mi := &file_forum_v1_forum_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2007,7 +2188,7 @@ func (x *Forum) String() string {
 func (*Forum) ProtoMessage() {}
 
 func (x *Forum) ProtoReflect() protoreflect.Message {
-	mi := &file_forum_v1_forum_proto_msgTypes[34]
+	mi := &file_forum_v1_forum_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2020,7 +2201,7 @@ func (x *Forum) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Forum.ProtoReflect.Descriptor instead.
 func (*Forum) Descriptor() ([]byte, []int) {
-	return file_forum_v1_forum_proto_rawDescGZIP(), []int{34}
+	return file_forum_v1_forum_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *Forum) GetForumId() int32 {
@@ -2164,7 +2345,7 @@ type Category struct {
 
 func (x *Category) Reset() {
 	*x = Category{}
-	mi := &file_forum_v1_forum_proto_msgTypes[35]
+	mi := &file_forum_v1_forum_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2176,7 +2357,7 @@ func (x *Category) String() string {
 func (*Category) ProtoMessage() {}
 
 func (x *Category) ProtoReflect() protoreflect.Message {
-	mi := &file_forum_v1_forum_proto_msgTypes[35]
+	mi := &file_forum_v1_forum_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2189,7 +2370,7 @@ func (x *Category) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Category.ProtoReflect.Descriptor instead.
 func (*Category) Descriptor() ([]byte, []int) {
-	return file_forum_v1_forum_proto_rawDescGZIP(), []int{35}
+	return file_forum_v1_forum_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *Category) GetForumCategoryId() int32 {
@@ -2250,7 +2431,7 @@ type OverviewResponse struct {
 
 func (x *OverviewResponse) Reset() {
 	*x = OverviewResponse{}
-	mi := &file_forum_v1_forum_proto_msgTypes[36]
+	mi := &file_forum_v1_forum_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2262,7 +2443,7 @@ func (x *OverviewResponse) String() string {
 func (*OverviewResponse) ProtoMessage() {}
 
 func (x *OverviewResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_forum_v1_forum_proto_msgTypes[36]
+	mi := &file_forum_v1_forum_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2275,7 +2456,7 @@ func (x *OverviewResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OverviewResponse.ProtoReflect.Descriptor instead.
 func (*OverviewResponse) Descriptor() ([]byte, []int) {
-	return file_forum_v1_forum_proto_rawDescGZIP(), []int{36}
+	return file_forum_v1_forum_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *OverviewResponse) GetCategories() []*Category {
@@ -2444,7 +2625,23 @@ const file_forum_v1_forum_proto_rawDesc = "" +
 	"\n" +
 	"updated_on\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\tupdatedOn\"O\n" +
 	"\x16RecentMessagesResponse\x125\n" +
-	"\bmessages\x18\x01 \x03(\v2\x11.forum.v1.MessageB\x06\xbaH\x03\xc8\x01\x01R\bmessages\"\xaa\a\n" +
+	"\bmessages\x18\x01 \x03(\v2\x11.forum.v1.MessageB\x06\xbaH\x03\xc8\x01\x01R\bmessages\"K\n" +
+	"\x18UserRecentThreadsRequest\x12/\n" +
+	"\bsteam_id\x18\x01 \x01(\x03B\x14\xbaH\x0f\xc8\x01\x01\"\n" +
+	"(\x81\x80\x80\x80\x90\x80\x80\x88\x010\x01R\asteamId\"\xde\x02\n" +
+	"\x12UserThreadActivity\x122\n" +
+	"\x0fforum_thread_id\x18\x01 \x01(\x05B\n" +
+	"\xbaH\a\xc8\x01\x01\x1a\x02 \x00R\rforumThreadId\x12%\n" +
+	"\bforum_id\x18\x02 \x01(\x05B\n" +
+	"\xbaH\a\xc8\x01\x01\x1a\x02 \x00R\aforumId\x12'\n" +
+	"\vforum_title\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\n" +
+	"forumTitle\x12)\n" +
+	"\fthread_title\x18\x04 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\vthreadTitle\x126\n" +
+	"\x10forum_message_id\x18\x05 \x01(\x03B\f\xbaH\a\xc8\x01\x01\"\x02 \x000\x01R\x0eforumMessageId\x12G\n" +
+	"\rlast_activity\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\flastActivity\x12\x18\n" +
+	"\aexcerpt\x18\a \x01(\tR\aexcerpt\"[\n" +
+	"\x19UserRecentThreadsResponse\x12>\n" +
+	"\athreads\x18\x01 \x03(\v2\x1c.forum.v1.UserThreadActivityB\x06\xbaH\x03\xc8\x01\x01R\athreads\"\xaa\a\n" +
 	"\x05Forum\x12%\n" +
 	"\bforum_id\x18\x01 \x01(\x05B\n" +
 	"\xbaH\a\xc8\x01\x01\x1a\x02 \x00R\aforumId\x126\n" +
@@ -2487,12 +2684,12 @@ const file_forum_v1_forum_proto_rawDesc = "" +
 	"\x10OverviewResponse\x12:\n" +
 	"\n" +
 	"categories\x18\x01 \x03(\v2\x12.forum.v1.CategoryB\x06\xbaH\x03\xc8\x01\x01R\n" +
-	"categories2\xf3\n" +
-	"\n" +
+	"categories2\xd3\v\n" +
 	"\fForumService\x12F\n" +
 	"\vActiveUsers\x12\x16.google.protobuf.Empty\x1a\x1d.forum.v1.ActiveUsersResponse\"\x00\x12@\n" +
 	"\bOverview\x12\x16.google.protobuf.Empty\x1a\x1a.forum.v1.OverviewResponse\"\x00\x12L\n" +
-	"\x0eRecentMessages\x12\x16.google.protobuf.Empty\x1a .forum.v1.RecentMessagesResponse\"\x00\x12=\n" +
+	"\x0eRecentMessages\x12\x16.google.protobuf.Empty\x1a .forum.v1.RecentMessagesResponse\"\x00\x12^\n" +
+	"\x11UserRecentThreads\x12\".forum.v1.UserRecentThreadsRequest\x1a#.forum.v1.UserRecentThreadsResponse\"\x00\x12=\n" +
 	"\x06Thread\x12\x17.forum.v1.ThreadRequest\x1a\x18.forum.v1.ThreadResponse\"\x00\x12@\n" +
 	"\aThreads\x12\x18.forum.v1.ThreadsRequest\x1a\x19.forum.v1.ThreadsResponse\"\x00\x12G\n" +
 	"\fThreadDelete\x12\x1d.forum.v1.ThreadDeleteRequest\x1a\x16.google.protobuf.Empty\"\x00\x12U\n" +
@@ -2524,7 +2721,7 @@ func file_forum_v1_forum_proto_rawDescGZIP() []byte {
 	return file_forum_v1_forum_proto_rawDescData
 }
 
-var file_forum_v1_forum_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
+var file_forum_v1_forum_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
 var file_forum_v1_forum_proto_goTypes = []any{
 	(*ThreadEditRequest)(nil),          // 0: forum.v1.ThreadEditRequest
 	(*ThreadEditResponse)(nil),         // 1: forum.v1.ThreadEditResponse
@@ -2560,88 +2757,95 @@ var file_forum_v1_forum_proto_goTypes = []any{
 	(*ActiveUsersResponse)(nil),        // 31: forum.v1.ActiveUsersResponse
 	(*Message)(nil),                    // 32: forum.v1.Message
 	(*RecentMessagesResponse)(nil),     // 33: forum.v1.RecentMessagesResponse
-	(*Forum)(nil),                      // 34: forum.v1.Forum
-	(*Category)(nil),                   // 35: forum.v1.Category
-	(*OverviewResponse)(nil),           // 36: forum.v1.OverviewResponse
-	(v1.Permission)(0),                 // 37: roles.v1.Permission
-	(*timestamppb.Timestamp)(nil),      // 38: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),              // 39: google.protobuf.Empty
+	(*UserRecentThreadsRequest)(nil),   // 34: forum.v1.UserRecentThreadsRequest
+	(*UserThreadActivity)(nil),         // 35: forum.v1.UserThreadActivity
+	(*UserRecentThreadsResponse)(nil),  // 36: forum.v1.UserRecentThreadsResponse
+	(*Forum)(nil),                      // 37: forum.v1.Forum
+	(*Category)(nil),                   // 38: forum.v1.Category
+	(*OverviewResponse)(nil),           // 39: forum.v1.OverviewResponse
+	(v1.Permission)(0),                 // 40: roles.v1.Permission
+	(*timestamppb.Timestamp)(nil),      // 41: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),              // 42: google.protobuf.Empty
 }
 var file_forum_v1_forum_proto_depIdxs = []int32{
 	28, // 0: forum.v1.ThreadEditResponse.thread:type_name -> forum.v1.Thread
-	34, // 1: forum.v1.ForumEditResponse.forum:type_name -> forum.v1.Forum
-	37, // 2: forum.v1.ForumEditRequest.required_permission:type_name -> roles.v1.Permission
-	37, // 3: forum.v1.ForumCreateRequest.required_permission:type_name -> roles.v1.Permission
-	34, // 4: forum.v1.ForumCreateResponse.forum:type_name -> forum.v1.Forum
-	35, // 5: forum.v1.CategoryEditResponse.category:type_name -> forum.v1.Category
-	35, // 6: forum.v1.CategoryResponse.category:type_name -> forum.v1.Category
-	35, // 7: forum.v1.CategoryCreateResponse.category:type_name -> forum.v1.Category
+	37, // 1: forum.v1.ForumEditResponse.forum:type_name -> forum.v1.Forum
+	40, // 2: forum.v1.ForumEditRequest.required_permission:type_name -> roles.v1.Permission
+	40, // 3: forum.v1.ForumCreateRequest.required_permission:type_name -> roles.v1.Permission
+	37, // 4: forum.v1.ForumCreateResponse.forum:type_name -> forum.v1.Forum
+	38, // 5: forum.v1.CategoryEditResponse.category:type_name -> forum.v1.Category
+	38, // 6: forum.v1.CategoryResponse.category:type_name -> forum.v1.Category
+	38, // 7: forum.v1.CategoryCreateResponse.category:type_name -> forum.v1.Category
 	32, // 8: forum.v1.ThreadReplyEditResponse.message:type_name -> forum.v1.Message
 	32, // 9: forum.v1.ThreadReplyCreateResponse.message:type_name -> forum.v1.Message
 	28, // 10: forum.v1.ThreadCreateResponse.thread:type_name -> forum.v1.Thread
 	32, // 11: forum.v1.ThreadCreateResponse.message:type_name -> forum.v1.Message
 	32, // 12: forum.v1.ThreadMessagesResponse.messages:type_name -> forum.v1.Message
-	34, // 13: forum.v1.ForumResponse.forum:type_name -> forum.v1.Forum
+	37, // 13: forum.v1.ForumResponse.forum:type_name -> forum.v1.Forum
 	28, // 14: forum.v1.ThreadResponse.thread:type_name -> forum.v1.Thread
 	29, // 15: forum.v1.ThreadsResponse.threads:type_name -> forum.v1.ThreadWithSource
-	38, // 16: forum.v1.Thread.created_on:type_name -> google.protobuf.Timestamp
-	38, // 17: forum.v1.Thread.updated_on:type_name -> google.protobuf.Timestamp
+	41, // 16: forum.v1.Thread.created_on:type_name -> google.protobuf.Timestamp
+	41, // 17: forum.v1.Thread.updated_on:type_name -> google.protobuf.Timestamp
 	28, // 18: forum.v1.ThreadWithSource.thread:type_name -> forum.v1.Thread
-	38, // 19: forum.v1.ThreadWithSource.recent_created_on:type_name -> google.protobuf.Timestamp
-	38, // 20: forum.v1.UserActivity.created_on:type_name -> google.protobuf.Timestamp
+	41, // 19: forum.v1.ThreadWithSource.recent_created_on:type_name -> google.protobuf.Timestamp
+	41, // 20: forum.v1.UserActivity.created_on:type_name -> google.protobuf.Timestamp
 	30, // 21: forum.v1.ActiveUsersResponse.user_activity:type_name -> forum.v1.UserActivity
-	38, // 22: forum.v1.Message.created_on:type_name -> google.protobuf.Timestamp
-	38, // 23: forum.v1.Message.updated_on:type_name -> google.protobuf.Timestamp
+	41, // 22: forum.v1.Message.created_on:type_name -> google.protobuf.Timestamp
+	41, // 23: forum.v1.Message.updated_on:type_name -> google.protobuf.Timestamp
 	32, // 24: forum.v1.RecentMessagesResponse.messages:type_name -> forum.v1.Message
-	37, // 25: forum.v1.Forum.required_permission:type_name -> roles.v1.Permission
-	38, // 26: forum.v1.Forum.recent_created_on:type_name -> google.protobuf.Timestamp
-	38, // 27: forum.v1.Forum.created_on:type_name -> google.protobuf.Timestamp
-	38, // 28: forum.v1.Forum.updated_on:type_name -> google.protobuf.Timestamp
-	34, // 29: forum.v1.Category.forums:type_name -> forum.v1.Forum
-	38, // 30: forum.v1.Category.created_on:type_name -> google.protobuf.Timestamp
-	38, // 31: forum.v1.Category.updated_on:type_name -> google.protobuf.Timestamp
-	35, // 32: forum.v1.OverviewResponse.categories:type_name -> forum.v1.Category
-	39, // 33: forum.v1.ForumService.ActiveUsers:input_type -> google.protobuf.Empty
-	39, // 34: forum.v1.ForumService.Overview:input_type -> google.protobuf.Empty
-	39, // 35: forum.v1.ForumService.RecentMessages:input_type -> google.protobuf.Empty
-	24, // 36: forum.v1.ForumService.Thread:input_type -> forum.v1.ThreadRequest
-	26, // 37: forum.v1.ForumService.Threads:input_type -> forum.v1.ThreadsRequest
-	13, // 38: forum.v1.ForumService.ThreadDelete:input_type -> forum.v1.ThreadDeleteRequest
-	20, // 39: forum.v1.ForumService.ThreadMessages:input_type -> forum.v1.ThreadMessagesRequest
-	18, // 40: forum.v1.ForumService.ThreadCreate:input_type -> forum.v1.ThreadCreateRequest
-	0,  // 41: forum.v1.ForumService.ThreadEdit:input_type -> forum.v1.ThreadEditRequest
-	16, // 42: forum.v1.ForumService.ThreadReplyCreate:input_type -> forum.v1.ThreadReplyCreateRequest
-	14, // 43: forum.v1.ForumService.ThreadReplyEdit:input_type -> forum.v1.ThreadReplyEditRequest
-	12, // 44: forum.v1.ForumService.ThreadMessageDelete:input_type -> forum.v1.ThreadMessageDeleteRequest
-	11, // 45: forum.v1.ForumService.CategoryCreate:input_type -> forum.v1.CategoryCreateRequest
-	6,  // 46: forum.v1.ForumService.CategoryEdit:input_type -> forum.v1.CategoryEditRequest
-	8,  // 47: forum.v1.ForumService.Category:input_type -> forum.v1.CategoryRequest
-	22, // 48: forum.v1.ForumService.Forum:input_type -> forum.v1.ForumRequest
-	4,  // 49: forum.v1.ForumService.ForumCreate:input_type -> forum.v1.ForumCreateRequest
-	3,  // 50: forum.v1.ForumService.ForumEdit:input_type -> forum.v1.ForumEditRequest
-	31, // 51: forum.v1.ForumService.ActiveUsers:output_type -> forum.v1.ActiveUsersResponse
-	36, // 52: forum.v1.ForumService.Overview:output_type -> forum.v1.OverviewResponse
-	33, // 53: forum.v1.ForumService.RecentMessages:output_type -> forum.v1.RecentMessagesResponse
-	25, // 54: forum.v1.ForumService.Thread:output_type -> forum.v1.ThreadResponse
-	27, // 55: forum.v1.ForumService.Threads:output_type -> forum.v1.ThreadsResponse
-	39, // 56: forum.v1.ForumService.ThreadDelete:output_type -> google.protobuf.Empty
-	21, // 57: forum.v1.ForumService.ThreadMessages:output_type -> forum.v1.ThreadMessagesResponse
-	19, // 58: forum.v1.ForumService.ThreadCreate:output_type -> forum.v1.ThreadCreateResponse
-	1,  // 59: forum.v1.ForumService.ThreadEdit:output_type -> forum.v1.ThreadEditResponse
-	17, // 60: forum.v1.ForumService.ThreadReplyCreate:output_type -> forum.v1.ThreadReplyCreateResponse
-	15, // 61: forum.v1.ForumService.ThreadReplyEdit:output_type -> forum.v1.ThreadReplyEditResponse
-	39, // 62: forum.v1.ForumService.ThreadMessageDelete:output_type -> google.protobuf.Empty
-	10, // 63: forum.v1.ForumService.CategoryCreate:output_type -> forum.v1.CategoryCreateResponse
-	7,  // 64: forum.v1.ForumService.CategoryEdit:output_type -> forum.v1.CategoryEditResponse
-	9,  // 65: forum.v1.ForumService.Category:output_type -> forum.v1.CategoryResponse
-	23, // 66: forum.v1.ForumService.Forum:output_type -> forum.v1.ForumResponse
-	5,  // 67: forum.v1.ForumService.ForumCreate:output_type -> forum.v1.ForumCreateResponse
-	2,  // 68: forum.v1.ForumService.ForumEdit:output_type -> forum.v1.ForumEditResponse
-	51, // [51:69] is the sub-list for method output_type
-	33, // [33:51] is the sub-list for method input_type
-	33, // [33:33] is the sub-list for extension type_name
-	33, // [33:33] is the sub-list for extension extendee
-	0,  // [0:33] is the sub-list for field type_name
+	41, // 25: forum.v1.UserThreadActivity.last_activity:type_name -> google.protobuf.Timestamp
+	35, // 26: forum.v1.UserRecentThreadsResponse.threads:type_name -> forum.v1.UserThreadActivity
+	40, // 27: forum.v1.Forum.required_permission:type_name -> roles.v1.Permission
+	41, // 28: forum.v1.Forum.recent_created_on:type_name -> google.protobuf.Timestamp
+	41, // 29: forum.v1.Forum.created_on:type_name -> google.protobuf.Timestamp
+	41, // 30: forum.v1.Forum.updated_on:type_name -> google.protobuf.Timestamp
+	37, // 31: forum.v1.Category.forums:type_name -> forum.v1.Forum
+	41, // 32: forum.v1.Category.created_on:type_name -> google.protobuf.Timestamp
+	41, // 33: forum.v1.Category.updated_on:type_name -> google.protobuf.Timestamp
+	38, // 34: forum.v1.OverviewResponse.categories:type_name -> forum.v1.Category
+	42, // 35: forum.v1.ForumService.ActiveUsers:input_type -> google.protobuf.Empty
+	42, // 36: forum.v1.ForumService.Overview:input_type -> google.protobuf.Empty
+	42, // 37: forum.v1.ForumService.RecentMessages:input_type -> google.protobuf.Empty
+	34, // 38: forum.v1.ForumService.UserRecentThreads:input_type -> forum.v1.UserRecentThreadsRequest
+	24, // 39: forum.v1.ForumService.Thread:input_type -> forum.v1.ThreadRequest
+	26, // 40: forum.v1.ForumService.Threads:input_type -> forum.v1.ThreadsRequest
+	13, // 41: forum.v1.ForumService.ThreadDelete:input_type -> forum.v1.ThreadDeleteRequest
+	20, // 42: forum.v1.ForumService.ThreadMessages:input_type -> forum.v1.ThreadMessagesRequest
+	18, // 43: forum.v1.ForumService.ThreadCreate:input_type -> forum.v1.ThreadCreateRequest
+	0,  // 44: forum.v1.ForumService.ThreadEdit:input_type -> forum.v1.ThreadEditRequest
+	16, // 45: forum.v1.ForumService.ThreadReplyCreate:input_type -> forum.v1.ThreadReplyCreateRequest
+	14, // 46: forum.v1.ForumService.ThreadReplyEdit:input_type -> forum.v1.ThreadReplyEditRequest
+	12, // 47: forum.v1.ForumService.ThreadMessageDelete:input_type -> forum.v1.ThreadMessageDeleteRequest
+	11, // 48: forum.v1.ForumService.CategoryCreate:input_type -> forum.v1.CategoryCreateRequest
+	6,  // 49: forum.v1.ForumService.CategoryEdit:input_type -> forum.v1.CategoryEditRequest
+	8,  // 50: forum.v1.ForumService.Category:input_type -> forum.v1.CategoryRequest
+	22, // 51: forum.v1.ForumService.Forum:input_type -> forum.v1.ForumRequest
+	4,  // 52: forum.v1.ForumService.ForumCreate:input_type -> forum.v1.ForumCreateRequest
+	3,  // 53: forum.v1.ForumService.ForumEdit:input_type -> forum.v1.ForumEditRequest
+	31, // 54: forum.v1.ForumService.ActiveUsers:output_type -> forum.v1.ActiveUsersResponse
+	39, // 55: forum.v1.ForumService.Overview:output_type -> forum.v1.OverviewResponse
+	33, // 56: forum.v1.ForumService.RecentMessages:output_type -> forum.v1.RecentMessagesResponse
+	36, // 57: forum.v1.ForumService.UserRecentThreads:output_type -> forum.v1.UserRecentThreadsResponse
+	25, // 58: forum.v1.ForumService.Thread:output_type -> forum.v1.ThreadResponse
+	27, // 59: forum.v1.ForumService.Threads:output_type -> forum.v1.ThreadsResponse
+	42, // 60: forum.v1.ForumService.ThreadDelete:output_type -> google.protobuf.Empty
+	21, // 61: forum.v1.ForumService.ThreadMessages:output_type -> forum.v1.ThreadMessagesResponse
+	19, // 62: forum.v1.ForumService.ThreadCreate:output_type -> forum.v1.ThreadCreateResponse
+	1,  // 63: forum.v1.ForumService.ThreadEdit:output_type -> forum.v1.ThreadEditResponse
+	17, // 64: forum.v1.ForumService.ThreadReplyCreate:output_type -> forum.v1.ThreadReplyCreateResponse
+	15, // 65: forum.v1.ForumService.ThreadReplyEdit:output_type -> forum.v1.ThreadReplyEditResponse
+	42, // 66: forum.v1.ForumService.ThreadMessageDelete:output_type -> google.protobuf.Empty
+	10, // 67: forum.v1.ForumService.CategoryCreate:output_type -> forum.v1.CategoryCreateResponse
+	7,  // 68: forum.v1.ForumService.CategoryEdit:output_type -> forum.v1.CategoryEditResponse
+	9,  // 69: forum.v1.ForumService.Category:output_type -> forum.v1.CategoryResponse
+	23, // 70: forum.v1.ForumService.Forum:output_type -> forum.v1.ForumResponse
+	5,  // 71: forum.v1.ForumService.ForumCreate:output_type -> forum.v1.ForumCreateResponse
+	2,  // 72: forum.v1.ForumService.ForumEdit:output_type -> forum.v1.ForumEditResponse
+	54, // [54:73] is the sub-list for method output_type
+	35, // [35:54] is the sub-list for method input_type
+	35, // [35:35] is the sub-list for extension type_name
+	35, // [35:35] is the sub-list for extension extendee
+	0,  // [0:35] is the sub-list for field type_name
 }
 
 func init() { file_forum_v1_forum_proto_init() }
@@ -2655,7 +2859,7 @@ func file_forum_v1_forum_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_forum_v1_forum_proto_rawDesc), len(file_forum_v1_forum_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   37,
+			NumMessages:   40,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
