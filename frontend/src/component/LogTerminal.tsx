@@ -327,13 +327,13 @@ export const LogTerminal = ({ servers, serverId, onServerChange }: LogTerminalPr
 					alignItems={{ xs: "stretch", md: "center" }}
 					justifyContent="space-between"
 				>
-					<Stack direction="row" spacing={2}>
+					<Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
 						<Select
 							label="Server"
 							value={serverId}
 							onChange={(e) => onServerChange(Number(e.target.value))}
 							size="small"
-							sx={{ minWidth: 200 }}
+							sx={{ minWidth: { xs: 0, sm: 200 } }}
 						>
 							{serverSelectOptions(servers).map((server) => (
 								<MenuItem key={server.value} value={server.value}>
@@ -347,7 +347,7 @@ export const LogTerminal = ({ servers, serverId, onServerChange }: LogTerminalPr
 							placeholder="Search…"
 							value={search}
 							onChange={(e) => setSearch(e.target.value)}
-							sx={{ minWidth: 200, flex: 1, maxWidth: 360 }}
+							sx={{ minWidth: { xs: 0, sm: 200 }, flex: 1, maxWidth: 360 }}
 							InputProps={{
 								startAdornment: (
 									<InputAdornment position="start">
@@ -357,7 +357,7 @@ export const LogTerminal = ({ servers, serverId, onServerChange }: LogTerminalPr
 							}}
 						/>
 					</Stack>
-					<Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+					<Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", alignItems: "center" }}>
 						{LOG_CATEGORIES.map((category) => {
 							const active = activeCategories.includes(category.id);
 							const colour = categoryColour(theme, category.id);
