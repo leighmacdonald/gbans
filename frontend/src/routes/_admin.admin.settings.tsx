@@ -498,7 +498,12 @@ function AdminSettings() {
 									}}
 								/>
 								<UploadButton onSuccess={onSuccessBanner} />
-								<img src={bannerURL} width={256} alt={"banner"} />
+								<img
+									src={bannerURL}
+									width={256}
+									alt={"banner"}
+									style={{ maxWidth: "100%", height: "auto" }}
+								/>
 								<Typography variant={"body2"} color={"textSecondary"}>
 									Shown as the background of the homepage welcome heading. Accepts an asset id, an
 									external URL, or empty for the default 2Fort screenshot (© Valve Corporation, via

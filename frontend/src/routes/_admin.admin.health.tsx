@@ -12,6 +12,7 @@ import Stack from "@mui/material/Stack";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
@@ -105,30 +106,38 @@ function AdminHealth() {
 								<Typography variant={"h6"} sx={{ mb: 1 }}>
 									Game Servers
 								</Typography>
-								<Table size={"small"}>
-									<TableHead>
-										<TableRow>
-											<TableCell>Server</TableCell>
-											<TableCell>Enabled</TableCell>
-											<TableCell>Last RCON Success</TableCell>
-											<TableCell>Last Status Update</TableCell>
-											<TableCell>Last Auth</TableCell>
-											<TableCell>STV Port</TableCell>
-										</TableRow>
-									</TableHead>
-									<TableBody>
-										{data.servers.map((server) => (
-											<TableRow key={server.serverId}>
-												<TableCell>{server.name}</TableCell>
-												<TableCell>{server.enabled ? "Yes" : "No"}</TableCell>
-												<TableCell>{renderTimestamp(server.lastRconSuccess)}</TableCell>
-												<TableCell>{renderTimestamp(server.lastStatusUpdate)}</TableCell>
-												<TableCell>{renderTimestamp(server.lastAuth)}</TableCell>
-												<TableCell>{server.stvPort > 0 ? server.stvPort : "-"}</TableCell>
+								<TableContainer>
+									<Table size={"small"}>
+										<TableHead>
+											<TableRow>
+												<TableCell>Server</TableCell>
+												<TableCell>Enabled</TableCell>
+												<TableCell>Last RCON Success</TableCell>
+												<TableCell>Last Status Update</TableCell>
+												<TableCell>Last Auth</TableCell>
+												<TableCell>STV Port</TableCell>
 											</TableRow>
-										))}
-									</TableBody>
-								</Table>
+										</TableHead>
+										<TableBody>
+											{data.servers.map((server) => (
+												<TableRow key={server.serverId}>
+													<TableCell>{server.name}</TableCell>
+													<TableCell>{server.enabled ? "Yes" : "No"}</TableCell>
+													<TableCell sx={{ whiteSpace: "nowrap" }}>
+														{renderTimestamp(server.lastRconSuccess)}
+													</TableCell>
+													<TableCell sx={{ whiteSpace: "nowrap" }}>
+														{renderTimestamp(server.lastStatusUpdate)}
+													</TableCell>
+													<TableCell sx={{ whiteSpace: "nowrap" }}>
+														{renderTimestamp(server.lastAuth)}
+													</TableCell>
+													<TableCell>{server.stvPort > 0 ? server.stvPort : "-"}</TableCell>
+												</TableRow>
+											))}
+										</TableBody>
+									</Table>
+								</TableContainer>
 							</Box>
 						</>
 					)}
