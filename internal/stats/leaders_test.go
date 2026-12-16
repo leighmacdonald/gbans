@@ -130,5 +130,10 @@ func TestLeaders(t *testing.T) {
 		require.True(t, slices.ContainsFunc(boards, func(board stats.VariantLeaderboard) bool {
 			return board.Variant == "scattergun"
 		}))
+		for _, board := range boards {
+			require.NotContains(t, []string{
+				"scout", "soldier", "pyro", "demoman", "heavy", "engineer", "medic", "sniper", "spy",
+			}, board.Variant, "class boards must not be listed as weapons")
+		}
 	})
 }

@@ -258,7 +258,7 @@ func (r Repository) WeaponLeaders(ctx context.Context, statsBucketID uint32) ([]
 	}
 
 	return slices.DeleteFunc(boards, func(board VariantLeaderboard) bool {
-		return isPseudoWeapon(board.Variant)
+		return isPseudoWeapon(board.Variant) || slices.Contains(classVariantKeys, board.Variant)
 	}), nil
 }
 
