@@ -65,7 +65,7 @@ function WeaponLeadersPage() {
 						<Grid key={entry.variant} size={{ xs: 12, sm: 6, md: 4 }}>
 							<LeaderboardCard
 								title={friendlyWeaponName(entry.variant)}
-								iconUrl={`/weapons/${entry.variant}.png`}
+								iconUrl={`/weapons/${entry.variant}_light.png`}
 								statsLink={{
 									variant: Variant.WEAPONS,
 									variantKey: entry.variant,

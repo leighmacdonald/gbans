@@ -12,7 +12,7 @@ import Chip from "@mui/material/Chip";
 import MenuItem from "@mui/material/MenuItem";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import { alpha } from "@mui/material/styles";
+import { alpha, useTheme } from "@mui/material/styles";
 import MuiTextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
@@ -124,6 +124,7 @@ const backstabsCell = ({ row }: RowProps<StatRow>) => (
 );
 
 function StatsComponent() {
+	const theme = useTheme();
 	const search = Route.useSearch();
 	const navigate = useNavigate();
 	const [selectedVariant, setSelectedVariant] = useState(search.variant ?? Variant.OVERALL_UNSPECIFIED);
@@ -370,13 +371,15 @@ function StatsComponent() {
 			return null;
 		}
 		if (search.variant === Variant.WEAPONS) {
-			return `/weapons/${search.variantKey}.png`;
+			const suffix = theme.palette.mode === "dark" ? "_light" : "";
+
+			return `/weapons/${search.variantKey}${suffix}.png`;
 		}
 		if (search.variant === Variant.CLASSES) {
 			return `/classes/${search.variantKey}.png`;
 		}
 		return null;
-	}, [search.variant, search.variantKey]);
+	}, [search.variant, search.variantKey, theme.palette.mode]);
 
 	const rows: StatRow[] = useMemo(() => {
 		return (data?.statContainer.value?.stats ?? []) as StatRow[];
