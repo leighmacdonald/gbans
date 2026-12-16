@@ -16,7 +16,7 @@ export const TabSection = <Tabs,>({
 }) => {
 	return (
 		<Grid
-			size={{ xs: 8, sm: 9, md: 10 }}
+			size={{ xs: 12, sm: 9, md: 10 }}
 			sx={{
 				display: tab === currentTab ? undefined : "none",
 				marginTop: 1,

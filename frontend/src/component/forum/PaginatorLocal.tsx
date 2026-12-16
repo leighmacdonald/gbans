@@ -33,6 +33,21 @@ export const PaginatorLocal = ({
 			count={count}
 			page={page}
 			rowsPerPage={rows}
+			// The rows-per-page selector plus the range and four page buttons do
+			// not fit a phone width, so the selector is hidden on xs.
+			sx={{
+				overflow: "hidden",
+				"& .MuiTablePagination-toolbar": {
+					minHeight: 40,
+					px: { xs: 0, sm: 2 },
+					justifyContent: "flex-end",
+				},
+				"& .MuiTablePagination-spacer": { display: "none" },
+				"& .MuiTablePagination-selectLabel": { display: { xs: "none", sm: "block" } },
+				"& .MuiTablePagination-input": { display: { xs: "none", sm: "inline-flex" } },
+				"& .MuiTablePagination-displayedRows": { ml: 0 },
+				"& .MuiTablePagination-actions": { ml: { xs: 0.5, sm: 2 } },
+			}}
 			onRowsPerPageChange={async (event) => {
 				onRowsChange(Number(event.target.value));
 			}}

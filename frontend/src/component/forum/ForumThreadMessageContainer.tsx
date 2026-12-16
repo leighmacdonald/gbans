@@ -94,15 +94,18 @@ export const ThreadMessageContainer = ({
 		<Paper elevation={1} id={`${message.forumMessageId}`}>
 			<Grid container>
 				<Grid
-					size={{ xs: 2 }}
+					size={{ xs: 12, sm: 3, md: 2 }}
 					sx={{
 						padding: 2,
 						backgroundColor: theme.palette.background.paper,
 					}}
 				>
 					<Stack
+						direction={{ xs: "row", sm: "column" }}
+						spacing={{ xs: 1.5, sm: 0 }}
 						sx={{
-							alignItems: "center",
+							alignItems: { xs: "center", sm: "center" },
+							minWidth: 0,
 						}}
 					>
 						<ForumAvatar
@@ -111,34 +114,41 @@ export const ThreadMessageContainer = ({
 							src={avatarHashToURL(message.avatarHash, "medium")}
 						/>
 
-						<ForumRowLink
-							label={message.personaName}
-							to={`/profile/${message.sourceId}`}
-							align={"center"}
-						/>
+						<Stack sx={{ alignItems: { xs: "flex-start", sm: "center" }, minWidth: 0 }}>
+							<ForumRowLink
+								label={message.personaName}
+								to={`/profile/${message.sourceId}`}
+								align={"center"}
+							/>
 
-						<Stack spacing={0.25} sx={{ alignItems: "center", marginTop: 1 }}>
-							<Tooltip title={renderTimestamp(message.createdOn)}>
-								<Stack
-									direction={"row"}
-									spacing={0.5}
-									sx={{ alignItems: "center", color: "text.secondary" }}
-								>
-									<AccessTimeIcon sx={{ fontSize: 14 }} />
-									<Typography variant={"caption"} noWrap>
-										{message.createdOn ? renderTimeDistance(timestampDate(message.createdOn)) : ""}
+							<Stack
+								spacing={0.25}
+								sx={{ alignItems: { xs: "flex-start", sm: "center" }, marginTop: { xs: 0.25, sm: 1 } }}
+							>
+								<Tooltip title={renderTimestamp(message.createdOn)}>
+									<Stack
+										direction={"row"}
+										spacing={0.5}
+										sx={{ alignItems: "center", color: "text.secondary" }}
+									>
+										<AccessTimeIcon sx={{ fontSize: 14 }} />
+										<Typography variant={"caption"} noWrap>
+											{message.createdOn
+												? renderTimeDistance(timestampDate(message.createdOn))
+												: ""}
+										</Typography>
+									</Stack>
+								</Tooltip>
+								{edited && message.updatedOn && (
+									<Typography variant={"caption"} color={"text.secondary"} noWrap>
+										{`Edited ${renderTimeDistance(timestampDate(message.updatedOn))}`}
 									</Typography>
-								</Stack>
-							</Tooltip>
-							{edited && message.updatedOn && (
-								<Typography variant={"caption"} color={"text.secondary"} noWrap>
-									{`Edited ${renderTimeDistance(timestampDate(message.updatedOn))}`}
-								</Typography>
-							)}
+								)}
+							</Stack>
 						</Stack>
 					</Stack>
 				</Grid>
-				<Grid size={{ xs: 10 }}>
+				<Grid size={{ xs: 12, sm: 9, md: 10 }}>
 					{edit ? (
 						<form
 							onSubmit={async (e) => {

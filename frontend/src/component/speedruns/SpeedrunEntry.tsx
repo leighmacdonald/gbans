@@ -66,7 +66,7 @@ export function RunnerChip({ participant, index }: { participant: Participant; i
 	const name = emptyOrNullString(participant.personaName) ? String(participant.steamId) : participant.personaName;
 
 	return (
-		<Stack direction="row" spacing={0.5} sx={{ flex: "0 0 auto", maxWidth: 160, alignItems: "center" }}>
+		<Stack direction="row" spacing={0.5} sx={{ flex: "0 1 auto", maxWidth: 220, alignItems: "center" }}>
 			<MedalIcon index={index} size={18} />
 			<Tooltip title={`${name} · ${participant.points} pts`}>
 				<Avatar
@@ -82,7 +82,11 @@ export function RunnerChip({ participant, index }: { participant: Participant; i
 				params={{ steamId: String(participant.steamId) }}
 				variant="body2"
 				noWrap
-				sx={{ maxWidth: 116, overflow: "hidden", textOverflow: "ellipsis" }}
+				sx={{
+					maxWidth: 168,
+					overflow: "hidden",
+					textOverflow: "ellipsis",
+				}}
 			>
 				{name}
 			</TextLink>
@@ -127,7 +131,13 @@ export function SpeedrunEntry({ run }: { run: Speedrun }) {
 			<Stack
 				direction="row"
 				spacing={1}
-				sx={{ mt: 0.5, pl: { xs: 0, sm: 4.5 }, overflow: "hidden", alignItems: "center" }}
+				sx={{
+					mt: 0.5,
+					pl: { xs: 0, sm: 4.5 },
+					flexWrap: "wrap",
+					rowGap: 0.5,
+					alignItems: "center",
+				}}
 			>
 				{topScorers(run).map((participant, index) => (
 					<RunnerChip key={String(participant.steamId)} participant={participant} index={index} />

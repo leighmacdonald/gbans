@@ -262,7 +262,16 @@ function AwardTile({ award, highlight }: { award: PlayerAward; highlight: boolea
 				</Tooltip>
 			</Stack>
 			<Tooltip title={awardTitle(award)}>
-				<Typography variant="subtitle2" noWrap sx={{ fontWeight: 700 }}>
+				<Typography
+					variant="subtitle2"
+					sx={{
+						fontWeight: 700,
+						overflow: "hidden",
+						display: "-webkit-box",
+						WebkitLineClamp: 2,
+						WebkitBoxOrient: "vertical",
+					}}
+				>
 					{awardTitle(award)}
 				</Typography>
 			</Tooltip>

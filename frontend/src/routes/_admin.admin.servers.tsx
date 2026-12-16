@@ -156,7 +156,7 @@ function AdminServers() {
 
 			columnHelper.accessor("shortName", {
 				grow: false,
-				size: 60,
+				size: 90,
 				meta: {
 					tooltip: "Short unique server identifier",
 				},
@@ -193,7 +193,7 @@ function AdminServers() {
 			columnHelper.accessor("port", {
 				header: "Port",
 				grow: false,
-				size: 60,
+				size: 90,
 			}),
 
 			columnHelper.accessor("rcon", {
@@ -244,7 +244,7 @@ function AdminServers() {
 				},
 				filterVariant: "checkbox",
 				header: "Stats",
-				size: 50,
+				size: 100,
 				grow: false,
 				Cell: boolValueCell,
 			}),
@@ -254,7 +254,7 @@ function AdminServers() {
 				},
 				filterVariant: "checkbox",
 				header: "1KU",
-				size: 50,
+				size: 80,
 				grow: false,
 				Cell: boolValueCell,
 			}),

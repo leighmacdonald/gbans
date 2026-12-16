@@ -197,9 +197,15 @@ export const ChatFeed = ({ servers }: ChatFeedProps) => {
 		py: 0.75,
 		borderBottom: `1px solid ${theme.palette.divider}`,
 		"&:hover": { bgcolor: theme.palette.action.hover },
+		// On a phone the message body drops to its own full-width line under the
+		// author and metadata, which would otherwise squeeze it to a few px.
+		flexWrap: { xs: "wrap", sm: "nowrap" },
+		"& > .MuiBox-root:first-of-type": { minWidth: { xs: 0, sm: 200 } },
 	};
 	const bodyStyle: SxProps<Theme> = {
-		flex: 1,
+		flex: { xs: "1 1 100%", sm: "1 1 0%" },
+		minWidth: 0,
+		order: { xs: 3, sm: 0 },
 		wordBreak: "break-word",
 		whiteSpace: "pre-wrap",
 	};
@@ -280,7 +286,17 @@ export const ChatFeed = ({ servers }: ChatFeedProps) => {
 								{msg.body}
 							</Typography>
 							{msg.isTeam ? <Chip label="Team" size="small" color="warning" variant="outlined" /> : null}
-							<Typography variant="caption" sx={{ ...metaStyle, width: 200 }} noWrap>
+							<Typography
+								variant="caption"
+								sx={{
+									...metaStyle,
+									width: { xs: "auto", sm: 200 },
+									maxWidth: { xs: 96, sm: 200 },
+									flexShrink: 1,
+									minWidth: 0,
+								}}
+								noWrap
+							>
 								{msg.serverName}
 							</Typography>
 							<Typography variant="caption" sx={metaStyle}>

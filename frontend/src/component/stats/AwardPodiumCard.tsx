@@ -136,10 +136,11 @@ function PlayerName({
 			variant={variant}
 			underline="hover"
 			sx={{
-				display: "block",
+				display: "-webkit-box",
 				overflow: "hidden",
-				textOverflow: "ellipsis",
-				whiteSpace: "nowrap",
+				WebkitLineClamp: 2,
+				WebkitBoxOrient: "vertical",
+				wordBreak: "break-word",
 				color: "text.primary",
 				...sx,
 			}}

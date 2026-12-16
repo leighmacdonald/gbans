@@ -17,6 +17,7 @@ import ShareIcon from "@mui/icons-material/Share";
 import TravelExploreIcon from "@mui/icons-material/TravelExplore";
 import UpdateIcon from "@mui/icons-material/Update";
 import WebAssetIcon from "@mui/icons-material/WebAsset";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ButtonGroup from "@mui/material/ButtonGroup";
 import Grid from "@mui/material/Grid";
@@ -306,15 +307,20 @@ function AdminSettings() {
 		<ContainerWithHeaderAndButtons title={"System Settings"} iconLeft={<DeveloperBoardIcon />}>
 			<Grid container spacing={2}>
 				<Grid
-					size={{ xs: 4, sm: 3, md: 2 }}
+					size={{ xs: 12, sm: 3, md: 2 }}
 					sx={{
 						padding: 0,
 					}}
 				>
-					<Stack
-						spacing={1}
+					<Box
 						sx={{
-							padding: 2,
+							// An even grid keeps the wrapped tabs aligned in columns
+							// instead of ragged rows of differing widths on phones.
+							display: { xs: "grid", sm: "flex" },
+							gridTemplateColumns: { xs: "repeat(auto-fit, minmax(150px, 1fr))", sm: "1fr" },
+							flexDirection: "column",
+							gap: 1,
+							padding: { xs: 0, sm: 2 },
 						}}
 					>
 						<TabButton
@@ -413,11 +419,12 @@ function AdminSettings() {
 						<Typography
 							sx={{
 								padding: 1,
+								gridColumn: { xs: "1 / -1", sm: "auto" },
 							}}
 						>
 							Note that many settings will not take effect until app restart.
 						</Typography>
-					</Stack>
+					</Box>
 				</Grid>
 
 				<TabSection

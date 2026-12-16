@@ -1,5 +1,4 @@
 import Box from "@mui/material/Box";
-import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import {
@@ -39,52 +38,46 @@ export const SortableTable = <TData extends MRT_RowData>({
 	return (
 		<Paper>
 			{!hideHeader && (
-				<Grid
-					container
-					direction={"row"}
-					spacing={1}
-					sx={() => ({
+				<Box
+					sx={{
 						backgroundColor: "primary.main",
 						borderRadius: "4px 4px 0 0",
-						borderRadiusBottom: 0,
 						padding: 1,
-						"@media (max-width: 768px)": {
-							flexDirection: "column",
-						},
-					})}
+						display: "flex",
+						// The title and its icon stay together on one line; buttons and
+						// toolbar actions wrap below them on narrow screens.
+						flexWrap: "wrap",
+						alignItems: "center",
+						columnGap: 2,
+						rowGap: 1,
+					}}
 				>
-					<Grid sx={{ padding: 1, paddingRight: 0, color: "white" }}>
-						<VCenteredElement icon={iconLeft} />
-					</Grid>
-					{!emptyOrNullString(title) && (
-						<Grid>
+					<Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0, color: "white" }}>
+						{iconLeft && <VCenteredElement icon={iconLeft} />}
+						{!emptyOrNullString(title) && (
 							<Typography
 								variant="h6"
 								sx={{
-									padding: 1,
-									display: "inline-block",
 									fontWeight: 900,
 									color: "white",
 								}}
 							>
 								{title}
 							</Typography>
-						</Grid>
-					)}
-					{buttons && <Grid>{buttons}</Grid>}
-					<Grid sx={{ marginLeft: "auto" }}>
-						<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-							{!hideToolbarButtons && (
-								<>
-									<MRT_ShowHideColumnsButton table={table} sx={{ color: "primary.contrastText" }} />
-									<MRT_ToggleFiltersButton table={table} sx={{ color: "primary.contrastText" }} />
-									{/*<MRT_ToggleDensePaddingButton table={table} sx={{ color: "primary.contrastText" }} />*/}
-									{/*<MRT_ToggleFullScreenButton table={table} sx={{ color: "primary.contrastText" }} />*/}
-								</>
-							)}
-						</Box>
-					</Grid>
-				</Grid>
+						)}
+					</Box>
+					{buttons && <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>{buttons}</Box>}
+					<Box sx={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 1 }}>
+						{!hideToolbarButtons && (
+							<>
+								<MRT_ShowHideColumnsButton table={table} sx={{ color: "primary.contrastText" }} />
+								<MRT_ToggleFiltersButton table={table} sx={{ color: "primary.contrastText" }} />
+								{/*<MRT_ToggleDensePaddingButton table={table} sx={{ color: "primary.contrastText" }} />*/}
+								{/*<MRT_ToggleFullScreenButton table={table} sx={{ color: "primary.contrastText" }} />*/}
+							</>
+						)}
+					</Box>
+				</Box>
 			)}
 
 			<Box sx={{ display: "grid", width: "100%" }}>

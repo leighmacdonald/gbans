@@ -110,8 +110,15 @@ function ProfileSettings() {
 	return (
 		<ContainerWithHeader title={"User Settings"} iconLeft={<ConstructionIcon />} padding={2}>
 			<Grid container spacing={2}>
-				<Grid size={{ xs: 4, sm: 3, md: 2 }}>
-					<Stack spacing={1}>
+				<Grid size={{ xs: 12, sm: 3, md: 2 }}>
+					<Box
+						sx={{
+							display: { xs: "grid", sm: "flex" },
+							gridTemplateColumns: { xs: "repeat(auto-fit, minmax(150px, 1fr))", sm: "1fr" },
+							flexDirection: "column",
+							gap: 1,
+						}}
+					>
 						<TabButton
 							tab={"general"}
 							onClick={onTabClick}
@@ -144,7 +151,7 @@ function ProfileSettings() {
 								label={"Connections"}
 							/>
 						)}
-					</Stack>
+					</Box>
 				</Grid>
 				<GeneralSection tab={tab} settings={data?.settings} onSave={onSave} />
 				<GameplaySection

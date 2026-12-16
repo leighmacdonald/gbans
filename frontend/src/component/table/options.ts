@@ -7,6 +7,9 @@ export const createDefaultTableOptions = <TData extends MRT_RowData>(): Partial<
 	initialState: { showColumnFilters: true },
 	enableFacetedValues: true,
 	enableColumnFilters: true,
+	// 180px truncates most avatar + name cells; 220px keeps them readable by
+	// swiping the table instead of cutting the name off.
+	defaultColumn: { size: 220 },
 	enableDensityToggle: false,
 	enableTopToolbar: true,
 	enableFilters: true,
@@ -24,6 +27,20 @@ export const createDefaultTableOptions = <TData extends MRT_RowData>(): Partial<
 	muiTableBodyCellProps: {
 		sx: { paddingLeft: 1, paddingRight: 1, paddingTop: 0.25, paddingBottom: 0.25 },
 	},
+	// Tighter header padding on phones leaves room for the label beside the sort
+	// button instead of ellipsizing every header down to a couple of letters.
+	muiTableHeadCellProps: {
+		sx: {
+			paddingLeft: { xs: 1, sm: 2 },
+			paddingRight: { xs: 1, sm: 2 },
+			// Range filters show two inputs side by side, which leaves each one too
+			// narrow for a full date and time, so they stack.
+			"& .MuiCollapse-root .MuiBox-root": { gridTemplateColumns: "1fr" },
+		},
+	},
+	// The picker input defaults to a fixed 160px box that clips "MM/DD/YYYY hh:mm aa".
+	muiFilterDateTimePickerProps: { slotProps: { textField: { fullWidth: true, sx: { width: "100%" } } } },
+	muiFilterDatePickerProps: { slotProps: { textField: { fullWidth: true, sx: { width: "100%" } } } },
 });
 
 export type Updater<T> = T | ((old: T) => T);

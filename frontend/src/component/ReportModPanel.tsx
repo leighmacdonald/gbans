@@ -8,6 +8,8 @@ import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useAppForm } from "../contexts/formContext.tsx";
@@ -23,6 +25,8 @@ import { BanCreateModal } from "./modal/BanCreateModal.tsx";
 
 export const ReportModPanel = ({ reportId }: { reportId: number }) => {
 	const queryClient = useQueryClient();
+	const theme = useTheme();
+	const compact = useMediaQuery(theme.breakpoints.down("sm"));
 	const { sendFlash, sendError } = useUserFlashCtx();
 	const { data: reportResponse, isLoading, isError, error } = useQuery(report, { reportId });
 
@@ -110,7 +114,7 @@ export const ReportModPanel = ({ reportId }: { reportId: number }) => {
 								}}
 							/>
 							<form.AppForm>
-								<ButtonGroup fullWidth>
+								<ButtonGroup fullWidth orientation={compact ? "vertical" : "horizontal"}>
 									{report && (
 										<Button
 											variant={"contained"}

@@ -191,7 +191,7 @@ function ChatLogs() {
 			columnHelper.accessor("serverId", {
 				header: "Server",
 				grow: false,
-				size: 100,
+				size: 180,
 				enableSorting: false,
 				filterVariant: "multi-select",
 				filterSelectOptions: serverSelectOptions(serversSorted),
@@ -222,7 +222,7 @@ function ChatLogs() {
 			columnHelper.accessor("steamId", {
 				header: "SteamID",
 				grow: true,
-				size: 120,
+				size: 220,
 				enableSorting: false,
 				enableColumnFilter: true,
 				filterFn: (row, _, filterValue) => {

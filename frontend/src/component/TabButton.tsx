@@ -16,9 +16,12 @@ export const TabButton = <Tabs,>({ currentTab, tab, label, onClick, icon }: TabB
 			onClick={() => onClick(tab)}
 			variant={"contained"}
 			startIcon={icon}
-			fullWidth
 			title={label}
-			style={{ justifyContent: "flex-start" }}
+			sx={{
+				justifyContent: "flex-start",
+				width: "100%",
+				whiteSpace: "nowrap",
+			}}
 		>
 			{label}
 		</Button>

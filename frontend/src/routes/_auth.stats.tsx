@@ -563,7 +563,7 @@ function StatsComponent() {
 						columnHelper.accessor((row) => (row as OverallStats).points ?? "", {
 							id: "points",
 							header: "Points",
-							size: 100,
+							size: 110,
 							grow: false,
 							enableSorting: false,
 							enableColumnFilter: false,
@@ -592,7 +592,7 @@ function StatsComponent() {
 
 			columnHelper.accessor("deaths", {
 				header: "Deaths",
-				size: 100,
+				size: 110,
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
@@ -600,7 +600,7 @@ function StatsComponent() {
 			}),
 			columnHelper.accessor("damage", {
 				header: "Damage",
-				size: 100,
+				size: 110,
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
@@ -616,7 +616,7 @@ function StatsComponent() {
 			}),
 			columnHelper.accessor("healing", {
 				header: "Healing",
-				size: 100,
+				size: 110,
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
@@ -640,7 +640,7 @@ function StatsComponent() {
 			}),
 			columnHelper.accessor("airshots", {
 				header: "Airshots",
-				size: 100,
+				size: 120,
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
@@ -648,7 +648,7 @@ function StatsComponent() {
 			}),
 			columnHelper.accessor("headshots", {
 				header: "HS (K)",
-				size: 100,
+				size: 110,
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
@@ -656,7 +656,7 @@ function StatsComponent() {
 			}),
 			columnHelper.accessor("backstabs", {
 				header: "BS (K)",
-				size: 100,
+				size: 110,
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
@@ -665,7 +665,7 @@ function StatsComponent() {
 
 			columnHelper.accessor("wasHeadshot", {
 				header: "Was HS",
-				size: 100,
+				size: 110,
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
@@ -673,7 +673,7 @@ function StatsComponent() {
 			}),
 			columnHelper.accessor("wasBackstabbed", {
 				header: "Was BS",
-				size: 100,
+				size: 110,
 				grow: false,
 				enableSorting: false,
 				enableColumnFilter: false,
