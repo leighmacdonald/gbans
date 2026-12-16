@@ -124,18 +124,15 @@ export const ReportViewComponent = ({
 								}}
 							>
 								<TabList
-									variant={"fullWidth"}
+									variant="scrollable"
+									scrollButtons="auto"
+									allowScrollButtonsMobile
 									onChange={handleChange}
 									aria-label="ReportCreatePage detail tabs"
 								>
 									<Tab label="Description" icon={<DescriptionIcon />} iconPosition={"start"} />
 									{hasPermission(Permission.REPORT_ADMIN) && (
-										<Tab
-											sx={{ height: 20 }}
-											label={`Chat Logs`}
-											icon={<MessageIcon />}
-											iconPosition={"start"}
-										/>
+										<Tab label={`Chat Logs`} icon={<MessageIcon />} iconPosition={"start"} />
 									)}
 									{hasPermission(Permission.REPORT_ADMIN) && (
 										<Tab label={`Connections`} icon={<LanIcon />} iconPosition={"start"} />
@@ -187,10 +184,10 @@ export const ReportViewComponent = ({
 									{/*<Grid size={{ xs: 4 }}>*/}
 									{/*    <Typography>Server:&nbsp;{report.demo.server_name_short}</Typography>*/}
 									{/*</Grid>*/}
-									<Grid size={{ xs: 2 }}>
+									<Grid size={{ xs: 6, sm: 2 }}>
 										<Typography>Tick:&nbsp;{report.report.demoTick}</Typography>
 									</Grid>
-									<Grid size={{ xs: 2 }}>
+									<Grid size={{ xs: 6, sm: 2 }}>
 										<Typography>ID:&nbsp;{report.report.demoId}</Typography>
 									</Grid>
 								</Grid>

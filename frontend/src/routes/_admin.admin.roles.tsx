@@ -71,7 +71,7 @@ function AdminRoles() {
 				header: "Role ID",
 				grow: false,
 				enableColumnFilter: false,
-				size: 40,
+				size: 110,
 			}),
 			columnHelper.accessor("roleName", {
 				header: "Role Name",
@@ -103,13 +103,13 @@ function AdminRoles() {
 			columnHelper.accessor("createdOn", {
 				header: "Created On",
 				grow: false,
-				size: 120,
+				size: 130,
 				Cell: createdOnCell,
 			}),
 			columnHelper.accessor("updatedOn", {
 				header: "Updated On",
 				grow: false,
-				size: 120,
+				size: 130,
 				Cell: updatedOnCell,
 			}),
 		];

@@ -71,8 +71,9 @@ export const ForumRecentThreadsCard = ({ steamId }: { steamId: string }) => {
 										sx={{
 											minWidth: 0,
 											overflow: "hidden",
-											textOverflow: "ellipsis",
-											whiteSpace: "nowrap",
+											display: "-webkit-box",
+											WebkitLineClamp: 2,
+											WebkitBoxOrient: "vertical",
 										}}
 									>
 										{thread.excerpt}

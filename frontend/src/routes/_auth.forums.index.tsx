@@ -77,15 +77,7 @@ const CategoryBlock = ({ category }: { category: Category }) => {
 			buttons={buttons}
 			padding={1.5}
 		>
-			<Stack
-				spacing={1}
-				sx={{
-					overflow: "hidden",
-					textOverflow: "ellipsis",
-					whiteSpace: "nowrap",
-					width: "100%",
-				}}
-			>
+			<Stack spacing={1} sx={{ width: "100%" }}>
 				{category.description !== "" && <Typography>{category.description}</Typography>}
 				{category.forums.map((f) => {
 					return (
@@ -100,16 +92,16 @@ const CategoryBlock = ({ category }: { category: Category }) => {
 							}}
 						>
 							<Grid
-								size={{ xs: 5 }}
+								size={{ xs: 12, sm: 5 }}
 								sx={{
 									margin: 0,
 								}}
 							>
 								<VCenterBox justify={"left"}>
-									<Stack direction={"row"} spacing={1}>
+									<Stack direction={"row"} spacing={1} sx={{ minWidth: 0, width: "100%" }}>
 										<VCenteredElement icon={<ChatIcon />} />
 
-										<Stack>
+										<Stack sx={{ minWidth: 0 }}>
 											<VCenterBox>
 												<ForumRowLink label={f.title} to={`/forums/${f.forumId}`} />
 											</VCenterBox>
@@ -120,7 +112,7 @@ const CategoryBlock = ({ category }: { category: Category }) => {
 									</Stack>
 								</VCenterBox>
 							</Grid>
-							<Grid size={{ xs: 2 }}>
+							<Grid size={{ xs: 12, sm: 2 }}>
 								<Stack direction={"row"} spacing={1}>
 									<Stack>
 										<Typography variant={"body2"} align={"left"}>
@@ -138,9 +130,9 @@ const CategoryBlock = ({ category }: { category: Category }) => {
 									</Stack>
 								</Stack>
 							</Grid>
-							<Grid size={{ xs: 5 }}>
+							<Grid size={{ xs: 12, sm: 5 }}>
 								{f.recentForumThreadId && f.recentForumThreadId > 0 ? (
-									<Stack direction={"row"} spacing={2}>
+									<Stack direction={"row"} spacing={2} sx={{ minWidth: 0 }}>
 										<VCenteredElement
 											icon={
 												<Avatar
@@ -149,7 +141,7 @@ const CategoryBlock = ({ category }: { category: Category }) => {
 												/>
 											}
 										/>
-										<Stack>
+										<Stack sx={{ minWidth: 0 }}>
 											<ForumRowLink
 												variant={"body1"}
 												label={f.recentForumTitle ?? ""}

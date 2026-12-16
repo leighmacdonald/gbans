@@ -39,7 +39,12 @@ export const ForumAvatar = ({ src, alt, online }: { src: string; alt: string; on
 				},
 			}}
 		>
-			<Avatar variant={"circular"} sx={{ height: "120px", width: "120px" }} src={src} alt={alt} />
+			<Avatar
+				variant={"circular"}
+				sx={{ height: { xs: 48, sm: 80, md: 120 }, width: { xs: 48, sm: 80, md: 120 } }}
+				src={src}
+				alt={alt}
+			/>
 		</Badge>
 	);
 };

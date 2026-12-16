@@ -337,7 +337,7 @@ function Servers() {
 			[
 				columnHelper.accessor("cc", {
 					header: "CC",
-					size: 40,
+					size: 80,
 					Cell: ccCell,
 				}),
 				columnHelper.accessor("name", {
@@ -352,13 +352,13 @@ function Servers() {
 				}),
 				columnHelper.accessor("players", {
 					header: "Players",
-					size: 50,
+					size: 110,
 					Cell: playersCell,
 				}),
 				columnHelper.accessor("distance", {
 					header: "Dist",
 
-					size: 60,
+					size: 90,
 					meta: {
 						tooltip: "Approximate distance from you",
 					},
@@ -366,7 +366,7 @@ function Servers() {
 				}),
 				columnHelper.display({
 					header: "Cp",
-					size: 30,
+					size: 80,
 					meta: {
 						tooltip: "Copy to clipboard",
 					},
@@ -444,15 +444,14 @@ function Servers() {
 					<Grid
 						container
 						spacing={2}
-						style={{
+						sx={{
 							width: "100%",
-							flexWrap: "nowrap",
+							flexWrap: { xs: "wrap", sm: "nowrap" },
 							alignItems: "center",
-							padding: 10,
-							// justifyContent: 'center'
+							p: 1.25,
 						}}
 					>
-						<Grid size={{ xs: 2 }}>
+						<Grid size={{ xs: 6, sm: 2 }}>
 							<FormControlLabel
 								control={
 									<Switch checked={showOpenOnly} onChange={onShowOpenOnlyChanged} name="checkedA" />
@@ -460,7 +459,7 @@ function Servers() {
 								label="Open Slots"
 							/>
 						</Grid>
-						<Grid size={{ xs: 2 }}>
+						<Grid size={{ xs: 6, sm: 2 }}>
 							<FormControl>
 								<InputLabel id="region-selector-label">Region</InputLabel>
 								<Select<string>
@@ -480,7 +479,7 @@ function Servers() {
 								</Select>
 							</FormControl>
 						</Grid>
-						<Grid size={{ xs: 2 }}>
+						<Grid size={{ xs: 6, sm: 2 }}>
 							<FormControlLabel
 								control={
 									<Switch
@@ -492,7 +491,7 @@ function Servers() {
 								label="By Range"
 							/>
 						</Grid>
-						<Grid size={{ xs: 6 }} style={{ paddingRight: "2rem" }}>
+						<Grid size={{ xs: 12, sm: 6 }} sx={{ paddingRight: { xs: 2, sm: "2rem" } }}>
 							<RangeSlider
 								style={{
 									zIndex: 1000,

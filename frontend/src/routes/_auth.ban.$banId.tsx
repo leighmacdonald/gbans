@@ -139,7 +139,7 @@ function BanPage() {
 
 	return (
 		<Grid container spacing={2}>
-			<Grid size={{ xs: 8 }}>
+			<Grid size={{ xs: 12, md: 8 }}>
 				<Stack spacing={2}>
 					{canPost && (banMessages?.messages ?? []).length === 0 && (
 						<ContainerWithHeader title={`Ban Appeal #${banData.ban.banId}`}>
@@ -233,7 +233,7 @@ function BanPage() {
 					)}
 				</Stack>
 			</Grid>
-			<Grid size={{ xs: 4 }}>
+			<Grid size={{ xs: 12, md: 4 }}>
 				<Stack spacing={2}>
 					<ProfileInfoBox steamId={banData.ban.targetId} />
 

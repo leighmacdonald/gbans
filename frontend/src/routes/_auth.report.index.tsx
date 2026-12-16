@@ -188,7 +188,7 @@ const UserReportHistory = () => {
 			}),
 			columnHelper.accessor("report.reportStatus", {
 				header: "Status",
-				size: 150,
+				size: 180,
 				filterVariant: "multi-select",
 				filterSelectOptions: enumValues(ReportStatus).map((status) => ({
 					label: ReportStatus[status],
@@ -226,7 +226,7 @@ const UserReportHistory = () => {
 				enableColumnActions: false,
 				enableColumnFilter: false,
 				enableSorting: false,
-				size: 85,
+				size: 90,
 				grow: false,
 				Cell: viewCell,
 			}),
@@ -351,7 +351,7 @@ const ReportCreateForm = (): JSX.Element => {
 							}}
 						/>
 					</Grid>
-					<Grid size={{ xs: 6 }}>
+					<Grid size={{ xs: 12, sm: 6 }}>
 						<form.AppField
 							name={"reason"}
 							children={(field) => {
@@ -376,7 +376,7 @@ const ReportCreateForm = (): JSX.Element => {
 						/>
 					</Grid>
 
-					<Grid size={{ xs: 6 }}>
+					<Grid size={{ xs: 12, sm: 6 }}>
 						<form.AppField
 							name={"reasonText"}
 							children={(field) => {
@@ -393,7 +393,7 @@ const ReportCreateForm = (): JSX.Element => {
 					</Grid>
 					{Boolean(demoId) && (
 						<>
-							<Grid size={{ xs: 6 }}>
+							<Grid size={{ xs: 12, sm: 6 }}>
 								<form.AppField
 									name={"demoId"}
 									children={(field) => {
@@ -401,7 +401,7 @@ const ReportCreateForm = (): JSX.Element => {
 									}}
 								/>
 							</Grid>
-							<Grid size={{ xs: 6 }}>
+							<Grid size={{ xs: 12, sm: 6 }}>
 								<form.AppField
 									name={"demoTick"}
 									children={(field) => {

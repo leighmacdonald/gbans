@@ -227,6 +227,7 @@ function MatchesIndexPage() {
 				header: "Start Time",
 				filterVariant: "datetime-range",
 				grow: false,
+				size: 240,
 				Cell: startTimeCell,
 			}),
 

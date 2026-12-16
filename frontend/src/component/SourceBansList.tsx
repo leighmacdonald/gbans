@@ -32,10 +32,10 @@ export const SourceBansList = ({ steamId, isReporter }: SourceBansListProps) => 
 		>
 			<Stack spacing={1}>
 				<TableContainer>
-					<Table size="small">
+					<Table size="small" sx={{ minWidth: 640 }}>
 						<TableHead>
 							<TableRow>
-								<TableCell>Created</TableCell>
+								<TableCell sx={{ whiteSpace: "nowrap" }}>Created</TableCell>
 								<TableCell>Source</TableCell>
 								<TableCell>Name</TableCell>
 								<TableCell>Reason</TableCell>
@@ -46,7 +46,9 @@ export const SourceBansList = ({ steamId, isReporter }: SourceBansListProps) => 
 							{data.bans.map((ban: SourceBanRecord) => {
 								return (
 									<TableRow key={`ban-${String(ban.createdOn)}`} hover>
-										<TableCell>{renderTimestamp(ban.createdOn)}</TableCell>
+										<TableCell sx={{ whiteSpace: "nowrap" }}>
+											{renderTimestamp(ban.createdOn)}
+										</TableCell>
 										<TableCell>{ban.siteName}</TableCell>
 										<TableCell>{ban.personaName}</TableCell>
 										<TableCell>{ban.reason}</TableCell>

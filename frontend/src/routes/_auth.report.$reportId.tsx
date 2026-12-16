@@ -102,13 +102,13 @@ function ReportView() {
 			<Grid size={{ xs: 12, md: 4 }}>
 				<div>
 					<Grid container spacing={2}>
-						<Grid size={{ xs: 6, md: 12 }}>
+						<Grid size={{ xs: 12, md: 12 }}>
 							{reportResp?.report?.report?.targetId && (
 								<ProfileInfoBox steamId={reportResp?.report?.report?.targetId} />
 							)}
 						</Grid>
 						{banResp?.ban && (
-							<Grid size={{ xs: 6, md: 12 }}>
+							<Grid size={{ xs: 12, md: 12 }}>
 								<ContainerWithHeader
 									title={banResp.ban.banType === BanType.BANNED ? "Banned" : "Muted"}
 									iconLeft={
@@ -188,11 +188,11 @@ function ReportView() {
 								</ContainerWithHeader>
 							</Grid>
 						)}
-						<Grid size={{ xs: 6, md: 12 }}>
+						<Grid size={{ xs: 12, md: 12 }}>
 							<SteamIDList steamId={reportResp?.report?.report?.targetId ?? ""} />
 						</Grid>
-						<Grid size={{ xs: 6, md: 12 }}>{reportStatusView}</Grid>
-						<Grid size={{ xs: 6, md: 12 }}>
+						<Grid size={{ xs: 12, md: 12 }}>{reportStatusView}</Grid>
+						<Grid size={{ xs: 12, md: 12 }}>
 							<ContainerWithHeader title={"Report Details"} iconLeft={<InfoIcon />}>
 								<List sx={{ width: "100%" }}>
 									<ListItem
@@ -253,7 +253,7 @@ function ReportView() {
 							</ContainerWithHeader>
 						</Grid>
 						{hasPermission(Permission.REPORT_ADMIN) && (
-							<Grid size={{ xs: 6, md: 12 }}>
+							<Grid size={{ xs: 12, md: 12 }}>
 								<ReportModPanel reportId={Number(reportId)} />
 							</Grid>
 						)}
