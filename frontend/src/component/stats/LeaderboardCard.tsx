@@ -42,9 +42,51 @@ export function LeaderboardCard({
 	const [iconFailed, setIconFailed] = useState(false);
 
 	return (
-		<Paper sx={{ padding: 2, height: "100%", overflow: "hidden" }}>
-			<Stack direction="row" spacing={1} alignItems="center" sx={{ marginBottom: 1.5 }}>
-				{iconUrl && !iconFailed && <BoxImage src={iconUrl} onError={() => setIconFailed(true)} />}
+		<Paper sx={{ height: "100%", overflow: "hidden" }}>
+			<Box
+				sx={{
+					display: "flex",
+					alignItems: "center",
+					gap: 1,
+					minHeight: 56,
+					paddingX: 2,
+					paddingY: 1,
+					backgroundColor: "primary.main",
+					color: "common.white",
+				}}
+			>
+				{iconUrl && (
+					<Box
+						sx={{
+							width: 40,
+							height: 40,
+							flexShrink: 0,
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+						}}
+					>
+						{iconFailed ? (
+							<Box
+								sx={{
+									width: 40,
+									height: 40,
+									borderRadius: 1,
+									display: "flex",
+									alignItems: "center",
+									justifyContent: "center",
+									backgroundColor: "rgba(255, 255, 255, 0.16)",
+								}}
+							>
+								<Typography aria-hidden sx={{ fontWeight: 700, lineHeight: 1 }}>
+									{title.charAt(0).toUpperCase()}
+								</Typography>
+							</Box>
+						) : (
+							<BoxImage src={iconUrl} onError={() => setIconFailed(true)} />
+						)}
+					</Box>
+				)}
 				{statsLink ? (
 					<TextLink
 						to="/stats"
@@ -56,17 +98,17 @@ export function LeaderboardCard({
 						}}
 						variant="h5"
 						underline="hover"
-						sx={{ fontWeight: 700, lineHeight: 1.1 }}
+						sx={{ color: "inherit", fontWeight: 700, lineHeight: 1.1, minWidth: 0 }}
 					>
 						{title}
 					</TextLink>
 				) : (
-					<Typography variant="h5" sx={{ fontWeight: 700, lineHeight: 1.1 }}>
+					<Typography variant="h5" sx={{ fontWeight: 700, lineHeight: 1.1, minWidth: 0 }}>
 						{title}
 					</Typography>
 				)}
-			</Stack>
-			<Stack spacing={1}>
+			</Box>
+			<Stack spacing={1} sx={{ padding: 2 }}>
 				{players.length === 0 && (
 					<Typography variant="body2" color="textSecondary">
 						No qualifying players.
@@ -77,10 +119,9 @@ export function LeaderboardCard({
 						key={entry.player.steamId}
 						direction="row"
 						spacing={1}
-						alignItems="center"
-						justifyContent="space-between"
+						sx={{ alignItems: "center", justifyContent: "space-between" }}
 					>
-						<Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
+						<Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
 							<RankBadge index={index} />
 							<PersonCell
 								steamId={entry.player.steamId}
@@ -88,7 +129,7 @@ export function LeaderboardCard({
 								avatarHash={entry.player.avatarHash}
 							/>
 						</Stack>
-						<Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0 }}>
+						<Stack direction="row" spacing={1.5} sx={{ alignItems: "center", flexShrink: 0 }}>
 							<Typography variant="body2" title={valueLabel} sx={{ textAlign: "right", minWidth: 40 }}>
 								<CompactNumber value={entry.value} />
 							</Typography>
