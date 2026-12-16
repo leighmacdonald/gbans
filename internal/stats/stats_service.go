@@ -506,6 +506,9 @@ func (s Service) QueryStats(ctx context.Context, request *v1.QueryStatsRequest) 
 		if errors.Is(errStats, database.ErrNoResult) {
 			return resp, nil
 		}
+		if errors.Is(errStats, rpc.ErrBadRequest) {
+			return nil, connect.NewError(connect.CodeInvalidArgument, errStats)
+		}
 		slog.Error("Failed to load stats",
 			slog.String("variant", opts.Variant.String()),
 			slog.Time("timeStamp", opts.TimeStamp),
