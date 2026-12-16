@@ -64,6 +64,7 @@ function LeadersLayout() {
 							<ButtonLink
 								key={tab.to}
 								to={tab.to}
+								search={{ statsBucketId: bucketID }}
 								variant={location.pathname === tab.to ? "contained" : "outlined"}
 							>
 								{tab.label}
