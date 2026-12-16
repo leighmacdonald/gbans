@@ -25,7 +25,7 @@ type VariantLeaderboard struct {
 // classVariantKeys are the variants in stats_summary_*_variants_view that
 // represent TF2 classes rather than weapons.
 var classVariantKeys = []string{
-	"scout", "soldier", "pyro", "demoman", "heavy", "engineer", medicClassVariant, "spy",
+	"scout", "soldier", "pyro", "demoman", "heavy", "engineer", medicClassVariant, "sniper", "spy",
 }
 
 const medicClassVariant = "medic"
@@ -149,14 +149,22 @@ func killsLeaderMetric() leaderMetric {
 
 // classLeaderMetric ranks medic by healing and every other class by kills, since
 // healing is a medic's primary contribution. Medics qualify on healing rather
-// than kills for the same reason.
+// than kills for the same reason. The eligibility is built from squirrel
+// expressions rather than a raw OR string so it stays parenthesised inside
+// the caller's AND clause and cannot bypass the stats bucket filter.
 func classLeaderMetric() leaderMetric {
 	return leaderMetric{
 		orderExpr: "CASE WHEN v.variant = 'medic' THEN v.healing ELSE v.kills END",
-		eligibility: sq.Expr(
-			"(v.variant = ? AND v.healing >= ?) OR (v.variant <> ? AND v.kills >= ?)",
-			medicClassVariant, MinHealing, medicClassVariant, MinKills,
-		),
+		eligibility: sq.Or{
+			sq.And{
+				sq.Eq{"v.variant": medicClassVariant},
+				sq.GtOrEq{"v.healing": MinHealing},
+			},
+			sq.And{
+				sq.NotEq{"v.variant": medicClassVariant},
+				sq.GtOrEq{"v.kills": MinKills},
+			},
+		},
 	}
 }
 
@@ -179,8 +187,9 @@ func (r Repository) topVariantLeaders(
 	}
 
 	innerColumns := append([]string{
+		"v.stats_bucket_id",
 		"v.variant",
-		"row_number() OVER (PARTITION BY v.variant ORDER BY " + metric.orderExpr + " DESC, v.steam_id ASC) AS pos",
+		"row_number() OVER (PARTITION BY v.stats_bucket_id, v.variant ORDER BY " + metric.orderExpr + " DESC, v.steam_id ASC) AS pos",
 	}, prefixedColumns(leaderVariantColumns, "v.")...)
 	inner := r.Builder().Select(innerColumns...).
 		From("stats_summary_alltime_variants_view v").
@@ -189,6 +198,9 @@ func (r Repository) topVariantLeaders(
 	outerColumns := append([]string{"t.variant"}, prefixedColumns(leaderVariantColumns, "t.")...)
 	builder := r.Builder().Select(outerColumns...).
 		FromSelect(inner, "t").
+		// Filter the bucket again at the outer level as well as inside the
+		// inner query so leaderboards can never mix rows across buckets.
+		Where(sq.Eq{"t.stats_bucket_id": statsBucketID}).
 		Where(sq.Expr("t.pos <= ?", limit)).
 		OrderBy("t.variant ASC", "t.pos ASC")
 
