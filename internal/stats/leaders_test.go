@@ -73,7 +73,7 @@ func TestLeaders(t *testing.T) {
 		require.NotEmpty(t, boards)
 		for _, board := range boards {
 			require.Contains(t, []string{
-				"scout", "soldier", "pyro", "demoman", "heavy", "engineer", "medic", "spy",
+				"scout", "soldier", "pyro", "demoman", "heavy", "engineer", "medic", "sniper", "spy",
 			}, board.Variant)
 			require.NotEmpty(t, board.Players)
 			require.LessOrEqual(t, len(board.Players), 5)
@@ -93,6 +93,27 @@ func TestLeaders(t *testing.T) {
 				}
 			}
 		}
+		require.True(t, slices.ContainsFunc(boards, func(board stats.VariantLeaderboard) bool {
+			return board.Variant == "sniper"
+		}), "sniper must be included in class leaders")
+	})
+
+	t.Run("bucket isolation", func(t *testing.T) {
+		// A bucket with no matches must return empty boards for every leader
+		// type instead of leaking rows from the populated bucket.
+		emptyBucketID := bucketID + 1000
+
+		classes, errClasses := statSvc.ClassLeaders(ctx, emptyBucketID)
+		require.NoError(t, errClasses)
+		require.Empty(t, classes)
+
+		weapons, errWeapons := statSvc.WeaponLeaders(ctx, emptyBucketID)
+		require.NoError(t, errWeapons)
+		require.Empty(t, weapons)
+
+		overall, errOverall := statSvc.OverallLeaders(ctx, emptyBucketID)
+		require.NoError(t, errOverall)
+		require.Empty(t, overall)
 	})
 
 	t.Run("weapons", func(t *testing.T) {
