@@ -72,7 +72,7 @@ function WeaponLeadersPage() {
 									statsBucketId: bucketID,
 								}}
 								players={entry.players.flatMap((row) =>
-									row.player ? [{ player: row.player, kills: Number(row.kills) }] : [],
+									row.player ? [{ player: row.player, value: Number(row.kills) }] : [],
 								)}
 							/>
 						</Grid>

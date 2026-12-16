@@ -12,7 +12,7 @@ import { TextLink } from "../TextLink.tsx";
 
 export type LeaderboardPlayer = {
 	player: PersonDisplay;
-	kills: number;
+	value: number;
 	points?: number;
 };
 
@@ -27,10 +27,18 @@ type LeaderboardCardProps = {
 	iconUrl?: string | null;
 	players: LeaderboardPlayer[];
 	showPoints?: boolean;
+	valueLabel?: string;
 	statsLink?: LeaderboardStatsLink;
 };
 
-export function LeaderboardCard({ title, iconUrl, players, showPoints = false, statsLink }: LeaderboardCardProps) {
+export function LeaderboardCard({
+	title,
+	iconUrl,
+	players,
+	showPoints = false,
+	valueLabel = "Kills",
+	statsLink,
+}: LeaderboardCardProps) {
 	const [iconFailed, setIconFailed] = useState(false);
 
 	return (
@@ -81,8 +89,8 @@ export function LeaderboardCard({ title, iconUrl, players, showPoints = false, s
 							/>
 						</Stack>
 						<Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0 }}>
-							<Typography variant="body2" title="Kills" sx={{ textAlign: "right", minWidth: 40 }}>
-								<CompactNumber value={entry.kills} />
+							<Typography variant="body2" title={valueLabel} sx={{ textAlign: "right", minWidth: 40 }}>
+								<CompactNumber value={entry.value} />
 							</Typography>
 							{showPoints && (
 								<Typography

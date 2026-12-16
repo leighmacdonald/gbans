@@ -77,9 +77,20 @@ func TestLeaders(t *testing.T) {
 			}, board.Variant)
 			require.NotEmpty(t, board.Players)
 			require.LessOrEqual(t, len(board.Players), 5)
-			for _, player := range board.Players {
+			for idx, player := range board.Players {
 				require.Equal(t, board.Variant, player.Variant)
+				if board.Variant == "medic" {
+					require.GreaterOrEqual(t, player.Healing, uint64(stats.MinHealing))
+					if idx > 0 {
+						require.LessOrEqual(t, player.Healing, board.Players[idx-1].Healing)
+					}
+
+					continue
+				}
 				require.GreaterOrEqual(t, player.Kills, uint64(stats.MinKills))
+				if idx > 0 {
+					require.LessOrEqual(t, player.Kills, board.Players[idx-1].Kills)
+				}
 			}
 		}
 	})

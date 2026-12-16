@@ -25,8 +25,10 @@ type VariantLeaderboard struct {
 // classVariantKeys are the variants in stats_summary_*_variants_view that
 // represent TF2 classes rather than weapons.
 var classVariantKeys = []string{
-	"scout", "soldier", "pyro", "demoman", "heavy", "engineer", "medic", "spy",
+	"scout", "soldier", "pyro", "demoman", "heavy", "engineer", medicClassVariant, "spy",
 }
+
+const medicClassVariant = "medic"
 
 // pseudoWeaponKeys are non-weapon kill/variant keys recorded by the parser.
 // They are real rows in the summary views but meaningless as weapon boards.
@@ -131,6 +133,33 @@ func overallScanTargets(stat *OverallStats) []any {
 	}
 }
 
+// leaderMetric controls how a variant board is ranked and who qualifies for it.
+type leaderMetric struct {
+	orderExpr   string
+	eligibility sq.Sqlizer
+}
+
+// killsLeaderMetric ranks by kills, the default for weapon boards.
+func killsLeaderMetric() leaderMetric {
+	return leaderMetric{
+		orderExpr:   "v.kills",
+		eligibility: sq.GtOrEq{"v.kills": MinKills},
+	}
+}
+
+// classLeaderMetric ranks medic by healing and every other class by kills, since
+// healing is a medic's primary contribution. Medics qualify on healing rather
+// than kills for the same reason.
+func classLeaderMetric() leaderMetric {
+	return leaderMetric{
+		orderExpr: "CASE WHEN v.variant = 'medic' THEN v.healing ELSE v.kills END",
+		eligibility: sq.Expr(
+			"(v.variant = ? AND v.healing >= ?) OR (v.variant <> ? AND v.kills >= ?)",
+			medicClassVariant, MinHealing, medicClassVariant, MinKills,
+		),
+	}
+}
+
 // topVariantLeaders returns the top limit players for every variant selected
 // by constraint. row_number (rather than the view's rank) keeps exactly limit
 // rows per variant even when the top positions are tied.
@@ -138,11 +167,12 @@ func (r Repository) topVariantLeaders(
 	ctx context.Context,
 	statsBucketID uint32,
 	constraint sq.Sqlizer,
+	metric leaderMetric,
 	limit uint64,
 ) ([]VariantLeaderboard, error) {
 	constraints := sq.And{
 		sq.Eq{"v.stats_bucket_id": statsBucketID},
-		sq.GtOrEq{"v.kills": MinKills},
+		metric.eligibility,
 	}
 	if constraint != nil {
 		constraints = append(constraints, constraint)
@@ -150,7 +180,7 @@ func (r Repository) topVariantLeaders(
 
 	innerColumns := append([]string{
 		"v.variant",
-		"row_number() OVER (PARTITION BY v.variant ORDER BY v.kills DESC, v.steam_id ASC) AS pos",
+		"row_number() OVER (PARTITION BY v.variant ORDER BY " + metric.orderExpr + " DESC, v.steam_id ASC) AS pos",
 	}, prefixedColumns(leaderVariantColumns, "v.")...)
 	inner := r.Builder().Select(innerColumns...).
 		From("stats_summary_alltime_variants_view v").
@@ -192,7 +222,7 @@ func (r Repository) topVariantLeaders(
 }
 
 func (r Repository) ClassLeaders(ctx context.Context, statsBucketID uint32) ([]VariantLeaderboard, error) {
-	boards, err := r.topVariantLeaders(ctx, statsBucketID, sq.Eq{"v.variant": classVariantKeys}, classLeaderLimit)
+	boards, err := r.topVariantLeaders(ctx, statsBucketID, sq.Eq{"v.variant": classVariantKeys}, classLeaderMetric(), classLeaderLimit)
 	if err != nil {
 		return nil, err
 	}
@@ -210,7 +240,7 @@ func (r Repository) ClassLeaders(ctx context.Context, statsBucketID uint32) ([]V
 }
 
 func (r Repository) WeaponLeaders(ctx context.Context, statsBucketID uint32) ([]VariantLeaderboard, error) {
-	boards, err := r.topVariantLeaders(ctx, statsBucketID, nil, weaponLeaderLimit)
+	boards, err := r.topVariantLeaders(ctx, statsBucketID, nil, killsLeaderMetric(), weaponLeaderLimit)
 	if err != nil {
 		return nil, err
 	}

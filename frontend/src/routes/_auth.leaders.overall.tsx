@@ -35,7 +35,7 @@ function OverallLeadersPage() {
 	const players = useMemo(
 		() =>
 			(data?.players ?? []).flatMap((row) =>
-				row.player ? [{ player: row.player, kills: Number(row.kills), points: Number(row.points) }] : [],
+				row.player ? [{ player: row.player, value: Number(row.kills), points: Number(row.points) }] : [],
 			),
 		[data],
 	);
