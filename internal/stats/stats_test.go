@@ -2317,3 +2317,28 @@ func TestBannedPlayersExcludedFromSummaryViews(t *testing.T) {
 	require.Len(t, rows, 6)
 	require.Contains(t, rows, bannedID)
 }
+
+func TestQueryStatsVariantRequiresKey(t *testing.T) {
+	t.Parallel()
+	testFixture := tests.NewFixture()
+	defer testFixture.Close()
+
+	client, cleanup := newTestStatsClient(t, testFixture, steamid.RandSID64())
+	defer cleanup()
+
+	for _, variant := range []statsv1.Variant{
+		statsv1.Variant_VARIANT_CLASSES,
+		statsv1.Variant_VARIANT_WEAPONS,
+	} {
+		_, errResp := client.QueryStats(t.Context(), &statsv1.QueryStatsRequest{
+			StatsBucketId: new(uint32(1)),
+			TimeBucket:    statsv1.TimeBucket_TIME_BUCKET_ALLTIME.Enum(), //nolint:misspell // generated enum name.
+			Time:          timestamppb.New(time.Now()),
+			Variant:       variant.Enum(),
+			VariantKey:    new(""),
+			Filter:        &queryv1.Filter{Limit: proto.Uint64(25)},
+		})
+		require.Error(t, errResp)
+		require.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(errResp))
+	}
+}

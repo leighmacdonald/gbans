@@ -797,6 +797,12 @@ function StatsComponent() {
 					setSearchSeq((seq) => seq + 1);
 				}
 			}
+			const variantKey = value.variantKey ?? "";
+			if ((value.variant === Variant.WEAPONS || value.variant === Variant.CLASSES) && variantKey.trim() === "") {
+				sendFlash("error", value.variant === Variant.CLASSES ? "Select a class" : "Select a weapon");
+
+				return;
+			}
 			// The select yields the option value as a string and the url schema
 			// expects a number under statsBucketId.
 			const statsBucketId = Number(value.statsBucketId);
@@ -809,7 +815,7 @@ function StatsComponent() {
 					variant: value.variant,
 					timeBucket: value.timeBucket,
 					time: value.time,
-					variantKey: value.variantKey,
+					variantKey,
 				},
 			});
 		},
