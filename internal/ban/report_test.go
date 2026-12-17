@@ -381,6 +381,19 @@ func TestReports_OtherOpenReports(t *testing.T) {
 		require.Empty(t, got)
 	})
 
+	t.Run("regular user with report read does not see other open reports", func(t *testing.T) {
+		t.Parallel()
+
+		viewer := steamid.RandSID64()
+		createPerson(t, viewer)
+		e.createAndGrantRole(t, viewer, "PERMISSION_REPORT_READ")
+		viewerPerson := createPerson(t, viewer)
+
+		got, err := e.reports.OtherOpenReports(ctx, viewerPerson, target, current.ReportID)
+		require.NoError(t, err)
+		require.Empty(t, got)
+	})
+
 	t.Run("admin sees an empty list when there are no other open reports", func(t *testing.T) {
 		t.Parallel()
 
