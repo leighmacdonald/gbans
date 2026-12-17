@@ -6,6 +6,7 @@ import (
 	"time"
 
 	sq "github.com/Masterminds/squirrel"
+	"github.com/jackc/pgx/v5"
 	"github.com/leighmacdonald/gbans/internal/database"
 	"github.com/leighmacdonald/steamid/v4/steamid"
 )
@@ -157,25 +158,16 @@ func (r ReportRepository) DropReportMessage(ctx context.Context, message *Report
 	return nil
 }
 
-func (r ReportRepository) GetReports(ctx context.Context, steamID steamid.SteamID) ([]Report, error) {
-	constraints := sq.And{sq.Eq{"r.deleted": false}}
-	if steamID.Valid() {
-		constraints = append(constraints, sq.Eq{"r.author_id": steamID.Int64()})
-	}
-
-	builder := r.Builder().
+func (r ReportRepository) reportQueryBuilder() sq.SelectBuilder {
+	return r.Builder().
 		Select("r.report_id", "r.author_id", "r.reported_id", "r.report_status",
 			"r.description", "r.deleted", "r.created_on", "r.updated_on", "r.reason", "r.reason_text",
 			"coalesce(d.demo_id, 0)", "r.demo_tick", "r.person_message_id").
 		From("report r").
-		Where(constraints).
 		LeftJoin("demo d on d.demo_id = r.demo_id")
+}
 
-	rows, errQuery := r.QueryBuilder(ctx, builder)
-	if errQuery != nil {
-		return nil, database.Err(errQuery)
-	}
-
+func scanReports(rows pgx.Rows) ([]Report, error) {
 	defer rows.Close()
 
 	var reports []Report
@@ -216,7 +208,48 @@ func (r ReportRepository) GetReports(ctx context.Context, steamID steamid.SteamI
 		reports = append(reports, report)
 	}
 
+	if errRows := rows.Err(); errRows != nil {
+		return nil, database.Err(errRows)
+	}
+
 	return reports, nil
+}
+
+func (r ReportRepository) GetReports(ctx context.Context, steamID steamid.SteamID) ([]Report, error) {
+	constraints := sq.And{sq.Eq{"r.deleted": false}}
+	if steamID.Valid() {
+		constraints = append(constraints, sq.Eq{"r.author_id": steamID.Int64()})
+	}
+
+	rows, errQuery := r.QueryBuilder(ctx, r.reportQueryBuilder().Where(constraints))
+	if errQuery != nil {
+		return nil, database.Err(errQuery)
+	}
+
+	return scanReports(rows)
+}
+
+// GetOpenReportsBySubject returns unresolved reports filed against the
+// reported player (subject), excluding excludeReportID. Deleted and closed
+// reports are omitted.
+func (r ReportRepository) GetOpenReportsBySubject(ctx context.Context, subjectID steamid.SteamID, excludeReportID int32) ([]Report, error) {
+	constraints := sq.And{
+		sq.Eq{"r.deleted": false},
+		sq.Eq{"r.reported_id": subjectID.Int64()},
+		sq.LtOrEq{"r.report_status": NeedMoreInfo},
+	}
+	if excludeReportID > 0 {
+		constraints = append(constraints, sq.NotEq{"r.report_id": excludeReportID})
+	}
+
+	rows, errQuery := r.QueryBuilder(ctx, r.reportQueryBuilder().
+		Where(constraints).
+		OrderBy("r.created_on DESC", "r.report_id DESC"))
+	if errQuery != nil {
+		return nil, database.Err(errQuery)
+	}
+
+	return scanReports(rows)
 }
 
 // GetReportBySteamID returns any open report for the user by the author.
