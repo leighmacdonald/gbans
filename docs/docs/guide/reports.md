@@ -11,7 +11,10 @@ Players can report another player from **Report** (`/report`). A report captures
 - A free-text **description**.
 
 Moderators triage reports from **Admin → Reports**, where they can act on them (for
-example issue a ban) or close them.
+example issue a ban) or close them. When closing a report, report admins can also enable
+**Close other open reports** to set every other unresolved report against the same player
+to the same status. An optional reply is added to each of those reports, with a default
+message used when left empty.
 
 Reports and ban appeals are threaded: everyone who can post replies on the same message
 list, and each message's menu has a **Quote** item. Quoting inserts the message as a
