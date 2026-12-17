@@ -390,7 +390,7 @@ func (s Bans) Create(ctx context.Context, opts Opts) (Ban, error) {
 
 	// Close the report if the ban was attached to one
 	if newBan.ReportID != nil {
-		if _, errSaveReport := s.reports.SetReportStatus(ctx, *newBan.ReportID, author, ClosedWithAction); errSaveReport != nil {
+		if _, errSaveReport := s.reports.SetReportStatus(ctx, *newBan.ReportID, author, RequestReportStatusUpdate{Status: ClosedWithAction}); errSaveReport != nil {
 			return newBan, errors.Join(errSaveReport, ErrReportStateUpdate)
 		}
 	}

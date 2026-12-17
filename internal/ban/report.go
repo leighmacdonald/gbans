@@ -39,7 +39,9 @@ type ReportQueryFilter struct {
 }
 
 type RequestReportStatusUpdate struct {
-	Status ReportStatus
+	Status                ReportStatus
+	CloseOtherOpenReports bool
+	OtherReportsMessage   string
 }
 
 type RequestReportCreate struct {
@@ -74,6 +76,14 @@ func (status ReportStatus) String() string {
 	default:
 		return "Need more information"
 	}
+}
+
+func (status ReportStatus) IsClosed() bool {
+	return status == ClosedWithoutAction || status == ClosedWithAction
+}
+
+func defaultOtherReportStatusMessage(status ReportStatus) string {
+	return fmt.Sprintf("[Automatic Message] This report has been closed with the same status as another report against this player: %s.", status)
 }
 
 type Report struct {
@@ -274,18 +284,88 @@ func (r Reports) addAuthorsToReports(ctx context.Context, reports []Report) ([]R
 	return userReports, nil
 }
 
-func (r Reports) SetReportStatus(ctx context.Context, reportID int32, user personDomain.BaseUser, status ReportStatus) (ReportWithAuthor, error) {
+func (r Reports) SetReportStatus(
+	ctx context.Context,
+	reportID int32,
+	user personDomain.BaseUser,
+	req RequestReportStatusUpdate,
+) (ReportWithAuthor, error) {
+	if req.CloseOtherOpenReports {
+		if !req.Status.IsClosed() {
+			return ReportWithAuthor{}, fmt.Errorf("%w: only closed statuses can close other reports", httphelper.ErrParamInvalid)
+		}
+
+		if !r.roleAuth.HasPermissionForSteamID(ctx, user.GetSteamID(), rolesv1.Permission_PERMISSION_REPORT_ADMIN) {
+			return ReportWithAuthor{}, rpc.ErrPermission
+		}
+	}
+
 	report, errGet := r.Report(ctx, user, reportID)
 	if errGet != nil {
 		return report, errGet
 	}
 
-	if report.ReportStatus == status {
+	statusChanged := report.ReportStatus != req.Status
+	if !statusChanged && !req.CloseOtherOpenReports {
 		return report, nil
 	}
 
-	fromStatus := report.ReportStatus
+	if statusChanged {
+		updated, errUpdate := r.updateReportStatus(ctx, report, user, req.Status)
+		if errUpdate != nil {
+			return updated, errUpdate
+		}
 
+		report = updated
+	}
+
+	if !req.CloseOtherOpenReports {
+		return report, nil
+	}
+
+	others, errOthers := r.repository.GetOpenReportsBySubject(ctx, report.Subject.SteamID, report.ReportID)
+	if errOthers != nil {
+		if errors.Is(errOthers, database.ErrNoResult) {
+			return report, nil
+		}
+
+		return report, errOthers
+	}
+
+	if len(others) == 0 {
+		return report, nil
+	}
+
+	otherReports, errAuthors := r.addAuthorsToReports(ctx, others)
+	if errAuthors != nil {
+		return report, errAuthors
+	}
+
+	message := strings.TrimSpace(req.OtherReportsMessage)
+	if message == "" {
+		message = defaultOtherReportStatusMessage(req.Status)
+	}
+
+	for _, other := range otherReports {
+		if _, errUpdate := r.updateReportStatus(ctx, other, user, req.Status); errUpdate != nil {
+			return report, errUpdate
+		}
+
+		if _, errMessage := r.CreateMessage(ctx, other.ReportID, user, RequestMessageBodyMD{BodyMD: message}); errMessage != nil {
+			return report, errMessage
+		}
+	}
+
+	return report, nil
+}
+
+func (r Reports) updateReportStatus(
+	ctx context.Context,
+	report ReportWithAuthor,
+	user personDomain.BaseUser,
+	status ReportStatus,
+) (ReportWithAuthor, error) {
+	fromStatus := report.ReportStatus
 	report.ReportStatus = status
 
 	if errSave := r.repository.SaveReport(ctx, &report.Report); errSave != nil {

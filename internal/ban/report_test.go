@@ -184,7 +184,7 @@ func TestReports_Save(t *testing.T) {
 		first, err := harness.reports.Save(ctx, author, req)
 		require.NoError(t, err)
 
-		_, err = harness.reports.SetReportStatus(ctx, first.ReportID, author, ban.ClosedWithAction)
+		_, err = harness.reports.SetReportStatus(ctx, first.ReportID, author, ban.RequestReportStatusUpdate{Status: ban.ClosedWithAction})
 		require.NoError(t, err)
 
 		second, err := harness.reports.Save(ctx, author, req)
@@ -426,7 +426,7 @@ func TestReports_SetReportStatus(t *testing.T) {
 		report := newTestReport(t, author.SteamID, target, ban.Opened)
 		require.NoError(t, e.reportRepo.SaveReport(ctx, &report))
 
-		updated, err := e.reports.SetReportStatus(ctx, report.ReportID, author, ban.ClosedWithAction)
+		updated, err := e.reports.SetReportStatus(ctx, report.ReportID, author, ban.RequestReportStatusUpdate{Status: ban.ClosedWithAction})
 		require.NoError(t, err)
 		require.Equal(t, ban.ClosedWithAction, updated.ReportStatus)
 
@@ -460,7 +460,7 @@ func TestReports_SetReportStatus(t *testing.T) {
 		report := newTestReport(t, author.SteamID, target, ban.Opened)
 		require.NoError(t, e.reportRepo.SaveReport(ctx, &report))
 
-		updated, err := e.reports.SetReportStatus(ctx, report.ReportID, author, ban.Opened)
+		updated, err := e.reports.SetReportStatus(ctx, report.ReportID, author, ban.RequestReportStatusUpdate{Status: ban.Opened})
 		require.NoError(t, err)
 		require.Equal(t, ban.Opened, updated.ReportStatus)
 	})
@@ -479,12 +479,165 @@ func TestReports_SetReportStatus(t *testing.T) {
 		report := newTestReport(t, author.SteamID, target, ban.Opened)
 		require.NoError(t, e.reportRepo.SaveReport(ctx, &report))
 
-		_, err := e.reports.SetReportStatus(ctx, report.ReportID, stranger, ban.ClosedWithAction)
+		_, err := e.reports.SetReportStatus(ctx, report.ReportID, stranger, ban.RequestReportStatusUpdate{Status: ban.ClosedWithAction})
 		require.ErrorIs(t, err, rpc.ErrPermission)
 
 		fetched, err := e.reportRepo.GetReport(ctx, report.ReportID)
 		require.NoError(t, err)
 		require.Equal(t, ban.Opened, fetched.ReportStatus)
+	})
+}
+
+func TestReports_SetReportStatus_CloseOtherOpenReports(t *testing.T) {
+	t.Parallel()
+
+	t.Run("report admin closes other open reports against the same subject", func(t *testing.T) {
+		t.Parallel()
+
+		e := newEnv(t)
+		ctx := t.Context()
+
+		author := createPerson(t, steamid.RandSID64())
+		otherAuthor := createPerson(t, steamid.RandSID64())
+		target := steamid.RandSID64()
+		otherTarget := steamid.RandSID64()
+		createPerson(t, target)
+		createPerson(t, otherTarget)
+
+		admin := steamid.RandSID64()
+		createPerson(t, admin)
+		e.createAndGrantRole(t, admin, "PERMISSION_REPORT_ADMIN")
+		adminPerson := createPerson(t, admin)
+
+		current := newTestReport(t, author.SteamID, target, ban.Opened)
+		require.NoError(t, e.reportRepo.SaveReport(ctx, &current))
+
+		otherOpen := newTestReport(t, otherAuthor.SteamID, target, ban.Opened)
+		require.NoError(t, e.reportRepo.SaveReport(ctx, &otherOpen))
+
+		otherNeedInfo := newTestReport(t, otherAuthor.SteamID, target, ban.NeedMoreInfo)
+		require.NoError(t, e.reportRepo.SaveReport(ctx, &otherNeedInfo))
+
+		otherSubject := newTestReport(t, otherAuthor.SteamID, otherTarget, ban.Opened)
+		require.NoError(t, e.reportRepo.SaveReport(ctx, &otherSubject))
+
+		updated, err := e.reports.SetReportStatus(ctx, current.ReportID, adminPerson, ban.RequestReportStatusUpdate{
+			Status:                ban.ClosedWithAction,
+			CloseOtherOpenReports: true,
+			OtherReportsMessage:   "Duplicate report; see the main report.",
+		})
+		require.NoError(t, err)
+		require.Equal(t, ban.ClosedWithAction, updated.ReportStatus)
+
+		for _, reportID := range []int32{current.ReportID, otherOpen.ReportID, otherNeedInfo.ReportID} {
+			fetched, errFetched := e.reportRepo.GetReport(ctx, reportID)
+			require.NoError(t, errFetched)
+			require.Equal(t, ban.ClosedWithAction, fetched.ReportStatus)
+		}
+
+		fetchedOtherSubject, err := e.reportRepo.GetReport(ctx, otherSubject.ReportID)
+		require.NoError(t, err)
+		require.Equal(t, ban.Opened, fetchedOtherSubject.ReportStatus)
+
+		for _, reportID := range []int32{otherOpen.ReportID, otherNeedInfo.ReportID} {
+			messages, errMessages := e.reportRepo.GetReportMessages(ctx, reportID)
+			require.NoError(t, errMessages)
+			require.Len(t, messages, 1)
+			require.Equal(t, "Duplicate report; see the main report.", messages[0].MessageMD)
+			require.Equal(t, admin, messages[0].AuthorID)
+		}
+
+		currentMessages, err := e.reportRepo.GetReportMessages(ctx, current.ReportID)
+		require.NoError(t, err)
+		require.Empty(t, currentMessages)
+	})
+
+	t.Run("closing other reports uses default message when empty", func(t *testing.T) {
+		t.Parallel()
+
+		e := newEnv(t)
+		ctx := t.Context()
+
+		author := createPerson(t, steamid.RandSID64())
+		target := steamid.RandSID64()
+		createPerson(t, target)
+
+		admin := steamid.RandSID64()
+		createPerson(t, admin)
+		e.createAndGrantRole(t, admin, "PERMISSION_REPORT_ADMIN")
+		adminPerson := createPerson(t, admin)
+
+		current := newTestReport(t, author.SteamID, target, ban.Opened)
+		require.NoError(t, e.reportRepo.SaveReport(ctx, &current))
+
+		other := newTestReport(t, author.SteamID, target, ban.Opened)
+		require.NoError(t, e.reportRepo.SaveReport(ctx, &other))
+
+		_, err := e.reports.SetReportStatus(ctx, current.ReportID, adminPerson, ban.RequestReportStatusUpdate{
+			Status:                ban.ClosedWithoutAction,
+			CloseOtherOpenReports: true,
+			OtherReportsMessage:   "   ",
+		})
+		require.NoError(t, err)
+
+		messages, err := e.reportRepo.GetReportMessages(ctx, other.ReportID)
+		require.NoError(t, err)
+		require.Len(t, messages, 1)
+		require.Contains(t, messages[0].MessageMD, "Closed without action")
+	})
+
+	t.Run("closing other reports requires report admin permission", func(t *testing.T) {
+		t.Parallel()
+
+		e := newEnv(t)
+		ctx := t.Context()
+
+		author := createPerson(t, steamid.RandSID64())
+		target := steamid.RandSID64()
+		createPerson(t, target)
+
+		current := newTestReport(t, author.SteamID, target, ban.Opened)
+		require.NoError(t, e.reportRepo.SaveReport(ctx, &current))
+
+		other := newTestReport(t, author.SteamID, target, ban.Opened)
+		require.NoError(t, e.reportRepo.SaveReport(ctx, &other))
+
+		_, err := e.reports.SetReportStatus(ctx, current.ReportID, author, ban.RequestReportStatusUpdate{
+			Status:                ban.ClosedWithAction,
+			CloseOtherOpenReports: true,
+		})
+		require.ErrorIs(t, err, rpc.ErrPermission)
+
+		for _, reportID := range []int32{current.ReportID, other.ReportID} {
+			fetched, errFetched := e.reportRepo.GetReport(ctx, reportID)
+			require.NoError(t, errFetched)
+			require.Equal(t, ban.Opened, fetched.ReportStatus)
+		}
+	})
+
+	t.Run("closing other reports rejects non-closed status", func(t *testing.T) {
+		t.Parallel()
+
+		e := newEnv(t)
+		ctx := t.Context()
+
+		author := createPerson(t, steamid.RandSID64())
+		target := steamid.RandSID64()
+		createPerson(t, target)
+
+		admin := steamid.RandSID64()
+		createPerson(t, admin)
+		e.createAndGrantRole(t, admin, "PERMISSION_REPORT_ADMIN")
+		adminPerson := createPerson(t, admin)
+
+		report := newTestReport(t, author.SteamID, target, ban.Opened)
+		require.NoError(t, e.reportRepo.SaveReport(ctx, &report))
+
+		_, err := e.reports.SetReportStatus(ctx, report.ReportID, adminPerson, ban.RequestReportStatusUpdate{
+			Status:                ban.NeedMoreInfo,
+			CloseOtherOpenReports: true,
+		})
+		require.ErrorIs(t, err, httphelper.ErrParamInvalid)
 	})
 }
 

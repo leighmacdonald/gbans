@@ -10,6 +10,7 @@ import (
 	"github.com/leighmacdonald/gbans/internal/ban/v1/banv1connect"
 	"github.com/leighmacdonald/gbans/internal/database"
 	"github.com/leighmacdonald/gbans/internal/domain/person"
+	"github.com/leighmacdonald/gbans/internal/httphelper"
 	"github.com/leighmacdonald/gbans/internal/opengraph"
 	personv1 "github.com/leighmacdonald/gbans/internal/person/v1"
 	rolesv1 "github.com/leighmacdonald/gbans/internal/roles/v1"
@@ -36,7 +37,8 @@ func NewReportService(reports Reports, openGraph *opengraph.Repository, roleAuth
 	authMiddleware.ServerUserRoute(banv1connect.ReportServiceReportCreateProcedure,
 		rpc.NewServerAuthenticator(), roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_REPORT_CREATE))
 	authMiddleware.UserRoute(banv1connect.ReportServiceReportProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_REPORT_READ))
-	authMiddleware.UserRoute(banv1connect.ReportServiceReportStatusEditProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_REPORT_WRITE))
+	authMiddleware.UserRoute(banv1connect.ReportServiceReportStatusEditProcedure,
+		roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_REPORT_WRITE, rolesv1.Permission_PERMISSION_REPORT_ADMIN))
 	authMiddleware.UserRoute(banv1connect.ReportServiceUserReportsProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_REPORT_CREATE))
 	authMiddleware.UserRoute(banv1connect.ReportServiceReportMessagesProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_REPORT_READ))
 	authMiddleware.UserRoute(banv1connect.ReportServiceReportMessageCreateProcedure, roleAuth.WithOneOf(rolesv1.Permission_PERMISSION_REPORT_CREATE))
@@ -108,8 +110,16 @@ func (s ReportService) Report(ctx context.Context, req *v1.ReportRequest) (*v1.R
 
 func (s ReportService) ReportStatusEdit(ctx context.Context, req *v1.ReportStatusEditRequest) (*emptypb.Empty, error) {
 	user := rpc.UserInfoFromCtx(ctx)
-	_, err := s.reports.SetReportStatus(ctx, req.GetReportId(), user, ReportStatus(req.GetReportStatus()))
+	_, err := s.reports.SetReportStatus(ctx, req.GetReportId(), user, RequestReportStatusUpdate{
+		Status:                ReportStatus(req.GetReportStatus()),
+		CloseOtherOpenReports: req.GetCloseOtherOpenReports(),
+		OtherReportsMessage:   req.GetOtherReportsMessage(),
+	})
 	if err != nil {
+		if errors.Is(err, httphelper.ErrParamInvalid) {
+			return nil, connect.NewError(connect.CodeInvalidArgument, rpc.ErrBadRequest)
+		}
+
 		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
 	}
 

@@ -181,6 +181,12 @@ message ReportStatusEditRequest {
     (buf.validate.field).int32 = {gt: 0}
   ];
   ReportStatus report_status = 2 [(buf.validate.field).required = true];
+  // close_other_open_reports closes all other unresolved reports against the
+  // same reported player using report_status.
+  bool close_other_open_reports = 3;
+  // other_reports_message is an optional reply added to each other report that
+  // is closed. A default message is used when empty.
+  string other_reports_message = 4 [(buf.validate.field).string = {max_len: 50000}];
 }
 
 message ReportCreateRequest {

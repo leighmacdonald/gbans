@@ -866,11 +866,17 @@ func (x *ReportWithAuthor) GetSubject() *v1.PersonCore {
 }
 
 type ReportStatusEditRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ReportId      *int32                 `protobuf:"varint,1,opt,name=report_id,json=reportId" json:"report_id,omitempty"`
-	ReportStatus  *ReportStatus          `protobuf:"varint,2,opt,name=report_status,json=reportStatus,enum=ban.v1.ReportStatus" json:"report_status,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	ReportId     *int32                 `protobuf:"varint,1,opt,name=report_id,json=reportId" json:"report_id,omitempty"`
+	ReportStatus *ReportStatus          `protobuf:"varint,2,opt,name=report_status,json=reportStatus,enum=ban.v1.ReportStatus" json:"report_status,omitempty"`
+	// close_other_open_reports closes all other unresolved reports against the
+	// same reported player using report_status.
+	CloseOtherOpenReports *bool `protobuf:"varint,3,opt,name=close_other_open_reports,json=closeOtherOpenReports" json:"close_other_open_reports,omitempty"`
+	// other_reports_message is an optional reply added to each other report that
+	// is closed. A default message is used when empty.
+	OtherReportsMessage *string `protobuf:"bytes,4,opt,name=other_reports_message,json=otherReportsMessage" json:"other_reports_message,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *ReportStatusEditRequest) Reset() {
@@ -915,6 +921,20 @@ func (x *ReportStatusEditRequest) GetReportStatus() ReportStatus {
 		return *x.ReportStatus
 	}
 	return ReportStatus_REPORT_STATUS_OPENED_UNSPECIFIED
+}
+
+func (x *ReportStatusEditRequest) GetCloseOtherOpenReports() bool {
+	if x != nil && x.CloseOtherOpenReports != nil {
+		return *x.CloseOtherOpenReports
+	}
+	return false
+}
+
+func (x *ReportStatusEditRequest) GetOtherReportsMessage() string {
+	if x != nil && x.OtherReportsMessage != nil {
+		return *x.OtherReportsMessage
+	}
+	return ""
 }
 
 type ReportCreateRequest struct {
@@ -1232,11 +1252,13 @@ const file_ban_v1_report_proto_rawDesc = "" +
 	"\x10ReportWithAuthor\x12.\n" +
 	"\x06report\x18\x01 \x01(\v2\x0e.ban.v1.ReportB\x06\xbaH\x03\xc8\x01\x01R\x06report\x125\n" +
 	"\x06author\x18\x02 \x01(\v2\x15.person.v1.PersonCoreB\x06\xbaH\x03\xc8\x01\x01R\x06author\x127\n" +
-	"\asubject\x18\x03 \x01(\v2\x15.person.v1.PersonCoreB\x06\xbaH\x03\xc8\x01\x01R\asubject\"\x85\x01\n" +
+	"\asubject\x18\x03 \x01(\v2\x15.person.v1.PersonCoreB\x06\xbaH\x03\xc8\x01\x01R\asubject\"\xfd\x01\n" +
 	"\x17ReportStatusEditRequest\x12'\n" +
 	"\treport_id\x18\x01 \x01(\x05B\n" +
 	"\xbaH\a\xc8\x01\x01\x1a\x02 \x00R\breportId\x12A\n" +
-	"\rreport_status\x18\x02 \x01(\x0e2\x14.ban.v1.ReportStatusB\x06\xbaH\x03\xc8\x01\x01R\freportStatus\"\xf2\x02\n" +
+	"\rreport_status\x18\x02 \x01(\x0e2\x14.ban.v1.ReportStatusB\x06\xbaH\x03\xc8\x01\x01R\freportStatus\x127\n" +
+	"\x18close_other_open_reports\x18\x03 \x01(\bR\x15closeOtherOpenReports\x12=\n" +
+	"\x15other_reports_message\x18\x04 \x01(\tB\t\xbaH\x06r\x04\x18І\x03R\x13otherReportsMessage\"\xf2\x02\n" +
 	"\x13ReportCreateRequest\x12.\n" +
 	"\tsource_id\x18\x01 \x01(\x03B\x11\xbaH\f\"\n" +
 	"(\x81\x80\x80\x80\x90\x80\x80\x88\x010\x01R\bsourceId\x121\n" +
