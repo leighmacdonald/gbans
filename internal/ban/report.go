@@ -378,7 +378,7 @@ func (r Reports) Report(ctx context.Context, curUser personDomain.BaseUser, repo
 
 // OtherOpenReports returns unresolved reports filed against the reported
 // player (subject), excluding excludeReportID. Reports filed by other users
-// are only visible to report admins.
+// are only visible to users with report admin permission.
 func (r Reports) OtherOpenReports(
 	ctx context.Context,
 	curUser personDomain.BaseUser,
