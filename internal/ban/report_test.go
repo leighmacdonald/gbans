@@ -317,6 +317,85 @@ func TestReports_Report(t *testing.T) {
 	})
 }
 
+func TestReports_OtherOpenReports(t *testing.T) {
+	t.Parallel()
+
+	e := newEnv(t)
+	ctx := t.Context()
+
+	author := createPerson(t, steamid.RandSID64())
+	otherAuthor := createPerson(t, steamid.RandSID64())
+	target := steamid.RandSID64()
+	createPerson(t, target)
+
+	current := newTestReport(t, author.SteamID, target, ban.Opened)
+	require.NoError(t, e.reportRepo.SaveReport(ctx, &current))
+
+	otherOpen := newTestReport(t, otherAuthor.SteamID, target, ban.Opened)
+	require.NoError(t, e.reportRepo.SaveReport(ctx, &otherOpen))
+
+	otherNeedInfo := newTestReport(t, otherAuthor.SteamID, target, ban.NeedMoreInfo)
+	require.NoError(t, e.reportRepo.SaveReport(ctx, &otherNeedInfo))
+
+	closed := newTestReport(t, otherAuthor.SteamID, target, ban.ClosedWithAction)
+	require.NoError(t, e.reportRepo.SaveReport(ctx, &closed))
+
+	admin := steamid.RandSID64()
+	createPerson(t, admin)
+	e.createAndGrantRole(t, admin, "PERMISSION_REPORT_ADMIN")
+	adminPerson := createPerson(t, admin)
+
+	t.Run("admin sees other open reports excluding the current one", func(t *testing.T) {
+		t.Parallel()
+
+		got, err := e.reports.OtherOpenReports(ctx, adminPerson, target, current.ReportID)
+		require.NoError(t, err)
+		require.Len(t, got, 2)
+
+		ids := make([]int32, 0, len(got))
+		for _, report := range got {
+			ids = append(ids, report.ReportID)
+		}
+
+		require.ElementsMatch(t, []int32{otherOpen.ReportID, otherNeedInfo.ReportID}, ids)
+	})
+
+	t.Run("author does not see other users reports", func(t *testing.T) {
+		t.Parallel()
+
+		got, err := e.reports.OtherOpenReports(ctx, author, target, current.ReportID)
+		require.NoError(t, err)
+		require.Empty(t, got)
+	})
+
+	t.Run("report write permission without admin does not see other open reports", func(t *testing.T) {
+		t.Parallel()
+
+		moderator := steamid.RandSID64()
+		createPerson(t, moderator)
+		e.createAndGrantRole(t, moderator, "PERMISSION_REPORT_WRITE")
+		moderatorPerson := createPerson(t, moderator)
+
+		got, err := e.reports.OtherOpenReports(ctx, moderatorPerson, target, current.ReportID)
+		require.NoError(t, err)
+		require.Empty(t, got)
+	})
+
+	t.Run("admin sees an empty list when there are no other open reports", func(t *testing.T) {
+		t.Parallel()
+
+		lonelyTarget := steamid.RandSID64()
+		createPerson(t, lonelyTarget)
+
+		lonely := newTestReport(t, author.SteamID, lonelyTarget, ban.Opened)
+		require.NoError(t, e.reportRepo.SaveReport(ctx, &lonely))
+
+		got, err := e.reports.OtherOpenReports(ctx, adminPerson, lonelyTarget, lonely.ReportID)
+		require.NoError(t, err)
+		require.Empty(t, got)
+	})
+}
+
 func TestReports_SetReportStatus(t *testing.T) {
 	t.Parallel()
 

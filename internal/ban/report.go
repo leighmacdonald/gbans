@@ -246,6 +246,10 @@ func (r Reports) MetaStats(ctx context.Context) error {
 }
 
 func (r Reports) addAuthorsToReports(ctx context.Context, reports []Report) ([]ReportWithAuthor, error) {
+	if len(reports) == 0 {
+		return []ReportWithAuthor{}, nil
+	}
+
 	var peopleIDs steamid.Collection //nolint:prealloc
 	for _, report := range reports {
 		peopleIDs = append(peopleIDs, report.SourceID, report.TargetID)
@@ -370,6 +374,35 @@ func (r Reports) Report(ctx context.Context, curUser personDomain.BaseUser, repo
 		Subject: target.Core(),
 		Report:  report,
 	}, nil
+}
+
+// OtherOpenReports returns unresolved reports filed against the reported
+// player (subject), excluding excludeReportID. Reports filed by other users
+// are only visible to report admins.
+func (r Reports) OtherOpenReports(
+	ctx context.Context,
+	curUser personDomain.BaseUser,
+	subjectID steamid.SteamID,
+	excludeReportID int32,
+) ([]ReportWithAuthor, error) {
+	if !r.roleAuth.HasPermissionForSteamID(ctx, curUser.GetSteamID(), rolesv1.Permission_PERMISSION_REPORT_ADMIN) {
+		return []ReportWithAuthor{}, nil
+	}
+
+	reports, errReports := r.repository.GetOpenReportsBySubject(ctx, subjectID, excludeReportID)
+	if errReports != nil {
+		if errors.Is(errReports, database.ErrNoResult) {
+			return []ReportWithAuthor{}, nil
+		}
+
+		return nil, errReports
+	}
+
+	if len(reports) == 0 {
+		return []ReportWithAuthor{}, nil
+	}
+
+	return r.addAuthorsToReports(ctx, reports)
 }
 
 func (r Reports) ReportBySteamID(ctx context.Context, authorID steamid.SteamID, steamID steamid.SteamID) (Report, error) {

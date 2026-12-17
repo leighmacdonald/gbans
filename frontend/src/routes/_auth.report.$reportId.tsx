@@ -3,6 +3,7 @@ import { useQuery } from "@connectrpc/connect-query";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import GavelIcon from "@mui/icons-material/Gavel";
 import InfoIcon from "@mui/icons-material/Info";
+import ReportProblemIcon from "@mui/icons-material/ReportProblem";
 import SendIcon from "@mui/icons-material/Send";
 import VolumeOffIcon from "@mui/icons-material/VolumeOff";
 import Avatar from "@mui/material/Avatar";
@@ -11,6 +12,7 @@ import Link from "@mui/material/Link";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import ListItemAvatar from "@mui/material/ListItemAvatar";
+import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
 import { useTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
@@ -88,6 +90,8 @@ function ReportView() {
 		);
 	}, [reportResp?.report?.report?.reportStatus, theme]);
 
+	const otherOpenReports = reportResp?.otherOpenReports ?? [];
+
 	if (isLoadingReport || isLoadingBan) {
 		return <LoadingPlaceholder />;
 	}
@@ -107,6 +111,44 @@ function ReportView() {
 								<ProfileInfoBox steamId={reportResp?.report?.report?.targetId} />
 							)}
 						</Grid>
+						{hasPermission(Permission.REPORT_ADMIN) && otherOpenReports.length > 0 && (
+							<Grid size={{ xs: 12, md: 12 }}>
+								<ContainerWithHeader
+									title={`Other Open Reports (${otherOpenReports.length})`}
+									iconLeft={<ReportProblemIcon />}
+								>
+									<List dense disablePadding>
+										{otherOpenReports.map((other) => {
+											const otherReport = other.report;
+											if (!otherReport) {
+												return null;
+											}
+											const details = [
+												other.author?.name ? `by ${other.author.name}` : "",
+												BanReason[otherReport.reason],
+												renderTimestamp(otherReport.createdOn),
+											]
+												.filter(Boolean)
+												.join(" · ");
+
+											return (
+												<ListItem key={otherReport.reportId} disablePadding>
+													<ListItemButton
+														component={RouterLink}
+														to={`/report/${otherReport.reportId}`}
+													>
+														<ListItemText
+															primary={`#${otherReport.reportId} · ${reportStatusString(otherReport.reportStatus)}`}
+															secondary={details}
+														/>
+													</ListItemButton>
+												</ListItem>
+											);
+										})}
+									</List>
+								</ContainerWithHeader>
+							</Grid>
+						)}
 						{banResp?.ban && (
 							<Grid size={{ xs: 12, md: 12 }}>
 								<ContainerWithHeader

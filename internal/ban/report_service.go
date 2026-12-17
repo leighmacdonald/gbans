@@ -89,7 +89,21 @@ func (s ReportService) Report(ctx context.Context, req *v1.ReportRequest) (*v1.R
 		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
 	}
 
-	return &v1.ReportResponse{Report: toReportWithAuthor(report)}, nil
+	resp := &v1.ReportResponse{Report: toReportWithAuthor(report)}
+
+	// The list is other open reports filed against the report's subject (the
+	// reported player), not reports authored by the reporter.
+	otherReports, errOther := s.reports.OtherOpenReports(ctx, user, report.Subject.SteamID, report.ReportID)
+	if errOther != nil {
+		return nil, connect.NewError(connect.CodeInternal, rpc.ErrInternal)
+	}
+
+	resp.OtherOpenReports = make([]*v1.ReportWithAuthor, len(otherReports))
+	for idx, other := range otherReports {
+		resp.OtherOpenReports[idx] = toReportWithAuthor(other)
+	}
+
+	return resp, nil
 }
 
 func (s ReportService) ReportStatusEdit(ctx context.Context, req *v1.ReportStatusEditRequest) (*emptypb.Empty, error) {

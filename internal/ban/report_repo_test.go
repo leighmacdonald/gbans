@@ -116,6 +116,51 @@ func TestReportRepository_GetReports(t *testing.T) {
 	})
 }
 
+func TestReportRepository_GetOpenReportsBySubject(t *testing.T) {
+	t.Parallel()
+
+	e := newEnv(t)
+	ctx := t.Context()
+
+	author, otherAuthor := steamid.RandSID64(), steamid.RandSID64()
+	target, otherTarget := steamid.RandSID64(), steamid.RandSID64()
+	for _, sid := range []steamid.SteamID{author, otherAuthor, target, otherTarget} {
+		createPerson(t, sid)
+	}
+
+	base := time.Now().Add(-time.Hour)
+
+	current := newTestReport(t, author, target, ban.Opened)
+	current.CreatedOn = base
+	require.NoError(t, e.reportRepo.SaveReport(ctx, &current))
+
+	olderOpen := newTestReport(t, otherAuthor, target, ban.Opened)
+	olderOpen.CreatedOn = base.Add(time.Minute)
+	require.NoError(t, e.reportRepo.SaveReport(ctx, &olderOpen))
+
+	newerNeedInfo := newTestReport(t, author, target, ban.NeedMoreInfo)
+	newerNeedInfo.CreatedOn = base.Add(2 * time.Minute)
+	require.NoError(t, e.reportRepo.SaveReport(ctx, &newerNeedInfo))
+
+	closedWithAction := newTestReport(t, otherAuthor, target, ban.ClosedWithAction)
+	require.NoError(t, e.reportRepo.SaveReport(ctx, &closedWithAction))
+
+	closedWithoutAction := newTestReport(t, author, target, ban.ClosedWithoutAction)
+	require.NoError(t, e.reportRepo.SaveReport(ctx, &closedWithoutAction))
+
+	otherUser := newTestReport(t, author, otherTarget, ban.Opened)
+	require.NoError(t, e.reportRepo.SaveReport(ctx, &otherUser))
+
+	dropped := newTestReport(t, otherAuthor, target, ban.Opened)
+	require.NoError(t, e.reportRepo.SaveReport(ctx, &dropped))
+	require.NoError(t, e.reportRepo.DropReport(ctx, &dropped))
+
+	got, err := e.reportRepo.GetOpenReportsBySubject(ctx, target, current.ReportID)
+	require.NoError(t, err)
+	require.Equal(t, []int32{newerNeedInfo.ReportID, olderOpen.ReportID}, reportIDs(got),
+		"open reports against the subject, excluding the current report, newest first")
+}
+
 //nolint:tparallel // subtests intentionally share one env: the last subtest drops the report the earlier ones read
 func TestReportRepository_GetReport(t *testing.T) {
 	t.Parallel()

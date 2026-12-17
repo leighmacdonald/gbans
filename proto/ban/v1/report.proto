@@ -82,6 +82,10 @@ message ReportRequest {
 
 message ReportResponse {
   ReportWithAuthor report = 1 [(buf.validate.field).required = true];
+  // other_open_reports lists other unresolved reports filed against the same
+  // reported player, excluding the report being viewed. Populated for report
+  // admins only.
+  repeated ReportWithAuthor other_open_reports = 2;
 }
 
 enum ReportStatus {
